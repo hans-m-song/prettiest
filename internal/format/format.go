@@ -42,6 +42,35 @@ func Format(ctx context.Context, languageName, source string) (*Result, error) {
 	if err != nil {
 		return nil, err
 	}
+	return printParsed(ctx, parsed)
+}
+
+// FormatSnapshot is the long-running document path. Unsuitable reuse contexts
+// fall back to full recovery; CLI Format stays fresh. The parse is an immutable
+// internal cache input for the next document version.
+func FormatSnapshot(ctx context.Context, languageName, source string, previous *parse.Result) (*Result, *parse.Result, error) {
+	if ctx == nil {
+		return nil, nil, fmt.Errorf("format requires a context")
+	}
+	if len(source) > MaxSourceBytes {
+		return nil, nil, fmt.Errorf("input exceeds 64 MiB source limit")
+	}
+	language, ok := languages.Lookup(languageName)
+	if !ok || languageName != "json" {
+		return nil, nil, fmt.Errorf("unsupported formatting language %q", languageName)
+	}
+	parsed, err := parse.Reparse(ctx, language, previous, source)
+	if err != nil {
+		return nil, nil, err
+	}
+	result, err := printParsed(ctx, parsed)
+	if err != nil {
+		return nil, nil, err
+	}
+	return result, parsed, nil
+}
+
+func printParsed(ctx context.Context, parsed *parse.Result) (*Result, error) {
 	if parsed == nil || !parsed.Complete || parsed.Tree == nil {
 		return nil, fmt.Errorf("formatter requires a complete parse")
 	}
@@ -55,7 +84,7 @@ func Format(ctx context.Context, languageName, source string) (*Result, error) {
 	}
 	diagnostics := append(append([]parse.Diagnostic{}, parsed.Diagnostics...), dialect...)
 	if len(diagnostics) > 0 {
-		return &Result{Text: source, Diagnostics: diagnostics}, nil
+		return &Result{Text: parsed.Tree.Source(), Diagnostics: diagnostics}, nil
 	}
 	root, ok := parsed.Tree.Node(parsed.Tree.Root())
 	if !ok || root.HasError {
@@ -69,5 +98,5 @@ func Format(ctx context.Context, languageName, source string) (*Result, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Result{Text: text, Changed: text != source, Diagnostics: diagnostics}, nil
+	return &Result{Text: text, Changed: text != parsed.Tree.Source(), Diagnostics: diagnostics}, nil
 }

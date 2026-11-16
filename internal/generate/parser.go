@@ -229,6 +229,13 @@ func (b *parserBuilder) closure(kernel []parseItem) ([]parseItem, error) {
 }
 
 func (b *parserBuilder) resolve(state, token int, actions []table.Action, items []parseItem) (table.Action, error) {
+	if b.c.extended {
+		return b.resolveStatic(state, token, actions, items)
+	}
+	return b.resolveLegacy(state, token, actions, items)
+}
+
+func (b *parserBuilder) resolveLegacy(state, token int, actions []table.Action, items []parseItem) (table.Action, error) {
 	unique := make([]table.Action, 0, len(actions))
 	for _, a := range actions {
 		found := false

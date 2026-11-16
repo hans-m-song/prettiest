@@ -1,9 +1,9 @@
 # M06-T01: Measure and tune representative workloads
 
-- Status: proposed.
+- Status: partial JSON/LSP candidate measurements in preparation; broader release workload coverage incomplete.
 - Priority: P1.
 - Dependencies: M04-T01, M03-T03; also subject to the milestone gates.
-- Implementation approval: pending.
+- Implementation approval: user authorized unsupervised M06 work on2026-11-17, bounded to04:00Brisbane.
 - User acceptance: pending.
 - Automated test phase: pending user acceptance of the approved batch.
 

@@ -40,6 +40,7 @@ type runtime struct {
 	fragmentCount int
 	recoveryMode  bool
 	lexFailure    cursor
+	reuse         *reuseRequest
 }
 
 type stackEntry struct {
@@ -64,6 +65,8 @@ type semanticValue struct {
 	rawError      bool
 	external      *fragment
 	errorChildren []*semanticValue
+	entryState    int
+	entrySkipped  bool
 }
 
 type fragment struct {
@@ -385,6 +388,10 @@ func (p *runtime) buildReduction(production table.Production, values []*semantic
 	}
 	value.symbol = production.Head
 	value.childCount = len(values)
+	if p.reuse != nil && len(values) > 0 {
+		value.entryState = values[0].entryState
+		value.entrySkipped = values[0].entrySkipped
+	}
 	return value, nil
 }
 

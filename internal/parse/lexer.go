@@ -96,6 +96,9 @@ func (l lexer) nextMode(state int, skippedExtra, recovery bool) (token, error) {
 			return token{}, err
 		}
 		r, size := utf8.DecodeRuneInString(p.source[current.byte:])
+		if p.reuse != nil {
+			p.reuse.stats.LexedBytes += size
+		}
 		if r == utf8.RuneError && size == 1 {
 			if p.recoveryMode && found {
 				break

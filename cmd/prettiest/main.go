@@ -14,7 +14,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"prettiest/internal/files"
 	"prettiest/internal/languages"
+	"prettiest/internal/lsp"
 	"prettiest/internal/parse"
 	"prettiest/internal/syntax"
 )
@@ -30,16 +32,35 @@ func main() {
 
 func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if len(args) == 0 || args[0] == "--help" || args[0] == "help" {
-		fmt.Fprintln(stdout, "Usage:\n  prettiest format [--language json] [--stdin-filepath PATH] [--force] [FILE]\n  prettiest format --write [--language json] [--force] FILE_OR_DIR...\n  prettiest check [--language json] [--force] FILE_OR_DIR...\n  prettiest inspect [--language json] [--json] [FILE]\n\nFormatting uses built-in defaults. Put flags before file operands.")
+		fmt.Fprintln(stdout, "Usage:\n  prettiest format [--language json] [--stdin-filepath PATH] [--force] [FILE]\n  prettiest format --write [--language json] [--force] FILE_OR_DIR...\n  prettiest check [--language json] [--force] FILE_OR_DIR...\n  prettiest inspect [--language json] [--json] [FILE]\n  prettiest lsp [--stdio]\n\nFormatting uses built-in defaults. Put flags before file operands.")
 		return 0
 	}
 	switch args[0] {
+	case "lsp":
+		flags := flag.NewFlagSet("lsp", flag.ContinueOnError)
+		flags.SetOutput(stderr)
+		stdio := flags.Bool("stdio", true, "serve LSP over stdin/stdout")
+		if err := flags.Parse(args[1:]); err != nil {
+			if err == flag.ErrHelp {
+				return 0
+			}
+			return 2
+		}
+		if flags.NArg() != 0 {
+			fmt.Fprintln(stderr, "lsp accepts no file operands")
+			return 2
+		}
+		if !*stdio {
+			fmt.Fprintln(stderr, "lsp supports only stdio")
+			return 2
+		}
+		return lsp.Run(ctx, stdin, stdout, stderr)
 	case "inspect":
 		return runInspect(ctx, args[1:], stdin, stdout, stderr)
 	case "format", "check":
 		return runFormat(ctx, args[0], args[1:], stdin, stdout, stderr)
 	default:
-		fmt.Fprintf(stderr, "unknown command %q; supported commands: format, check, inspect\n", args[0])
+		fmt.Fprintf(stderr, "unknown command %q; supported commands: format, check, inspect, lsp\n", args[0])
 		return 2
 	}
 }
@@ -49,6 +70,9 @@ func runInspect(ctx context.Context, args []string, stdin io.Reader, stdout, std
 	flags.SetOutput(stderr)
 	languageName := flags.String("language", "", "built-in language; required for stdin")
 	asJSON := flags.Bool("json", false, "print a source-backed JSON tree dump")
+	previous := flags.String("previous", "", "previous JSON source file for conservative incremental inspection")
+	incremental := flags.Bool("incremental", false, "capture fresh incremental-parser counters")
+	summary := flags.Bool("summary", false, "print a short tree and parser-work summary")
 	if err := flags.Parse(args); err != nil {
 		if err == flag.ErrHelp {
 			return 0
@@ -57,6 +81,10 @@ func runInspect(ctx context.Context, args []string, stdin io.Reader, stdout, std
 	}
 	if flags.NArg() > 1 {
 		fmt.Fprintln(stderr, "inspect accepts at most one input file")
+		return 2
+	}
+	if *summary && *asJSON {
+		fmt.Fprintln(stderr, "choose --summary or --json")
 		return 2
 	}
 	if *languageName == "" && flags.NArg() == 1 && strings.EqualFold(filepath.Ext(flags.Arg(0)), ".json") {
@@ -92,7 +120,24 @@ func runInspect(ctx context.Context, args []string, stdin io.Reader, stdout, std
 		fmt.Fprintln(stderr, "input exceeds 64 MiB source limit")
 		return 2
 	}
-	result, err := parse.Recover(ctx, language, string(data))
+	var result *parse.Result
+	if *previous != "" {
+		old, readErr := files.Read(ctx, *previous, maxSourceBytes)
+		if readErr != nil {
+			fmt.Fprintln(stderr, readErr)
+			return 2
+		}
+		initial, parseErr := parse.Reparse(ctx, language, nil, old.Source())
+		if parseErr != nil {
+			fmt.Fprintln(stderr, parseErr)
+			return 2
+		}
+		result, err = parse.Reparse(ctx, language, initial, string(data))
+	} else if *incremental {
+		result, err = parse.Reparse(ctx, language, nil, string(data))
+	} else {
+		result, err = parse.Recover(ctx, language, string(data))
+	}
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 2
@@ -103,7 +148,9 @@ func runInspect(ctx context.Context, args []string, stdin io.Reader, stdout, std
 	}
 	var buf bytes.Buffer
 	output := &limitedWriter{ctx: ctx, dst: &buf, remaining: maxOutputBytes}
-	if *asJSON {
+	if *summary {
+		err = printSummary(ctx, output, result)
+	} else if *asJSON {
 		err = printJSON(ctx, output, result)
 	} else {
 		err = printTree(ctx, output, result.Tree)
@@ -245,8 +292,30 @@ func printJSON(ctx context.Context, w io.Writer, result *parse.Result) error {
 	if err := encoder.Encode(result.Statistics); err != nil {
 		return err
 	}
+	if result.Reuse != nil {
+		if _, err := io.WriteString(w, ",\"reuse\":"); err != nil {
+			return err
+		}
+		if err := encoder.Encode(result.Reuse); err != nil {
+			return err
+		}
+	}
 	_, err := io.WriteString(w, "}\n")
 	return err
+}
+
+func printSummary(ctx context.Context, w io.Writer, result *parse.Result) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if _, err := fmt.Fprintf(w, "complete: %t; source: %d bytes; nodes: %d; syntax diagnostics: %d\n", result.Complete, len(result.Tree.Source()), result.Tree.Len(), len(result.Diagnostics)); err != nil {
+		return err
+	}
+	if r := result.Reuse; r != nil {
+		_, err := fmt.Fprintf(w, "incremental: reused %d subtrees / %d bytes; cloned %d nodes\nlexer scanned: %d bytes; parser dispatches: %d\nchanged bytes: %d:%d -> %d:%d; fallback: %s\n", r.ReusedSubtrees, r.ReusedBytes, r.ClonedNodes, r.LexedBytes, r.ParserSteps, r.ChangedStartByte, r.OldEndByte, r.ChangedStartByte, r.NewEndByte, r.FallbackReason)
+		return err
+	}
+	return nil
 }
 
 func printTree(ctx context.Context, w io.Writer, tree *syntax.Tree) error {

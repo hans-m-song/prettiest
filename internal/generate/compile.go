@@ -35,6 +35,8 @@ type compiler struct {
 	auxiliary       map[int]bool
 	productionPaths []string
 	separators      []int // Inline extras become lexical separator prefixes; named extras do not.
+	extended        bool
+	productionSteps [][]precedenceStep // Generator-only parse-position metadata.
 }
 
 func (c *compiler) step(n int) error {
@@ -79,7 +81,17 @@ func Compile(ctx context.Context, source []byte) (*table.Language, error) {
 	if err != nil {
 		return nil, err
 	}
+	return compileGrammar(ctx, source, g, false)
+}
+
+func compileGrammar(ctx context.Context, source []byte, g *grammar.Grammar, extended bool) (*table.Language, error) {
 	c := &compiler{ctx: ctx, work: g.DecodeWork, names: map[string]int{}, lexicalIDs: map[*grammar.Rule]int{}, literals: map[string]int{}, repeats: map[*grammar.Rule]int{}, auxiliary: map[int]bool{}}
+	c.extended = extended
+	if extended {
+		if err := c.validateExtended(g); err != nil {
+			return nil, err
+		}
+	}
 	c.language = table.Language{Version: table.FormatVersion, Name: g.Name, GrammarSHA256: fmt.Sprintf("%x", sha256.Sum256(source)), Symbols: []table.Symbol{{Name: "end", Terminal: true, Hidden: true}}}
 	for _, v := range g.Rules {
 		id, e := c.symbol(table.Symbol{Name: v.Name, Named: true, Hidden: strings.HasPrefix(v.Name, "_"), Terminal: lexical(v.Rule)})
@@ -120,6 +132,12 @@ func Compile(ctx context.Context, source []byte) (*table.Language, error) {
 		if v.Rule.Type == "REPEAT1" && c.language.Symbols[id].Hidden {
 			c.auxiliary[id] = true
 			if e := c.repeatProductions(id, v.Rule.Content, v.Rule.Path); e != nil {
+				return nil, e
+			}
+			continue
+		}
+		if extended {
+			if e := c.extendedProductions(id, v.Rule, v.Rule.Path); e != nil {
 				return nil, e
 			}
 			continue
@@ -300,6 +318,12 @@ func (c *compiler) flatten(r *grammar.Rule, field string, prec int) ([]table.Pro
 
 func (c *compiler) repeatProductions(id int, r *grammar.Rule, path string) error {
 	// Upstream expand_repeats::wrap_in_binary_tree: R -> R R | content.
+	if c.extended {
+		if err := c.extendedProduction(normalizedProduction{production: table.Production{Head: id, Body: []int{id, id}, Fields: []string{"", ""}}, steps: make([]precedenceStep, 2)}, path); err != nil {
+			return err
+		}
+		return c.extendedProductions(id, r, path)
+	}
 	if err := c.production(table.Production{Head: id, Body: []int{id, id}, Fields: []string{"", ""}}, path); err != nil {
 		return err
 	}

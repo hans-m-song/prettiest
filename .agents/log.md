@@ -188,3 +188,26 @@
 - Apple M4,24GiB,macOS27.0.1,Go1.27.1,Node24.19.0. Four output comparisons match. Fresh CLI medians range3.33–29.56ms vs45.61–75.88ms; peak RSS lower for Go. Warm larger fixtures are slower: record16.82ms vs8.98ms; numeric15.20vs6.86; Unicode1.60vs0.83. Go record allocation volume46MB/op is a future profiling target, not an optimized result. No general speedup, incremental latency or broad equivalence established.
 - Hardware metadata and macOS time -l needed approved sandbox elevation; the first sandbox memory measurement failed before reporting. Final measurements ran serially with required metric access; unrelated background machine load was not controlled. No source optimization occurred.
 - M01 all tasks accepted/protected and early baseline complete. Preparing the accepted B03 check-in under standing slice workflow; M02 source remains separately gated. No config/viewer/newlanguage/LSP scope added.
+
+## 2026-11-17 — B04/M02 source authorized
+
+- M01 was committed as48d93b9; clean checkout reverified. User "Go ahead" after M02-next authorizes its established stdio LSP scope. B04 combines M02-T01+M02-T03 against the existing shared formatter/defaults; acceptance/tests remain separately gated.
+- Read project/delegation workflow and current contracts; verified official LSP3.17 source via GitHub gh-pages (webpage rendering only exposed TOC). Independent design review accepted single owner/one worker, adding transactional-change quarantine, bounded serialized output, finite input frontier, retained-snapshot accounting and exact request completion safeguards.
+- Main owns integrated server/protocol/CLI/docs; bounded workers own wire and textdoc packages with frozen APIs. No tests may be added/modified/run in implementation. No document disk reads/writes, settings/config, extension, newlanguage or incremental parser scope.
+
+## 2026-11-17 — overnight source authorization and verified partial slices
+
+- User expanded scope to unsupervised M02,M03,M04,M06 until04:00Brisbane (=18:00UTC2026-11-16), preserving unfinished work/checkpoints and simple verification guide. Source progression across pending acceptance is authorized; user acceptance is still pending per slice. Asynctest-gate clarification unanswered, so no automatedtests added/modified/run. M06 performance measurement tooling has no correctness assertions and uses no go test.
+- Candidate branch overnight/2026-11-17 created from48d93b9; accepted master untouched. Featurefreeze03:45, package/checkpoint final by04:00. No remote publication/global install.
+- M02 B04 source/manual workflows complete; review fixed Unicode diagnostic endpoints splittingUTF8 and unboundedlanguageId metadata. Owner remainsresponsive withboundedserializedwriter; quarantineinvalidsync untilfullreplace; UTF16newlinesandgenerationlifetime handling. Manualbasicconsole provesnormal/damaged/Unicode/CRLF/excluded/cancel/stale/reopen/shutdown.
+- M03 frontendIR/preflight and staticintegerprecedence opt-in compiler implemented/reviewed. StrictJSONtable bytes unchanged. Word:null falseblocker fixed. RemainingTS alias/named/dynamic/conflict/GLR/inline/word/scanner/regex work explicit, noTSruntime/formatter registered. Static9symbol6production11stateexample compiled extended; strict rejects.
+- M04 actualJSONsuffixreuse implemented/source-reviewed, graphpushskipsdescendantwork withanchoredcloning/compactionmaps andcumulativefallbackbudget; partialnotfullTree-sitterincremental/scannerreuse. SharedFormatSnapshot+LSPcachebounded. Manualcounter reductions and multilinefreshsyntaxhash equality recorded in task. No broadautomatedequivalence run.
+- M06 packagingpreparation implemented; review corrected unmanifestedGoconfig/overlay/workspaces, omittedsymlinkinputs, deletingpriorpackageadditions, andunignoreddistdirty-state changes. Prioroutputs retainedasbackup; exactsource/binary/env/license/guide/helper manifest+deterministictar. Finalartifact/measurements pendingcurrentcode/guidefreeze.
+
+## 2026-11-17 — first overnight checkpoint ready
+
+- Whole-module build/vet, gofmt, whitespace/local-link checks pass for currentcompletedGo slices; strictJSONgeneratedtables still e328ffbe…ec1d. No *_test.go edits and no testexecution.
+- Added manualguide perCLI/LSP/compiler/reuse/package slice. Controlled M04 multiline fresh/reused syntax hashes match; parser-work counters positive. IndependentM04integrationreviewclosed no defects.
+- Additional protocolencodingguard rejects unpairedwire UTF16surrogates beforeGoJSONreplacement; parseerrorends session ratherthanleavingpossiblystaledocs eligible. Source-reviewed and manualescaped-source/raw-wire cases verified.
+- M06measurementdriver implemented; preliminaryruns are harness-only becausebinarywas changing. Review/finalfrozenbinary/RSS run stillpending. M06fullrelease remainsincomplete.
+- Preparing a candidate sourcecheckpoint onovernightbranch so unfinishedlaterworkcanbestashedwithoutlosing usableJSONCLI/LSP/reuse source. Sourceacceptancependingforallnewslices.

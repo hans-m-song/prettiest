@@ -46,8 +46,12 @@ func Recover(ctx context.Context, language *table.Language, source string) (*Res
 	if err != nil {
 		return nil, err
 	}
+	return recoverRuntime(p)
+}
+
+func recoverRuntime(p *runtime) (*Result, error) {
 	hasEOF := false
-	for _, symbol := range language.RecoveryTokens {
+	for _, symbol := range p.language.RecoveryTokens {
 		if err := p.tick(); err != nil {
 			return nil, err
 		}
@@ -214,6 +218,9 @@ func (r *recovery) run(initial *recoveryVersion) (*Result, error) {
 }
 
 func (r *recovery) advance(v *recoveryVersion) ([]*recoveryVersion, error) {
+	if r.p.reuse != nil {
+		r.p.reuse.stats.ParserSteps++
+	}
 	r.p.position = v.position
 	state := v.top.state
 	lexState := state
@@ -225,6 +232,11 @@ func (r *recovery) advance(v *recoveryVersion) ([]*recoveryVersion, error) {
 		return nil, err
 	}
 	if lookahead.extra {
+		if r.p.language.Symbols[lookahead.symbol].Named {
+			if err := r.p.invalidateReuse("named-extra"); err != nil {
+				return nil, err
+			}
+		}
 		_, hasAction := r.p.actions[lexState][lookahead.symbol]
 		if !hasAction || state == recoveryErrorState {
 			if r.p.language.Symbols[lookahead.symbol].Named && !r.p.language.Symbols[lookahead.symbol].Hidden {
@@ -248,6 +260,9 @@ func (r *recovery) advance(v *recoveryVersion) ([]*recoveryVersion, error) {
 	}
 	action, ok := r.p.actions[state][lookahead.symbol]
 	if !ok || lookahead.error {
+		if err := r.p.invalidateReuse("syntax-recovery"); err != nil {
+			return nil, err
+		}
 		v.paused = true
 		v.lookahead = lookahead
 		return []*recoveryVersion{v}, nil
@@ -257,9 +272,17 @@ func (r *recovery) advance(v *recoveryVersion) ([]*recoveryVersion, error) {
 		if lookahead.eof || lookahead.end.byte <= lookahead.start.byte {
 			return nil, &OperationalError{Message: "table requested a non-progressing recovery shift"}
 		}
+		if reused, err := r.reuseSubtree(v); err != nil {
+			return nil, err
+		} else if reused {
+			return []*recoveryVersion{v}, nil
+		}
 		value, err := r.p.shiftValue(lookahead)
 		if err != nil {
 			return nil, err
+		}
+		if r.p.reuse != nil {
+			value.entryState, value.entrySkipped = state, v.skipped
 		}
 		v.top, err = r.push(v.top, value, action.Value, lookahead.end)
 		if err != nil {
@@ -370,6 +393,9 @@ func (r *recovery) reduce(v *recoveryVersion, index int, at cursor) ([]*recovery
 		}
 		value, err := r.parent(production, slice.values[:end], at)
 		if err != nil {
+			return nil, err
+		}
+		if err := r.p.captureReuse(value); err != nil {
 			return nil, err
 		}
 		if existing, ok := byBase[slice.base]; ok {

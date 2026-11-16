@@ -8,7 +8,7 @@ See [canonical decisions](decisions.md), [project overview](overview.md), [propo
 
 [Independent adversarial review, 2026-11-16](reviews/2026-11-16-roadmap-review.md) records findings, planning corrections, remaining scope decisions, and readiness limits.
 
-Current state: [M00](milestones/00-contracts/README.md) and [M01](milestones/01-json-cli/README.md) are complete. [B01–B03](milestones/00-contracts/first-source-batches.md) are accepted/protected. [M01-T03](milestones/01-json-cli/M01-T03-formatting-cli.md) owns B03 acceptance, protection and baseline evidence. M02 LSP over stdio is next, pending source approval.
+Current state: [M00](milestones/00-contracts/README.md) and [M01](milestones/01-json-cli/README.md) are complete. [B01–B03](milestones/00-contracts/first-source-batches.md) are accepted/protected. The user authorized an unsupervised M02/M03/M04/M06 implementation run until04:00Brisbane on2026-11-17. Candidate progress and incomplete coverage live in the task files and [verification guide](verification/overnight-2026-11-17.md). Source authorization does not claim user acceptance or complete release coverage.
 
 ## Milestone index
 

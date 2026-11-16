@@ -1,9 +1,9 @@
 # M02-T03: Share built-in defaults consistently
 
-- Status: proposed.
+- Status: implementation candidate ready; shares the existing engine (B04).
 - Priority: P0.
 - Dependencies: M02-T01; also subject to the milestone gates.
-- Implementation approval: pending.
+- Implementation approval: user authorized M02 on 2026-11-17 with "Go ahead"; part of [B04](first-source-batch.md) using M01's established shared engine.
 - User acceptance: pending.
 - Automated test phase: pending user acceptance of the approved batch.
 
@@ -21,7 +21,18 @@ User formats identical JSON through CLI and LSP from different workspace directo
 
 ## Evidence and completion
 
-No implementation, build/static-check results, user acceptance, or automated test results exist yet.
+LSP uses the same `internal/format` policy and RFC validator as CLI. Required
+protocol options are validated, then the fixed policy is applied. No config,
+EditorConfig, ignore file, workspace settings or filesystem document load occurs.
+URI context is decoded lexically independently of server CWD; local file and
+custom unsaved URIs share exclusions. Workspace folders do not change defaults.
+
+Manual verification showed CLI-identical output with tabSize8/99 and tabs
+requested; expanded objects still use two spaces/LF. Excluded node_modules URI
+returns[] and clears diagnostics. Unicode and CRLF synchronization examples
+are in [M02-T01](M02-T01-lsp-server.md) and the
+[verification guide](../../verification/overnight-2026-11-17.md). Build/vet and
+independent source review passed. User acceptance/tests remain pending.
 
 Before requesting acceptance, record exact manual commands/editor steps, expected results, the identifiable source snapshot, build/static-check evidence, and known limitations here. After explicit batch acceptance, add and run focused unit and functional tests for meaningful accepted behavior and failure cases; record results here.
 

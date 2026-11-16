@@ -1,0 +1,80 @@
+{
+  "repository": "https://github.com/tree-sitter/tree-sitter-typescript",
+  "revision": "f975a621f4e7f532fe322e13c4f79495e0a7b2e7",
+  "version": "v0.23.2",
+  "path": "typescript/src/grammar.json",
+  "upstreamBlob": "3ac060d9898d3b0a449c2114d2f2a3da3f639ffc",
+  "grammarSHA256": "99dc4b95424dff47c89acb50d5d3f25b081b07eaff43994b7881dccd4186b214",
+  "license": "MIT",
+  "notice": "third_party/tree-sitter-typescript/LICENSE",
+  "localChanges": [],
+  "generatedArtifact": null,
+  "status": "Extended frontend preflight only; not compiled, registered, scanned or formatted at runtime. TSX is excluded.",
+  "inheritedGrammar": {
+    "repository": "https://github.com/tree-sitter/tree-sitter-javascript",
+    "revision": "3a837b6f3658ca3618f2022f8707e29739c91364",
+    "version": "v0.23.1",
+    "reference": "package-lock.json node_modules/tree-sitter-javascript at the TypeScript revision",
+    "notice": "third_party/tree-sitter-javascript/LICENSE",
+    "noticeBlob": "4b52d191cead337b11e274b79459a86f1b5a7779",
+    "use": "Transitive provenance of the expanded grammar; no JavaScript execution or runtime dependency."
+  },
+  "frontendReference": {
+    "repository": "https://github.com/tree-sitter/tree-sitter",
+    "revision": "3fb7be49145acfb07e33b61ed5689e2b6771b2e9",
+    "version": "v0.27.2",
+    "paths": [
+      "crates/generate/src/parse_grammar.rs",
+      "crates/generate/src/prepare_grammar/intern_symbols.rs"
+    ],
+    "destinations": ["internal/grammar/decode.go", "internal/grammar/extended.go"],
+    "notice": "third_party/tree-sitter/LICENSE"
+  },
+  "scannerSources": [
+    {
+      "path": "typescript/src/scanner.c",
+      "destination": "third_party/tree-sitter-typescript/typescript/src/scanner.c",
+      "upstreamBlob": "ebdb193eaf11c48d7e9d1e75c796f43fdb989278",
+      "sha256": "9125013b42cb888379d9be909f1d73dfb75a37626c2cdbf4122718a2b431a6d3"
+    },
+    {
+      "path": "common/scanner.h",
+      "destination": "third_party/tree-sitter-typescript/common/scanner.h",
+      "upstreamBlob": "23b78b5bc53dace668064eb952dff903022154aa",
+      "sha256": "da66ef2bd14a3f7ea743e25ba068c6c9aae2c3509db200ff80c4a0e6116e564c"
+    },
+    {
+      "path": "typescript/src/tree_sitter/parser.h",
+      "destination": "third_party/tree-sitter-typescript/typescript/src/tree_sitter/parser.h",
+      "upstreamBlob": "799f599bd4e292e95565f90733c59fa422899eae",
+      "sha256": "a1f6ef161fbaf48a0e10fca90ef5290a062462b307b3898aa562993853b9f80a"
+    }
+  ],
+  "scannerSourceUse": "Unmodified inputs for a later Go scanner port. The C sources/header are not built or linked; no C parse tables are imported.",
+  "externalSymbols": [
+    {"id": 0, "type": "SYMBOL", "value": "_automatic_semicolon"},
+    {"id": 1, "type": "SYMBOL", "value": "_template_chars"},
+    {"id": 2, "type": "SYMBOL", "value": "_ternary_qmark"},
+    {"id": 3, "type": "SYMBOL", "value": "html_comment"},
+    {"id": 4, "type": "STRING", "value": "||"},
+    {"id": 5, "type": "SYMBOL", "value": "escape_sequence"},
+    {"id": 6, "type": "SYMBOL", "value": "regex_pattern"},
+    {"id": 7, "type": "SYMBOL", "value": "jsx_text"},
+    {"id": 8, "type": "SYMBOL", "value": "_function_signature_automatic_semicolon"},
+    {"id": 9, "type": "SYMBOL", "value": "__error_recovery"}
+  ],
+  "externalIDContract": "Zero-based positions in the unmodified externals array, matching common/scanner.h enum TokenType; these are not generated Go table symbol IDs.",
+  "inventory": {
+    "rules": 229,
+    "aliases": 69,
+    "conflictGroups": 48,
+    "precedenceGroups": 44,
+    "externals": 10,
+    "inlineRules": 14,
+    "supertypes": 7,
+    "extras": 3,
+    "word": "identifier"
+  },
+  "verificationCommand": "grammar-gen -grammar grammars/typescript/grammar.json -check -json",
+  "limitations": "The command exits 2 for known compiler/runtime blockers. Full-input frontend coverage does not prove compilation, table dimensions, regex equivalence, runtime tree or formatting coverage."
+}

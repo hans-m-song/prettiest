@@ -1,9 +1,9 @@
 # M03-T01: Compile the TypeScript grammar
 
-- Status: proposed.
+- Status: partial implementation candidate — frontend and static integer precedence; full TypeScript compilation blocked.
 - Priority: P1.
 - Dependencies: M00-T02, M01-T01; also subject to the milestone gates.
-- Implementation approval: pending.
+- Implementation approval: user authorized unsupervised M03 work on2026-11-17, bounded to04:00Brisbane.
 - User acceptance: pending.
 - Automated test phase: pending user acceptance of the approved batch.
 
@@ -23,7 +23,36 @@ User runs the development compiler on the pinned grammar twice and compares gene
 
 ## Evidence and completion
 
-No implementation, build/static-check results, user acceptance, or automated test results exist yet.
+Two bounded slices are implemented and source-reviewed:
+
+- Complete pinned non-TSX grammar/scanner inputs, notices and provenance;
+  `DecodeExtended` preserves aliases, precedence, externals, conflicts, inline and
+  word metadata, validating every rule. `grammar-gen -check [-json]` inventories
+ 229rules,10ordered externals and13default-strict-compiler blocker groups.
+  Full TypeScript compilation/runtime is not enabled. Optional null word is
+  treated as absent after a review correction; external-only metadata references
+  remain an explicit frontend restriction outside this pinned grammar.
+- `CompileExtended`/`grammar-gen -extended` compiles static integer syntactic
+  PREC/PREC_LEFT/PREC_RIGHT with per-step metadata and scoped region restoration,
+  adjacent-wrapper merging and upstream static LR resolution. Unsupported
+  metadata is rejected even in unused rules. Default Compile/Decode stays strict;
+  JSON tables remain byte-identical at SHAe328ffbe3497262a4161589df39bcd0922df803abaef48b8988fe9efe53eec1d.
+
+Build/vet/gofmt and source review passed. Manual repeated generator outputs were
+stable. The checked-in [static expression example](examples/static-expression.json)
+generates9symbols/6productions/11parse states/6lexer states in extended mode;
+strict mode rejects its PREC_LEFT. Its generated-Go SHA is
+e5f9b47fd678c1f406f7e2c6d4a999d407adc67e77a8fc10943b991f280ca9af
+after the extended generated-source header was mapped to this task.
+Earlier worker expression fixtures independently repeated
+c1183ce91a7bac136c6f7afd2ba9039e6698ee24d702b037b83129765970d052
+with the earlier header. Strict JSON's header/output is unchanged.
+
+Known blockers remain: aliases, named/dynamic precedence, declared conflicts and
+GLR, scanners/externals, inline/word handling and remaining regex semantics.
+No TypeScript tables, runtime registration or formatter is claimed. User
+acceptance and automated protection remain pending. The
+[guide](../../verification/overnight-2026-11-17.md) gives repeatable steps.
 
 Before requesting acceptance, record exact manual commands/editor steps, expected results, the identifiable source snapshot, build/static-check evidence, and known limitations here. After explicit batch acceptance, add and run focused unit and functional tests for meaningful accepted behavior and failure cases; record results here.
 

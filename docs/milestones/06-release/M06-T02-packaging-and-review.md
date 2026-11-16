@@ -1,9 +1,9 @@
 # M06-T02: Package and review the release candidate
 
-- Status: proposed.
+- Status: partial candidate packaging implemented; final artifact/source-freeze run pending.
 - Priority: P1.
 - Dependencies: M06-T01; also subject to the milestone gates.
-- Implementation approval: pending.
+- Implementation approval: user authorized unsupervised M06 work on2026-11-17, bounded to04:00Brisbane.
 - User acceptance: pending.
 - Automated test phase: pending user acceptance of the approved batch.
 
@@ -21,7 +21,23 @@ User installs the release candidate on approved platforms and verifies CLI and g
 
 ## Evidence and completion
 
-No implementation, build/static-check results, user acceptance, or automated test results exist yet.
+`scripts/package-candidate.py` builds an offline macOS arm64 standalone binary
+and packages exact source/binary hashes, build settings, notices, local guide and
+optional manual LSP helper. Archive paths are sorted with normalized ownership,
+modes and timestamps. Prior outputs are preserved unless explicitly replaced;
+replacement retains the old directory intact as a backup.
+
+Independent review corrected four issues: unrecorded inherited Go settings,
+omitted symlink/nonregular source inputs, deletion of additions in an old package,
+and default dist output affecting Git dirty state. Forced Go settings/unsets are
+recorded; source hashing rejects unsupported entries; dist is ignored. Source
+review and AST/help checks pass. A preliminary package built and checksum/archive/
+Mach-O arm64 checks passed; it is not the final source/guide snapshot.
+
+Full M06 completion depends on unfinished TypeScript/scanner-aware incremental
+coverage and broader release validation. No external installation, publication
+or remote push is authorized or performed. Final artifact steps will be in the
+[verification guide](../../verification/overnight-2026-11-17.md).
 
 Before requesting acceptance, record exact manual commands/editor steps, expected results, the identifiable source snapshot, build/static-check evidence, and known limitations here. After explicit batch acceptance, add and run focused unit and functional tests for meaningful accepted behavior and failure cases; record results here.
 

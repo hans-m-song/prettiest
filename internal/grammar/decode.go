@@ -1,4 +1,4 @@
-// Package grammar decodes the supported Tree-sitter grammar.json subset.
+// Package grammar decodes strict compiler inputs and the extended M03 frontend.
 // Adapted from Tree-sitter crates/generate/src/parse_grammar.rs at
 // 3fb7be49145acfb07e33b61ed5689e2b6771b2e9. See third_party/tree-sitter/LICENSE.
 package grammar
@@ -21,9 +21,14 @@ type Rule struct {
 	Value      string
 	Name       string
 	Precedence int
-	Members    []*Rule
-	Content    *Rule
-	Path       string
+	// PrecedenceName is distinct from integer precedence, including zero.
+	PrecedenceName string
+	Named          bool   // ALIAS namedness; Value is the alias spelling.
+	Flags          string // PATTERN flags, preserved only by DecodeExtended.
+	FlagsPresent   bool   // Strict Decode rejects even empty/null flag metadata.
+	Members        []*Rule
+	Content        *Rule
+	Path           string
 }
 
 type NamedRule struct {
@@ -31,17 +36,26 @@ type NamedRule struct {
 	Rule *Rule
 }
 type Grammar struct {
-	Name       string
-	Rules      []NamedRule
-	Extras     []*Rule
-	Supertypes []string
+	Name        string
+	Schema      string
+	Inherits    string
+	Rules       []NamedRule
+	Extras      []*Rule
+	Supertypes  []string
+	Externals   []External
+	Conflicts   [][]string
+	Precedences [][]*Rule // Ordered STRING names and SYMBOL references.
+	Inline      []string
+	Word        string
+	WordPresent bool
 	// DecodeWork is carried into generation's shared logical work budget.
 	DecodeWork int
 }
 
 type decoder struct {
-	ctx  context.Context
-	work int
+	ctx      context.Context
+	work     int
+	extended bool
 }
 
 func (d *decoder) step(n int) error {
@@ -121,13 +135,24 @@ func array(data []byte, path string) ([]json.RawMessage, error) {
 
 // Decode rejects unsupported behavior even in unreachable rules.
 func Decode(ctx context.Context, source []byte) (*Grammar, error) {
+	return decode(ctx, source, false)
+}
+
+// DecodeExtended preserves the M03 grammar frontend forms without compiling
+// tables. It does not normalize away unused rules or metadata. Compile continues
+// to use strict Decode, so accepting frontend syntax cannot enable it at runtime.
+func DecodeExtended(ctx context.Context, source []byte) (*Grammar, error) {
+	return decode(ctx, source, true)
+}
+
+func decode(ctx context.Context, source []byte, extended bool) (*Grammar, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 	if len(source) > MaxInputBytes {
 		return nil, fmt.Errorf("grammar: input exceeds %d-byte limit", MaxInputBytes)
 	}
-	d := &decoder{ctx: ctx}
+	d := &decoder{ctx: ctx, extended: extended}
 	if err := d.step(len(source)); err != nil {
 		return nil, err
 	}
@@ -143,8 +168,14 @@ func Decode(ctx context.Context, source []byte) (*Grammar, error) {
 		path := "grammar." + p.name
 		switch p.name {
 		case "$schema", "inherits":
-			if _, err := stringValue(p.value, path); err != nil {
+			value, err := stringValue(p.value, path)
+			if err != nil {
 				return nil, err
+			}
+			if p.name == "$schema" {
+				g.Schema = value
+			} else {
+				g.Inherits = value
 			}
 		case "name":
 			g.Name, err = stringValue(p.value, path)
@@ -197,10 +228,26 @@ func Decode(ctx context.Context, source []byte) (*Grammar, error) {
 				g.Supertypes = append(g.Supertypes, s)
 			}
 		case "externals", "conflicts", "precedences", "inline":
+			if extended {
+				err = d.metadata(g, p, path)
+				break
+			}
 			var values []json.RawMessage
 			values, err = array(p.value, path)
 			if err == nil && len(values) != 0 {
 				err = fmt.Errorf("%s: nonempty %s is unsupported in B01", path, p.name)
+			}
+		case "word":
+			if !extended {
+				return nil, fmt.Errorf("%s: unsupported grammar metadata", path)
+			}
+			if bytes.Equal(bytes.TrimSpace(p.value), []byte("null")) {
+				break
+			}
+			g.WordPresent = true
+			g.Word, err = stringValue(p.value, path)
+			if err == nil && g.Word == "" {
+				err = fmt.Errorf("%s: must not be empty", path)
 			}
 		default:
 			return nil, fmt.Errorf("%s: unsupported grammar metadata", path)
@@ -217,6 +264,11 @@ func Decode(ctx context.Context, source []byte) (*Grammar, error) {
 	}
 	if len(g.Rules) > 4095 {
 		return nil, fmt.Errorf("grammar.rules: symbol limit exceeded (4096)")
+	}
+	if extended {
+		if err := d.validate(g); err != nil {
+			return nil, err
+		}
 	}
 	g.DecodeWork = d.work
 	return g, nil
@@ -247,6 +299,9 @@ func (d *decoder) rule(source []byte, path string, depth int) (*Rule, error) {
 	case "BLANK":
 	case "STRING", "PATTERN":
 		allowed["value"] = true
+		if d.extended && r.Type == "PATTERN" {
+			allowed["flags"] = true
+		}
 	case "SYMBOL":
 		allowed["name"] = true
 	case "CHOICE", "SEQ":
@@ -258,6 +313,19 @@ func (d *decoder) rule(source []byte, path string, depth int) (*Rule, error) {
 		allowed["content"] = true
 	case "PREC":
 		allowed["value"] = true
+		allowed["content"] = true
+	case "PREC_LEFT", "PREC_RIGHT", "PREC_DYNAMIC":
+		if !d.extended {
+			return nil, fmt.Errorf("%s.type: unsupported rule form %q", path, r.Type)
+		}
+		allowed["value"] = true
+		allowed["content"] = true
+	case "ALIAS":
+		if !d.extended {
+			return nil, fmt.Errorf("%s.type: unsupported rule form %q", path, r.Type)
+		}
+		allowed["value"] = true
+		allowed["named"] = true
 		allowed["content"] = true
 	default:
 		return nil, fmt.Errorf("%s.type: unsupported rule form %q", path, r.Type)
@@ -277,18 +345,47 @@ func (d *decoder) rule(source []byte, path string, depth int) (*Rule, error) {
 		}
 	}
 	if allowed["value"] {
-		if r.Type == "PREC" {
-			if err = json.Unmarshal(values["value"], &r.Precedence); err != nil || bytes.Equal(bytes.TrimSpace(values["value"]), []byte("null")) {
-				return nil, fmt.Errorf("%s.value: expected integer precedence", path)
-			}
-			if r.Precedence < -2147483648 || r.Precedence > 2147483647 {
-				return nil, fmt.Errorf("%s.value: precedence outside signed 32-bit range", path)
+		if r.Type == "PREC" || r.Type == "PREC_LEFT" || r.Type == "PREC_RIGHT" || r.Type == "PREC_DYNAMIC" {
+			trimmed := bytes.TrimSpace(values["value"])
+			if d.extended && r.Type != "PREC_DYNAMIC" && len(trimmed) > 0 && trimmed[0] == '"' {
+				r.PrecedenceName, err = stringValue(values["value"], path+".value")
+				if err != nil {
+					return nil, err
+				}
+				if r.PrecedenceName == "" {
+					return nil, fmt.Errorf("%s.value: named precedence must not be empty", path)
+				}
+			} else {
+				if err = json.Unmarshal(values["value"], &r.Precedence); err != nil || bytes.Equal(bytes.TrimSpace(values["value"]), []byte("null")) {
+					return nil, fmt.Errorf("%s.value: expected integer precedence", path)
+				}
+				if r.Precedence < -2147483648 || r.Precedence > 2147483647 {
+					return nil, fmt.Errorf("%s.value: precedence outside signed 32-bit range", path)
+				}
 			}
 		} else {
 			r.Value, err = stringValue(values["value"], path+".value")
 			if err != nil {
 				return nil, err
 			}
+		}
+	}
+	if allowed["named"] {
+		if err := json.Unmarshal(values["named"], &r.Named); err != nil || bytes.Equal(bytes.TrimSpace(values["named"]), []byte("null")) {
+			return nil, fmt.Errorf("%s.named: expected boolean", path)
+		}
+		if r.Value == "" {
+			return nil, fmt.Errorf("%s.value: alias must not be empty", path)
+		}
+	}
+	if flags, ok := values["flags"]; ok && allowed["flags"] {
+		r.FlagsPresent = true
+		if bytes.Equal(bytes.TrimSpace(flags), []byte("null")) {
+			flags = []byte(`""`)
+		}
+		r.Flags, err = stringValue(flags, path+".flags")
+		if err != nil {
+			return nil, err
 		}
 	}
 	if allowed["content"] {

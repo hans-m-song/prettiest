@@ -31,7 +31,9 @@ type Result struct {
 	Diagnostics []Diagnostic  `json:"diagnostics"`
 	Complete    bool          `json:"complete"`
 	Statistics  RecoveryStats `json:"statistics"`
+	Reuse       *ReuseStats   `json:"reuse,omitempty"`
 	work        int
+	cache       *reuseCache
 }
 
 // WorkUsed lets the formatter continue the same request-wide logical budget.
@@ -67,6 +69,9 @@ func (r *recovery) lex(state int, skipped, inError bool) (token, error) {
 		if !errors.As(err, &incomplete) {
 			return token{}, err
 		}
+		if err := r.p.invalidateReuse("lexical-recovery"); err != nil {
+			return token{}, err
+		}
 	}
 	value, err := l.nextMode(state, false, true)
 	if err == nil {
@@ -89,6 +94,9 @@ func (r *recovery) lex(state int, skipped, inError bool) (token, error) {
 			current = r.p.lexFailure
 		} else {
 			ru, size := utf8.DecodeRuneInString(r.p.source[current.byte:])
+			if r.p.reuse != nil {
+				r.p.reuse.stats.LexedBytes += size
+			}
 			current = advance(current, ru, size)
 		}
 		r.p.position = current
@@ -136,7 +144,14 @@ func (r *recovery) publish(v *recoveryVersion) (*Result, error) {
 		return nil, &OperationalError{Message: err.Error()}
 	}
 	r.stats.ErrorCost = v.cost
-	return &Result{Tree: tree, Diagnostics: diagnostics, Complete: true, Statistics: r.stats, work: r.p.work}, nil
+	result := &Result{Tree: tree, Diagnostics: diagnostics, Complete: true, Statistics: r.stats, work: r.p.work}
+	if u := r.p.reuse; u != nil {
+		result.Reuse = u.stats
+		if u.capture && len(diagnostics) == 0 && v.cost == 0 {
+			result.cache = &reuseCache{language: r.p.language, tree: tree, entries: u.published}
+		}
+	}
+	return result, nil
 }
 
 func (r *recovery) compact(root int) ([]syntax.Node, int, []Diagnostic, error) {
@@ -233,6 +248,9 @@ func (r *recovery) compact(root int) ([]syntax.Node, int, []Diagnostic, error) {
 			}
 			node.Children[index].Node = remap[node.Children[index].Node]
 		}
+	}
+	if err := r.p.remapReuse(ids, remap, root); err != nil {
+		return nil, 0, nil, err
 	}
 	return ordered, remap[ids[root]], diagnostics, nil
 }

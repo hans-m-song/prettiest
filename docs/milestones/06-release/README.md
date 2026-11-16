@@ -5,7 +5,7 @@ Package and validate the standalone CLI/LSP binary. VS Code extension delivery i
 - Priority: P1.
 - Proposed order: 6.
 - Milestone dependencies: M04.
-- Plan status: proposed; source implementation is not approved by this document.
+- Status: authorized overnight source work on2026-11-17. Candidate packaging and JSON measurement preparation are underway. This is not a completed broader release while TypeScript and full M04 remain unfinished; acceptance/publishing are separate.
 - Completion: all included tasks user accepted, focused protection tests completed, and any deferrals explicitly reconciled.
 
 ## Tasks
