@@ -25,6 +25,7 @@ import statistics
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -187,18 +188,37 @@ def capture(command: list[str], data: bytes, timeout: int = 60) -> tuple[int, by
             )
         except OSError as exc:
             raise MeasurementFailure(f"could not start {command[0]}: {exc}") from exc
+        expired = threading.Event()
+
+        def expire() -> None:
+            if process.poll() is None or group_exists(process):
+                expired.set()
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+
+        # POSIX communicate(timeout=...) polls waitpid with sleeps up to 50 ms.
+        # A watchdog bounds the process without adding that polling to timing.
+        watchdog = threading.Timer(timeout, expire)
+        watchdog.daemon = True
         try:
-            process.communicate(data, timeout=timeout)
-        except subprocess.TimeoutExpired as exc:
-            stop_child(process)
-            raise MeasurementFailure(f"command exceeded {timeout}s: {command[0]}") from exc
+            watchdog.start()
+            process.communicate(data)
+            finished = now_ns()
         except OSError as exc:
             cleanup_child(process)
             raise MeasurementFailure(f"command I/O failed: {exc}") from exc
         except BaseException:
             cleanup_child(process)
             raise
-        elapsed = (now_ns() - start) / 1_000_000
+        finally:
+            watchdog.cancel()
+            if watchdog.ident is not None:
+                watchdog.join()
+        if expired.is_set():
+            raise MeasurementFailure(f"command exceeded {timeout}s: {command[0]}")
+        elapsed = (finished - start) / 1_000_000
         stdout.seek(0)
         stderr.seek(0)
         output = stdout.read(MAX_CAPTURE + 1)
@@ -551,6 +571,8 @@ def run(args) -> tuple[dict, int]:
             "python_version": platform.python_version(),
         },
         "candidate": {"path": str(binary), "sha256": digest(binary_bytes)},
+        "driver": {"path": str(Path(__file__).resolve()), "sha256": digest(Path(__file__).read_bytes())},
+        "cli_timing_method": "parent-observed Popen plus blocking communicate; independent deadline watchdog; no timeout waitpid polling; includes watchdog start and Python input transfer",
         "workload": {
             "language": "json", "formatting_policy": "candidate built-in defaults",
             "generator": "head number plus 256 deterministic nested records; Unicode labels exercise UTF-16 document positions",

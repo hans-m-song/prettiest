@@ -52,6 +52,7 @@ type reuseRequest struct {
 	attempt    bool
 	previous   *syntax.Tree
 	candidates map[int][]reuseEntry
+	byNode     map[int]reuseEntry
 	entries    []reuseEntry
 	published  []reuseEntry
 }
@@ -131,6 +132,7 @@ func (u *reuseRequest) prepare(p *runtime, previous *Result) error {
 	u.stats.ChangedStartByte, u.stats.OldEndByte, u.stats.NewEndByte = prefix, oldEnd, newEnd
 	u.previous = previous.Tree
 	u.candidates = make(map[int][]reuseEntry)
+	u.byNode = make(map[int]reuseEntry)
 	for _, entry := range previous.cache.entries {
 		if err := p.tick(); err != nil {
 			return err
@@ -140,6 +142,7 @@ func (u *reuseRequest) prepare(p *runtime, previous *Result) error {
 		}
 		start := entry.start.byte + newEnd - oldEnd
 		u.candidates[start] = append(u.candidates[start], entry)
+		u.byNode[entry.node] = entry
 	}
 	u.attempt = len(u.candidates) > 0
 	if !u.attempt {
@@ -309,6 +312,14 @@ func (r *recovery) cloneReuse(entry reuseEntry, anchor cursor) (*semanticValue, 
 		}
 		ids[current.id] = id
 		u.stats.ClonedNodes++
+		// Preserve descendants' entry context while their immutable nodes are
+		// copied. A later edit inside this reused root can then reuse its tail.
+		// The root itself is captured by reuseSubtree after the graph push.
+		if cached, ok := u.byNode[current.id]; ok && current.id != entry.node && len(u.entries) < maxReuseEntries {
+			cached.node = id
+			cached.start, cached.end = mapCursor(cached.start), mapCursor(cached.end)
+			u.entries = append(u.entries, cached)
+		}
 	}
 	return &semanticValue{node: ids[entry.node], symbol: entry.symbol, start: mapCursor(entry.start), end: mapCursor(entry.end),
 		depth: entry.depth, visibleCount: entry.visibleCount, nodeCount: entry.nodeCount, childCount: entry.childCount,

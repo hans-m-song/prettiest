@@ -1,6 +1,6 @@
 # M03-T01: Compile the TypeScript grammar
 
-- Status: partial implementation candidate — frontend, static integer precedence and production-edge aliases; full TypeScript compilation blocked.
+- Status: partial implementation candidate — frontend, integer/named ordered precedence and production-edge aliases; full TypeScript compilation blocked.
 - Priority: P1.
 - Dependencies: M00-T02, M01-T01; also subject to the milestone gates.
 - Implementation approval: user authorized unsupervised M03 work on2026-11-17, bounded to04:00Brisbane.
@@ -23,7 +23,7 @@ User runs the development compiler on the pinned grammar twice and compares gene
 
 ## Evidence and completion
 
-Three bounded slices are implemented and source-reviewed:
+Four bounded slices are implemented and source-reviewed:
 
 - Complete pinned non-TSX grammar/scanner inputs, notices and provenance;
   `DecodeExtended` preserves aliases, precedence, externals, conflicts, inline and
@@ -44,6 +44,13 @@ Three bounded slices are implemented and source-reviewed:
   materialize a visible alias node. Version 3 publication removes unreachable
   replaced roots with the existing budgeted compaction. Version 2 JSON tables
   and the static-expression example remain byte-identical.
+- Ordered named/symbol precedence follows the pin's original group scanning,
+  numeric special cases and sequential reduction filtering. There is no global
+  rank map or transitive closure. Completed reductions use the pinned item
+  ordering; declared symbols compare by identity. Direct pair validation is
+  bounded and rejects contradictory orderings, including in unused metadata.
+  An explicit difference corrects the pin's mutated loop variable: `[z,a,b]`
+  and `[b,z]` reject their reversed `z>b` relation instead of missing it.
 
 Build/vet/gofmt and source review passed. Manual repeated generator outputs were
 stable. The checked-in [static expression example](examples/static-expression.json)
@@ -65,7 +72,17 @@ This is compiler-output evidence, not runtime alias conformance. Aliases inside
 lexical tokens or extras reject explicitly; hidden-terminal MISSING insertion
 remains an existing runtime restriction. Incremental reuse remains JSON v2 only.
 
-Known blockers remain: named/dynamic precedence, declared conflicts and
+The [named expression example](examples/named-expression.json) generates the
+same 9/6/11/6 dimensions as the integer example, with SHA256
+4c64c78c965d4be2f5fee211494eb4557ae97c38efedfe7b9bee87da48b38abc.
+Manual symbol-group reversal switched the selected reduction; separate unrelated
+groups remained unresolved. Independent review found and closed two P2 defects:
+generated-name collisions and insertion order affecting partial comparisons.
+The corrected source passed independent build/vet/gofmt/diff checks. Named
+lexical precedence still rejects, including in unused rules. These observations
+do not establish broad compiler equivalence or runtime TypeScript coverage.
+
+Known blockers remain: dynamic precedence, declared conflicts and
 GLR, scanners/externals, inline/word handling and remaining regex semantics.
 No TypeScript tables, runtime registration or formatter is claimed. User
 acceptance and automated protection remain pending. The

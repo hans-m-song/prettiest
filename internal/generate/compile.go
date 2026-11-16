@@ -37,6 +37,7 @@ type compiler struct {
 	separators      []int // Inline extras become lexical separator prefixes; named extras do not.
 	extended        bool
 	productionSteps [][]precedenceStep // Generator-only parse-position metadata.
+	precedenceOrder [][]precedenceEntry
 }
 
 func (c *compiler) step(n int) error {

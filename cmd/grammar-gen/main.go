@@ -33,7 +33,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	output := flags.String("out", "-", "generated Go output, or - for stdout")
 	packageName := flags.String("package", "jsonlang", "generated package name")
 	check := flags.Bool("check", false, "inventory extended grammar frontend and current compiler/runtime blockers; emits no tables")
-	extended := flags.Bool("extended", false, "compile bounded static integer syntactic precedence, associativity and production-edge aliases")
+	extended := flags.Bool("extended", false, "compile bounded integer/ordered syntactic precedence, associativity and production-edge aliases")
 	jsonReport := flags.Bool("json", false, "emit the complete preflight report as JSON (requires -check)")
 	if err := flags.Parse(args); err != nil {
 		if err == flag.ErrHelp {

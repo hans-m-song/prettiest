@@ -36,6 +36,14 @@ JSON reuse counters. LSP uses `FormatSnapshot` and bounded prior-parse caches;
 the CLI's normal Format/Recover paths remain fresh. RFC validation still scans
 the current document and invalid input never produces formatting edits.
 
+A subsequent candidate preserves cached descendants when cloning a reused
+root, remapping their node IDs and anchored positions into the new snapshot.
+This lets a later edit inside that root reuse an unaffected tail. Cache entry
+and parser-work bounds remain in force. `inspect --previous` can be repeated
+up to 16 times, oldest first; only the final snapshot/tree/counters are printed.
+Independent source review found no substantiated defect; build/vet/gofmt and
+whitespace checks passed. User acceptance and automated protection remain pending.
+
 Build/vet and independent parser/integration source reviews passed. Manual
 49-byte sample:2subtrees/33bytes reused, lexer39vs133scanned bytes, parser23vs66
 dispatches;32nodes cloned. Multiline25-byte sample:1subtree/18bytes reused,
@@ -43,9 +51,14 @@ lexer17vs78, dispatch14vs45; fresh/reused source/root/nodes/diagnostics JSON has
 both53c2c3f50ef59b5bf5c286c106f64c58afb996cbaac788d057f300f8a771d6ee.
 Missing-comma and comment examples report fresh fallback with0reused spans.
 
+Sequential manual example: a head edit first reuses the tail array; a subsequent
+edit inside its first object still reuses 2 subtrees/18 bytes, clones 25 nodes,
+and reports 103 inspected bytes/52 dispatches versus fresh 163/82 on 52 bytes
+of input. The final tree has 58 nodes and no syntax diagnostics. This is narrow
+manual evidence, not a broad equivalence suite.
+
 Limits: deterministic scannerless JSONv2 only; tables must remain immutable;
-unchanged-source requests currently fresh-parse. Reused roots retain only their
-own cache entry, so a later nested edit may lose descendant reuse and fresh-parse.
+unchanged-source requests currently fresh-parse. Cache bounds can omit entries.
 TypeScript/scanner contexts, prefix reuse and full Tree-sitter invalidation remain
 unfinished. Old-snapshot immutability is source-reviewed; no broad automated
 equivalence/cancellation suite has run. User acceptance/protection remain pending.

@@ -70,7 +70,17 @@ func runInspect(ctx context.Context, args []string, stdin io.Reader, stdout, std
 	flags.SetOutput(stderr)
 	languageName := flags.String("language", "", "built-in language; required for stdin")
 	asJSON := flags.Bool("json", false, "print a source-backed JSON tree dump")
-	previous := flags.String("previous", "", "previous JSON source file for conservative incremental inspection")
+	var previous []string
+	flags.Func("previous", "previous JSON snapshot, oldest first; repeat up to 16 times", func(value string) error {
+		if value == "" {
+			return fmt.Errorf("previous snapshot path must not be empty")
+		}
+		if len(previous) == 16 {
+			return fmt.Errorf("inspect accepts at most 16 previous snapshots")
+		}
+		previous = append(previous, value)
+		return nil
+	})
 	incremental := flags.Bool("incremental", false, "capture fresh incremental-parser counters")
 	summary := flags.Bool("summary", false, "print a short tree and parser-work summary")
 	if err := flags.Parse(args); err != nil {
@@ -121,18 +131,21 @@ func runInspect(ctx context.Context, args []string, stdin io.Reader, stdout, std
 		return 2
 	}
 	var result *parse.Result
-	if *previous != "" {
-		old, readErr := files.Read(ctx, *previous, maxSourceBytes)
-		if readErr != nil {
-			fmt.Fprintln(stderr, readErr)
-			return 2
+	if len(previous) != 0 {
+		var snapshot *parse.Result
+		for _, path := range previous {
+			old, readErr := files.Read(ctx, path, maxSourceBytes)
+			if readErr != nil {
+				fmt.Fprintln(stderr, readErr)
+				return 2
+			}
+			snapshot, err = parse.Reparse(ctx, language, snapshot, old.Source())
+			if err != nil {
+				fmt.Fprintln(stderr, err)
+				return 2
+			}
 		}
-		initial, parseErr := parse.Reparse(ctx, language, nil, old.Source())
-		if parseErr != nil {
-			fmt.Fprintln(stderr, parseErr)
-			return 2
-		}
-		result, err = parse.Reparse(ctx, language, initial, string(data))
+		result, err = parse.Reparse(ctx, language, snapshot, string(data))
 	} else if *incremental {
 		result, err = parse.Reparse(ctx, language, nil, string(data))
 	} else {

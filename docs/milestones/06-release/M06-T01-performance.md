@@ -1,6 +1,6 @@
 # M06-T01: Measure and tune representative workloads
 
-- Status: partial JSON/LSP candidate measurements in preparation; broader release workload coverage incomplete.
+- Status: partial JSON/LSP measurement and profiling candidates; broader release workload coverage incomplete.
 - Priority: P1.
 - Dependencies: M04-T01, M03-T03; also subject to the milestone gates.
 - Implementation approval: user authorized unsupervised M06 work on2026-11-17, bounded to04:00Brisbane.
@@ -23,7 +23,18 @@ User can reproduce the published commands and interpret medians/tails, workload 
 
 ## Evidence and completion
 
-No implementation, build/static-check results, user acceptance, or automated test results exist yet.
+`scripts/measure-candidate.py` records fresh CLI timings/RSS and persistent LSP
+initialization, open, formatting and edit-to-diagnostics timings, with exact
+binary/driver/workload/output hashes. Independent source review closed output
+overwrite, write-deadline, cleanup and timing-polling issues. Final measurements
+will use a frozen packaged binary; earlier timing runs are preliminary.
+
+`scripts/profile-format/main.go` records CPU/allocs profiles and a timed-loop
+TotalAlloc delta without correctness assertions. Its allocation-profile freshness
+issue was fixed and re-reviewed. The [profiling record](profiling-2026-11-17.md)
+retains the initial 50-iteration result and identifies compaction as a measured
+allocation target. Build/vet/gofmt and source review pass; no automated tests
+were added or run. User acceptance remains pending.
 
 Before requesting acceptance, record exact manual commands/editor steps, expected results, the identifiable source snapshot, build/static-check evidence, and known limitations here. After explicit batch acceptance, add and run focused unit and functional tests for meaningful accepted behavior and failure cases; record results here.
 

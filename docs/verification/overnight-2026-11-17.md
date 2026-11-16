@@ -8,7 +8,7 @@ source implementation, independent review and build checks.
 | Milestone | Usable candidate slice | Still incomplete |
 | --- | --- | --- |
 | M02 | JSON formatting, synchronization and diagnostics over stdio | User acceptance and automated protection |
-| M03 | Full grammar preflight; static integer precedence and alias compilation | Full TypeScript compiler, scanner, parsing and formatting |
+| M03 | Full grammar preflight; integer/named precedence and alias compilation | Full TypeScript compiler, scanner, parsing and formatting |
 | M04 | JSON suffix reuse in inspection and the LSP engine | TypeScript/scanner-aware reuse and broader equivalence evidence |
 | M06 | Local macOS arm64 packaging and JSON measurement tooling | Broader release coverage and release acceptance |
 
@@ -159,6 +159,20 @@ Aliases inside lexical tokens or extras reject explicitly. This check inspects
 compiler output; runtime alias conformance and hidden-token MISSING insertion
 are not established by it. Existing JSON generation remains version 2.
 
+### M03 compiler slice: ordered named precedence
+
+```sh
+./bin/grammar-gen -grammar docs/milestones/03-typescript/examples/named-expression.json -extended -out /tmp/prettiest-named-expression.go
+```
+
+Expect 9 symbols, 6 productions, 11 parse states and 6 lexer states. The input's
+ordered group gives `power` priority over `multiply`, then `add`; it keeps the
+integer example's left/right associativity. The generated SHA256 is
+`4c64c78c965d4be2f5fee211494eb4557ae97c38efedfe7b9bee87da48b38abc`.
+The compiler preserves ordered group relationships rather than assigning global
+ranks. Unrelated groups can leave ambiguity unresolved. Contradictory direct
+relationships reject explicitly. No GLR or named lexical precedence is added.
+
 ## M04 slice: prove actual JSON parser-work reuse
 
 1. Create two disposable inputs:
@@ -194,9 +208,26 @@ are not established by it. Existing JSON generation remains version 2.
    comma or comment should report a fresh fallback with0reused spans; formatting
    invalid JSON still preserves it and returns no LSP edits.
 
+4. Verify a later edit inside a previously reused root:
+
+   ```sh
+   printf '%s\n' '{"head":1,"tail":[{"a":1},{"b":[2,3]},{"c":4}]}' > "$probe_dir/first.json"
+   printf '%s\n' '{"head":100,"tail":[{"a":1},{"b":[2,3]},{"c":4}]}' > "$probe_dir/middle.json"
+   printf '%s\n' '{"head":100,"tail":[{"a":100},{"b":[2,3]},{"c":4}]}' > "$probe_dir/last.json"
+   ./bin/prettiest inspect --summary --previous "$probe_dir/first.json" --previous "$probe_dir/middle.json" "$probe_dir/last.json"
+   ./bin/prettiest inspect --summary --incremental "$probe_dir/last.json"
+   ```
+
+   The first edit changes the head; the next changes `a` inside the reused tail.
+   Expect 2 reused subtrees/18 bytes on the final 52-byte source, 58 nodes and no
+   syntax diagnostics. Inspected bytes/dispatches are 103/52 versus fresh 163/82.
+   `--previous` accepts up to 16 snapshots in oldest-first order; the counters
+   describe the final transition. Use `--json` or the normal tree view to inspect
+   final positions and fields.
+
 Limits: scannerless deterministic JSON only; conservative suffix eligibility;
-node copying rather than sharing. Some sequential edits lose descendant cache
-entries and parse fresh. Full TypeScript/scanner-aware M04 is incomplete.
+node copying rather than sharing. Cache bounds can omit reuse metadata; unchanged
+text is currently parsed fresh. Full TypeScript/scanner-aware M04 is incomplete.
 
 ## M06 slice: local candidate package
 

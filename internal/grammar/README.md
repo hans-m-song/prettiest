@@ -92,17 +92,25 @@ work limits. This slice does not produce TypeScript tables, runtime trees or
 formatting support. The existing strict generator rejects this input; no reduced
 grammar, generated C parser table or external runtime is substituted.
 
-## Static integer precedence compiler slice
+## Extended compiler slices
 
-`generate.CompileExtended` and `grammar-gen -extended` opt into integer syntactic
-PREC/PREC_LEFT/PREC_RIGHT. Per-step metadata is generator-private; runtime tables
-retain the existing schema. Flattening preserves previous-step precedence,
+`generate.CompileExtended` and `grammar-gen -extended` opt into integer and named
+syntactic PREC/PREC_LEFT/PREC_RIGHT, ordered name/symbol groups and production-edge
+aliases. Precedence metadata is generator-private; aliases use optional aligned
+table metadata with version 3. Grammars without aliases retain version 2.
+Flattening preserves previous-step precedence,
 region-tail restoration and adjacent metadata merging from the pinned rules and
 flattening modules; static conflict resolution follows the pinned parse-table
 builder. Deferred forms fail throughout the grammar, including unused rules.
 The default `Compile` remains strict and JSON table bytes remain unchanged.
+Ordered groups are compared in their original order, without global ranks or
+transitive closure. Completed reductions follow the pinned item ordering before
+sequential filtering. Symbol entries use declared identity, so generated display
+names cannot collide with user rules. Direct contradictory pairs reject; fresh
+pair values deliberately correct the pin's mutable-loop-variable validation bug.
 
 `-check` reports the default strict compiler's blockers. It is deliberately
-incompatible with `-extended`; static support does not remove aliases, scanners,
-GLR, named precedence or other TypeScript blockers. Compilation of the complete
+incompatible with `-extended`; the report does not certify extended compilation.
+Scanners, GLR, dynamic precedence and other TypeScript blockers remain.
+Compilation of the complete
 pinned TypeScript grammar remains unfinished.

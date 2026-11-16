@@ -59,6 +59,16 @@ The design/source-map documentation now records that local difference; accepted
 tables and runtime behavior are preserved. This is a known lexical compatibility
 gap, not evidence of full Tree-sitter parity.
 
+Independent ordered-precedence review closed two further P2 defects. Declared
+SYMBOL entries now match IDs rather than names that can collide with auxiliary
+symbols. Sequential filtering now consumes a budgeted stable completed-item
+ordering from pinned `item.rs`, preserving partial-group semantics. The total
+sort key is separate from the partial precedence comparator. Direct reversed
+pair validation deliberately fixes the pin's mutable-loop-variable omission;
+the difference and concrete counterexample are recorded in M03-T01. Independent
+build/vet/gofmt/diff checks passed after both corrections. The new source map
+includes the directly translated `item.rs` path.
+
 ## M04 JSON suffix reuse
 
 Independent parser and integration review found no substantiated correctness
@@ -73,6 +83,14 @@ recovery or named-extra reuse; reused-root-only cache propagation may reduce
 reuse on subsequent nested edits; same-text requests fresh-parse. Cache budgets
 cover document-owned snapshots, with one active task possibly retaining an older
 snapshot. Full TypeScript/scanner reuse and broad equivalence remain unverified.
+
+A subsequent source review covered descendant-cache propagation and repeatable
+CLI snapshot history. Cached values are copied and remapped by old node identity;
+selected-root capture remains separate, publication filters unreachable entries,
+and existing cache bounds/per-node work charges apply. No substantiated defect
+was found. The CLI retains only the latest snapshot while replaying at most 16
+previous paths. The narrow sequential manual example is in M04-T01; broader
+equivalence, undo and cancellation coverage remain pending acceptance.
 
 ## M06 candidate packaging
 
@@ -96,6 +114,19 @@ Exact LSP commands and paired no-op RSS-wrapper overhead are recorded without
 subtracting them from measured timings. Re-review found no material new defect.
 This tooling records performance and outputs for human inspection; it is not
 an automated correctness/conformance test.
+
+An additional timing review replaced Python POSIX timeout wait polling (which
+can sleep up to 50 ms) with blocking communication and an independent deadline
+watchdog. Cancellation joins the watchdog before checking expiration; the driver
+records its own digest/method. The initial timing run is preliminary and will
+not be used as the final latency result.
+
+Independent profiling-tool review corrected allocation-profile freshness: a
+post-loop GC now occurs after timing/MemStats/CPU-profile capture. The report
+distinguishes sampled cumulative process allocations from the timed TotalAlloc
+delta. Re-review closed both the profiling finding and watchdog race tightening.
+The separately authorized profile identifies compaction as a measured target;
+it does not establish a performance improvement.
 
 No review establishes user acceptance, full TypeScript support, complete M04/M06,
 or a general performance advantage. No external publication was performed.

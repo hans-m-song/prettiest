@@ -22,9 +22,9 @@ const (
 )
 
 // A step governs the parse position after its symbol, including the reduction
-// when it is the last step. Missing precedence compares as integer zero.
+// when it is the last step. None and integer zero retain distinct identities.
 type precedenceStep struct {
-	precedence int
+	precedence precedence
 	assoc      associativity
 }
 
@@ -39,7 +39,7 @@ type normalizedProduction struct {
 	steps      []precedenceStep
 }
 
-// CompileExtended opts into static integer syntactic precedence,
+// CompileExtended opts into integer and ordered named/symbol syntactic precedence,
 // associativity and production-edge aliases. Other M03 frontend features fail, including
 // in unused rules. It does not enable GLR, scanners or TypeScript support.
 func CompileExtended(ctx context.Context, source []byte) (*table.Language, error) {
@@ -57,7 +57,6 @@ func (c *compiler) validateExtended(g *grammar.Grammar) error {
 	}{
 		{"externals", len(g.Externals) != 0},
 		{"conflicts", len(g.Conflicts) != 0},
-		{"precedences", len(g.Precedences) != 0},
 		{"inline", len(g.Inline) != 0},
 		{"word", g.WordPresent},
 	} {
@@ -73,8 +72,8 @@ func (c *compiler) validateExtended(g *grammar.Grammar) error {
 		if r.FlagsPresent {
 			return fmt.Errorf("%s.flags: pattern flags unsupported in extended compilation", r.Path)
 		}
-		if r.PrecedenceName != "" {
-			return fmt.Errorf("%s.value: named precedence unsupported in extended compilation", r.Path)
+		if token && r.PrecedenceName != "" {
+			return fmt.Errorf("%s.value: named lexical precedence unsupported in extended compilation", r.Path)
 		}
 		switch r.Type {
 		case "PREC_DYNAMIC":
@@ -129,7 +128,7 @@ func (c *compiler) validateExtended(g *grammar.Grammar) error {
 			return fmt.Errorf("%s: aliased extras unsupported in extended compilation", extra.Path)
 		}
 	}
-	return nil
+	return c.preparePrecedenceOrder(g)
 }
 
 func (c *compiler) extendedProductions(head int, r *grammar.Rule, path string) error {
@@ -213,7 +212,7 @@ func (c *compiler) flattenExtended(r *grammar.Rule, ctx flattenContext, atEnd bo
 				}
 			} else {
 				if !hasPrecedence {
-					inner.precedence = content.Precedence
+					inner.precedence = rulePrecedence(content)
 					hasPrecedence = true
 				}
 				if !hasAssoc && content.Type != "PREC" {
@@ -320,9 +319,15 @@ func (b *parserBuilder) itemPrecedence(item parseItem) precedenceStep {
 }
 
 func (b *parserBuilder) resolveStatic(state, token int, actions []table.Action, items []parseItem) (table.Action, error) {
+	var err error
+	actions, err = b.orderReductions(actions)
+	if err != nil {
+		return table.Action{}, err
+	}
 	// add_actions in upstream first eliminates lower-precedence reductions.
 	var reductions, others []table.Action
-	var reductionPrecedence int
+	var reductionPrecedence precedence
+	var reductionSymbols []int
 	var hasReduction, left, right, nonAssoc bool
 	for _, action := range actions {
 		if err := b.c.step(1); err != nil {
@@ -336,15 +341,27 @@ func (b *parserBuilder) resolveStatic(state, token int, actions []table.Action, 
 		}
 		p := b.productions[action.Value]
 		metadata := b.itemPrecedence(parseItem{production: action.Value, dot: len(p.Body)})
-		if hasReduction && metadata.precedence < reductionPrecedence {
+		order := 1
+		if hasReduction {
+			var err error
+			order, err = b.c.comparePrecedence(metadata.precedence, []int{p.Head}, reductionPrecedence, reductionSymbols)
+			if err != nil {
+				return table.Action{}, err
+			}
+		}
+		if order < 0 {
 			continue
 		}
-		if !hasReduction || metadata.precedence > reductionPrecedence {
+		if order > 0 {
 			reductions = nil
+			reductionSymbols = nil
 			left, right, nonAssoc = false, false, false
 		}
 		hasReduction = true
 		reductionPrecedence = metadata.precedence
+		if !slices.Contains(reductionSymbols, p.Head) {
+			reductionSymbols = append(reductionSymbols, p.Head)
+		}
 		if !slices.Contains(reductions, action) {
 			reductions = append(reductions, action)
 		}
@@ -359,9 +376,9 @@ func (b *parserBuilder) resolveStatic(state, token int, actions []table.Action, 
 	}
 
 	// Coalesce reductions that perform the same runtime operation. Our runtime
-	// obtains inherited fields from actual children, so head, arity and edge
-	// fields determine the operation; consumed symbol IDs do not. Precedence
-	// filtering and associativity collection must happen before coalescing.
+	// obtains inherited fields from actual children, so head, arity, fields and
+	// aliases determine the operation; consumed symbol IDs do not. Collect all
+	// tied heads and the latest tied precedence before coalescing runtime actions.
 	var unique []table.Action
 	for _, action := range reductions {
 		p := b.productions[action.Value]
@@ -401,11 +418,14 @@ func (b *parserBuilder) resolveStatic(state, token int, actions []table.Action, 
 			if item.dot == 0 || item.dot == len(p.Body) || !b.first[p.Body[item.dot]][token] {
 				continue
 			}
-			prec := b.itemPrecedence(item).precedence
+			order, err := b.c.comparePrecedence(b.itemPrecedence(item).precedence, []int{p.Head}, reductionPrecedence, reductionSymbols)
+			if err != nil {
+				return table.Action{}, err
+			}
 			switch {
-			case prec < reductionPrecedence:
+			case order < 0:
 				less = true
-			case prec > reductionPrecedence:
+			case order > 0:
 				more = true
 			default:
 				equal = true

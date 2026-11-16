@@ -1,0 +1,20 @@
+{
+  "goVersion": "go1.27.1",
+  "language": "json",
+  "policy": "json-1",
+  "requestedIterations": 50,
+  "completedIterations": 50,
+  "recordCount": 256,
+  "inputBytes": 38509,
+  "inputSHA256": "9d70d37fa86b0319a843cff323bc2e3753ef7a35ddfeecbc44c99232dd6c410d",
+  "elapsedNanoseconds": 1600549041,
+  "allocatedBytes": 2903952408,
+  "allocationMethod": "runtime.MemStats TotalAlloc delta during the timed formatter loop; includes CPU profiling overhead",
+  "allocationProfileMethod": "runtime/pprof sampled cumulative process allocations; includes setup and the final profile GC",
+  "outputBytes": 53622,
+  "outputSHA256": "1c870a5e3a91f263521f157ad1cf4f53d4584e587903096b63c0339c9b40bfc5",
+  "diagnostics": [],
+  "status": "completed",
+  "cpuProfile": "cpu.pprof",
+  "allocationProfile": "allocs.pprof"
+}
