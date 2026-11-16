@@ -160,3 +160,31 @@
 - go test ./... passed, with targeted parser checks after the last fixture adjustment; go vet ./..., gofmt and whitespace checks passed. The only failed first expectation was too-specific unfinished-string ERROR scope; it was corrected to the already accepted partial-object shape. No production behavior changed and no production defect was found.
 - Protected source snapshot B02-protected-6702c4ef: SHA256 6702c4ef599cb68a321b46e7714de3027b59854370e6f6c380524c27e5a42b95 over37files. Production/provenance files were compared to the accepted35file manifest and are unchanged; only tests/docs changed during protection.
 - Main is checking in the accepted/protected B02 scope under the user's check-in workflow. B03 remains separately gated. Mid-parse cancellation, full upstream binary conformance and performance remain unproven; no new viewer/tooling or dependencies were added.
+
+## 2026-11-16 — B03 formatting authorized
+
+- B02 was committed as bef237b and checkout was clean. User then said "Go ahead" after the B03 description, authorizing M01-T03/B03: JSON validation/formatting, shared fixed defaults, stdin/stdout/check/safe writes, selection/exclusions and diagnostics. No config/style overrides, custom globs, viewers, LSP or new languages are included.
+- Read product/formatting contracts and pinned Prettier sources at deda65fd47c285b974e2a4397f26a33cfc1746b8. Reference files are cached under /Volumes/Data/tmp/prettiest-b03-upstream/. No B03 automated tests may be added/modified/run before user acceptance.
+- Main owns engine/validator/CLI integration, shared work budget and docs. Rendering, JSON document printing and file handling will be delegated with disjoint ownership and frozen interfaces. Parser Result.WorkUsed exposes existing operation count so formatting phases share the same32m request budget; this is internal metadata and does not alter inspect output.
+
+## 2026-11-16 — B03 candidate ready for verification
+
+- Candidate B03-16548355: 64-file source/provenance SHA256 16548355982adc10c958061127131e7853040a0b145192c934d0c2ae22bf0ff4, clean starting baseline bef237b. Task records snapshot method, binary SHA and controlled manual evidence. Uncommitted/unaccepted; no automated tests added/modified/run and existing test files unchanged.
+- Implemented shared fixed-policy JSON engine, RFC8259 span validation, immutable document layout, exact pinned emoji/East Asian/narrow widths, source-backed string/textual number printing, stdin/stdout/check and guarded writes. Width explicitly freezes host-dependent Mn/Me categories to Unicode17.0 with Go/Unicode notices. No new Go modules or runtime upstream fetch needed.
+- Independent source review corrected collection shape counts, comma ownership in numeric fill, closing-array softlines, minimum fractional digit and object/array separator blankline semantics. Safety review corrected relative-cwd exclusion bypass and report-output failure statuses. Both reviewers closed substantiated findings; no renderer/width or further validator/replacement defect substantiated. Review is not user acceptance or full upstream equivalence.
+- Build/vet/standalone build, gofmt and whitespace/Markdown links passed. Controlled manual observations confirmed byte-identical malformed output using hashes, diagnostics/status2/no invalid writes, idempotence, mode0640, unchanged symlink refusal, independent batch continuation, relative exclusions, failed temp creation retaining original, Ctrl-C waiting for stdin and depth exhaustion. Initial baseline/differential executable comparison remain post-acceptance work.
+- One final blankline demonstration initially used the older bin/prettiest; main rebuilt it from corrected source and repeated those examples before recording final results. Keep artifact version tied to source when verifying.
+- Next: user verifies B03 candidate, then focused protection and initial M01 performance baseline. M01 remains incomplete; M02 is gated. No check-in of unaccepted B03 under B02 authorization.
+
+## 2026-11-17 — B03 accepted; protection and baseline
+
+- User accepted B03-16548355 with "lgtm". Reverified all64source/provenance files still hash to16548355982adc10c958061127131e7853040a0b145192c934d0c2ae22bf0ff4 before test edits. Focused tests and M01 initial performance baseline are now authorized under the approved workflow.
+- Three testers have disjoint new test-file ownership for shared engine/width, file safety and CLI workflows. Main owns baseline, integration and records. No production changes planned; reopen affected acceptance for any behavioral correction.
+
+## 2026-11-17 — B03 protected, baseline recorded; M01 complete
+
+- Added26focused top-level tests across4newfiles for engine/width, file safety and CLI; added1benchmark file. Whole-module go test, build, vet, gofmt/whitespace pass. Worker checks passed. Initial test-oracle/fixture mistakes were corrected; no production defect found and all64accepted source/provenance files remain hash-identical. Protected69file SHA2565ac0dd500851cc929a7cd4290ca0fe01b0e2c1038df059e9c141e8549ee9ad60.
+- Recorded reproducible early baseline plus scripts/raw samples in M01 folder. Exact Prettier3.10.1 tarball integrity verified, direct registry download only; no npm install, config or runtime dependency introduced. npm gitHead bd676aae differs from design sourcepin deda65fd; report distinguishes released benchmark artifact from source reference.
+- Apple M4,24GiB,macOS27.0.1,Go1.27.1,Node24.19.0. Four output comparisons match. Fresh CLI medians range3.33–29.56ms vs45.61–75.88ms; peak RSS lower for Go. Warm larger fixtures are slower: record16.82ms vs8.98ms; numeric15.20vs6.86; Unicode1.60vs0.83. Go record allocation volume46MB/op is a future profiling target, not an optimized result. No general speedup, incremental latency or broad equivalence established.
+- Hardware metadata and macOS time -l needed approved sandbox elevation; the first sandbox memory measurement failed before reporting. Final measurements ran serially with required metric access; unrelated background machine load was not controlled. No source optimization occurred.
+- M01 all tasks accepted/protected and early baseline complete. Preparing the accepted B03 check-in under standing slice workflow; M02 source remains separately gated. No config/viewer/newlanguage/LSP scope added.

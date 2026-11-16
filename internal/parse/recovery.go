@@ -31,7 +31,11 @@ type Result struct {
 	Diagnostics []Diagnostic  `json:"diagnostics"`
 	Complete    bool          `json:"complete"`
 	Statistics  RecoveryStats `json:"statistics"`
+	work        int
 }
+
+// WorkUsed lets the formatter continue the same request-wide logical budget.
+func (r *Result) WorkUsed() int { return r.work }
 
 type Diagnostic struct {
 	Code       string       `json:"code"`
@@ -132,7 +136,7 @@ func (r *recovery) publish(v *recoveryVersion) (*Result, error) {
 		return nil, &OperationalError{Message: err.Error()}
 	}
 	r.stats.ErrorCost = v.cost
-	return &Result{Tree: tree, Diagnostics: diagnostics, Complete: true, Statistics: r.stats}, nil
+	return &Result{Tree: tree, Diagnostics: diagnostics, Complete: true, Statistics: r.stats, work: r.p.work}, nil
 }
 
 func (r *recovery) compact(root int) ([]syntax.Node, int, []Diagnostic, error) {

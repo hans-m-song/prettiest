@@ -5,7 +5,7 @@ Compile a built-in JSON grammar and format or inspect files through our Go engin
 - Priority: P0.
 - Proposed order: 2.
 - Milestone dependencies: M00.
-- Plan status: B01 and B02 are accepted/protected as of 2026-11-16. B03 formatting remains separately gated; M01 is not complete.
+- Status: complete on 2026-11-17. B01/B02/B03 are accepted and protected; B03's initial performance baseline is recorded. No M01 task was silently deferred. M02 source work requires separate authorization.
 - Completion: all included tasks user accepted, focused protection tests completed, and any deferrals explicitly reconciled.
 
 ## Tasks

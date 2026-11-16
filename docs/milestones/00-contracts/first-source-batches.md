@@ -1,6 +1,6 @@
 # First source batches
 
-Status: M00 design accepted on 2026-11-16; B01 source work separately authorized on the same date. B02/B03 remain later gated batches. [M00 contracts](contracts.md), [parser design](parser-design.md) and [source pins](upstream-sources.md) are the accepted design references for dependent source work.
+Status: M00 is accepted; B01/B02/B03 are accepted/protected. M01 is complete as of 2026-11-17, including its initial baseline. [M00 contracts](contracts.md), [parser design](parser-design.md) and [source pins](upstream-sources.md) remain the accepted design references for dependent source work.
 
 ## Why split M01
 
@@ -59,4 +59,4 @@ LSP begins in M02 after the usable JSON CLI is accepted/protected. The VS Code e
 
 ## Current authorization
 
-B01's [accepted implementation and focused protection](../01-json-cli/M01-T01-grammar-compilation.md) are committed as be264ff. The user authorized and accepted [B02](../01-json-cli/M01-T02-fault-tolerant-parsing.md) on 2026-11-16; its focused protection is complete. Both M00 artifacts were previously accepted. B03 retains its later source/acceptance gates.
+B01's [accepted implementation and focused protection](../01-json-cli/M01-T01-grammar-compilation.md) are committed as be264ff. The user authorized and accepted [B02](../01-json-cli/M01-T02-fault-tolerant-parsing.md) on 2026-11-16; its focused protection is committed as bef237b. The user then authorized [B03](../01-json-cli/M01-T03-formatting-cli.md) with "Go ahead" and accepted B03-16548355 on 2026-11-17 with "lgtm". Focused protection and the initial performance baseline are complete. M02 requires separate source authorization.

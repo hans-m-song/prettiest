@@ -30,18 +30,26 @@ func main() {
 
 func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if len(args) == 0 || args[0] == "--help" || args[0] == "help" {
-		fmt.Fprintln(stdout, "Usage: prettiest inspect [--language json] [--json] [FILE]\n\nInspect a source-backed syntax tree, including recovered errors and missing syntax. Formatting is a later slice.")
+		fmt.Fprintln(stdout, "Usage:\n  prettiest format [--language json] [--stdin-filepath PATH] [--force] [FILE]\n  prettiest format --write [--language json] [--force] FILE_OR_DIR...\n  prettiest check [--language json] [--force] FILE_OR_DIR...\n  prettiest inspect [--language json] [--json] [FILE]\n\nFormatting uses built-in defaults. Put flags before file operands.")
 		return 0
 	}
-	if args[0] != "inspect" {
-		fmt.Fprintf(stderr, "unknown command %q; supported command: inspect\n", args[0])
+	switch args[0] {
+	case "inspect":
+		return runInspect(ctx, args[1:], stdin, stdout, stderr)
+	case "format", "check":
+		return runFormat(ctx, args[0], args[1:], stdin, stdout, stderr)
+	default:
+		fmt.Fprintf(stderr, "unknown command %q; supported commands: format, check, inspect\n", args[0])
 		return 2
 	}
+}
+
+func runInspect(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("inspect", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	languageName := flags.String("language", "", "built-in language; required for stdin")
 	asJSON := flags.Bool("json", false, "print a source-backed JSON tree dump")
-	if err := flags.Parse(args[1:]); err != nil {
+	if err := flags.Parse(args); err != nil {
 		if err == flag.ErrHelp {
 			return 0
 		}

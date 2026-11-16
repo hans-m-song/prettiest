@@ -1,6 +1,6 @@
 # Roadmap
 
-Design baseline — 2026-11-16. M00 is accepted and complete; M01 has begun with separately authorized B01 source work. Later batches remain planned. This roadmap documents the delivery sequence; it does not itself authorize source implementation or establish user acceptance.
+Design baseline — 2026-11-16; delivery updated 2026-11-17. M00 and M01 are complete. The JSON CLI is accepted/protected with its initial performance baseline recorded. Later milestones remain planned. This roadmap documents the delivery sequence; it does not itself authorize source implementation or establish user acceptance.
 
 All project planning and tracking are local Markdown. This file is the milestone index; each task file owns its detailed scope, dependencies, status, and acceptance evidence. No external tracker is used.
 
@@ -8,7 +8,7 @@ See [canonical decisions](decisions.md), [project overview](overview.md), [propo
 
 [Independent adversarial review, 2026-11-16](reviews/2026-11-16-roadmap-review.md) records findings, planning corrections, remaining scope decisions, and readiness limits.
 
-Current state: [M00](milestones/00-contracts/README.md) is accepted and complete. [B01–B03](milestones/00-contracts/first-source-batches.md) split the existing M01 tasks into separate source checkpoints without changing milestone outcomes. B01 is separately authorized; [M01-T01](milestones/01-json-cli/M01-T01-grammar-compilation.md) owns its current status, verification and acceptance evidence.
+Current state: [M00](milestones/00-contracts/README.md) and [M01](milestones/01-json-cli/README.md) are complete. [B01–B03](milestones/00-contracts/first-source-batches.md) are accepted/protected. [M01-T03](milestones/01-json-cli/M01-T03-formatting-cli.md) owns B03 acceptance, protection and baseline evidence. M02 LSP over stdio is next, pending source approval.
 
 ## Milestone index
 

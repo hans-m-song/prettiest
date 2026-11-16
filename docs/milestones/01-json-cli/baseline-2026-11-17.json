@@ -1,0 +1,204 @@
+{
+  "reference": {
+    "version": "3.10.1",
+    "npm_git_head": "bd676aae6a3805672a21d02198e5d17c9cb1a97b",
+    "integrity": "sha512-70vp3ZUYoPlFbF9uiTdXHUUCGEIp7d4+6p+8DYbkm2jP7x/3i/paXVF6dopSI3zd/CEitrZN1rc4i85xWmmXlg==",
+    "source_design_pin": "deda65fd47c285b974e2a4397f26a33cfc1746b8"
+  },
+  "node": "v24.19.0",
+  "go": "go version go1.27.1 darwin/arm64",
+  "binary_sha256": "489f52f891056cdb41214ab555651d2c61880504b002095966cb8ad3188ec1dd",
+  "fixtures": [
+    {
+      "name": "tiny",
+      "bytes": 17,
+      "sha256": "efbd0040190fb0871831e606c581f8a66db79d8e2bb836745a70051306956070",
+      "same_output": true,
+      "output_sha256": {
+        "prettiest": "dad0c63c26db23c5162893d313c2ba2840897d95ca6ac5de33f6dfbad82ab077",
+        "prettier": "dad0c63c26db23c5162893d313c2ba2840897d95ca6ac5de33f6dfbad82ab077"
+      }
+    },
+    {
+      "name": "records",
+      "bytes": 24161,
+      "sha256": "f91fdacef226a90ca12ca418964772e698107badbaaa5786702e1c657d7d4400",
+      "same_output": true,
+      "output_sha256": {
+        "prettiest": "f6ed289f2f8a97758e0b3bf8ad223f0532a7a64bbe95396639df6328cc3d7c96",
+        "prettier": "f6ed289f2f8a97758e0b3bf8ad223f0532a7a64bbe95396639df6328cc3d7c96"
+      }
+    },
+    {
+      "name": "numeric",
+      "bytes": 23891,
+      "sha256": "3e8f48e7d9536834f2639f089a0aebb21b208ad02805a0d92dcb7bb93174aeac",
+      "same_output": true,
+      "output_sha256": {
+        "prettiest": "779a80938cb513ba48632fcad650760067e73a84de571cdd74535cceeaffb7c6",
+        "prettier": "779a80938cb513ba48632fcad650760067e73a84de571cdd74535cceeaffb7c6"
+      }
+    },
+    {
+      "name": "unicode",
+      "bytes": 10039,
+      "sha256": "634e86e7b572666f7da9d85d06fc6c032b2576b29429f35053f0ed2e5ce86a69",
+      "same_output": true,
+      "output_sha256": {
+        "prettiest": "1760e1d35fcc5f141f54cb7333c7dbc89c4f3e1b35e55c785854603f8fb9bf3c",
+        "prettier": "1760e1d35fcc5f141f54cb7333c7dbc89c4f3e1b35e55c785854603f8fb9bf3c"
+      }
+    }
+  ],
+  "cli": [
+    {
+      "fixture": "tiny",
+      "tool": "prettiest",
+      "wall_ms": [
+        3.330125007778406,
+        3.066624980419874,
+        2.953666727989912,
+        3.4110001288354397,
+        6.251125130802393
+      ],
+      "median_wall_ms": 3.330125007778406,
+      "peak_rss_bytes": 6078464
+    },
+    {
+      "fixture": "tiny",
+      "tool": "prettier",
+      "wall_ms": [
+        45.382541604340076,
+        47.103708144277334,
+        45.60904065147042,
+        45.638708397746086,
+        44.378915801644325
+      ],
+      "median_wall_ms": 45.60904065147042,
+      "peak_rss_bytes": 65388544
+    },
+    {
+      "fixture": "records",
+      "tool": "prettiest",
+      "wall_ms": [
+        28.185582719743252,
+        29.809291940182447,
+        30.648791231215,
+        29.556458350270987,
+        28.465291019529104
+      ],
+      "median_wall_ms": 29.556458350270987,
+      "peak_rss_bytes": 22708224
+    },
+    {
+      "fixture": "records",
+      "tool": "prettier",
+      "wall_ms": [
+        76.16800023242831,
+        74.73187521100044,
+        76.65533293038607,
+        75.88433334603906,
+        71.73616578802466
+      ],
+      "median_wall_ms": 75.88433334603906,
+      "peak_rss_bytes": 99500032
+    },
+    {
+      "fixture": "numeric",
+      "tool": "prettiest",
+      "wall_ms": [
+        26.957541704177856,
+        27.140624821186066,
+        27.28820824995637,
+        26.79045870900154,
+        26.940041221678257
+      ],
+      "median_wall_ms": 26.957541704177856,
+      "peak_rss_bytes": 18038784
+    },
+    {
+      "fixture": "numeric",
+      "tool": "prettier",
+      "wall_ms": [
+        66.27516681328416,
+        66.07099995017052,
+        67.62462528422475,
+        68.45504185184836,
+        70.0302910991013
+      ],
+      "median_wall_ms": 67.62462528422475,
+      "peak_rss_bytes": 93454336
+    },
+    {
+      "fixture": "unicode",
+      "tool": "prettiest",
+      "wall_ms": [
+        7.99962505698204,
+        7.619707845151424,
+        7.445457857102156,
+        7.565916981548071,
+        7.635916117578745
+      ],
+      "median_wall_ms": 7.619707845151424,
+      "peak_rss_bytes": 10452992
+    },
+    {
+      "fixture": "unicode",
+      "tool": "prettier",
+      "wall_ms": [
+        53.611500188708305,
+        52.150874864310026,
+        52.247750107198954,
+        52.38354206085205,
+        54.429791867733
+      ],
+      "median_wall_ms": 52.38354206085205,
+      "peak_rss_bytes": 74121216
+    }
+  ],
+  "prettier_api": [
+    {
+      "name": "tiny",
+      "ms_per_op": [
+        0.2671895499999998,
+        0.21084794999999978,
+        0.1780729000000001
+      ]
+    },
+    {
+      "name": "records",
+      "ms_per_op": [
+        9.626985399999999,
+        8.97994375,
+        8.531839600000001
+      ]
+    },
+    {
+      "name": "numeric",
+      "ms_per_op": [
+        6.846964549999996,
+        6.881741650000004,
+        6.855516649999998
+      ]
+    },
+    {
+      "name": "unicode",
+      "ms_per_op": [
+        0.851554150000004,
+        0.8310895499999902,
+        0.8079145999999924
+      ]
+    }
+  ],
+  "go_benchmark_raw": "goos: darwin\ngoarch: arm64\npkg: prettiest/internal/format\ncpu: Apple M4\nBenchmarkJSONEngine/tiny-10         \t   15231\t     38974 ns/op\t   0.44 MB/s\t  127585 B/op\t     861 allocs/op\nBenchmarkJSONEngine/tiny-10         \t   15091\t     39474 ns/op\t   0.43 MB/s\t  127584 B/op\t     861 allocs/op\nBenchmarkJSONEngine/tiny-10         \t   15472\t     38781 ns/op\t   0.44 MB/s\t  127584 B/op\t     861 allocs/op\nBenchmarkJSONEngine/records-10      \t      34\t  16816194 ns/op\t   1.44 MB/s\t46028189 B/op\t  365291 allocs/op\nBenchmarkJSONEngine/records-10      \t      36\t  16883076 ns/op\t   1.43 MB/s\t46027720 B/op\t  365291 allocs/op\nBenchmarkJSONEngine/records-10      \t      36\t  16696162 ns/op\t   1.45 MB/s\t46027720 B/op\t  365291 allocs/op\nBenchmarkJSONEngine/numeric-10      \t      38\t  15196034 ns/op\t   1.57 MB/s\t37597106 B/op\t  355977 allocs/op\nBenchmarkJSONEngine/numeric-10      \t      38\t  15147530 ns/op\t   1.58 MB/s\t37597136 B/op\t  355977 allocs/op\nBenchmarkJSONEngine/numeric-10      \t      39\t  15252780 ns/op\t   1.57 MB/s\t37597144 B/op\t  355977 allocs/op\nBenchmarkJSONEngine/unicode-10      \t     378\t   1598341 ns/op\t   6.28 MB/s\t 3475065 B/op\t   29200 allocs/op\nBenchmarkJSONEngine/unicode-10      \t     291\t   1752491 ns/op\t   5.73 MB/s\t 3475070 B/op\t   29200 allocs/op\nBenchmarkJSONEngine/unicode-10      \t     375\t   1589995 ns/op\t   6.31 MB/s\t 3475072 B/op\t   29200 allocs/op\nPASS\nok  \tprettiest/internal/format\t7.141s\n",
+  "measurement_date": "2026-11-17",
+  "hardware": {
+    "model": "Mac16,10",
+    "cpu": "Apple M4",
+    "ram_bytes": 25769803776,
+    "os": "macOS 27.0.1",
+    "arch": "arm64"
+  },
+  "accepted_source_sha256": "16548355982adc10c958061127131e7853040a0b145192c934d0c2ae22bf0ff4",
+  "policy_version": "json-1"
+}
