@@ -69,6 +69,15 @@ the difference and concrete counterexample are recorded in M03-T01. Independent
 build/vet/gofmt/diff checks passed after both corrections. The new source map
 includes the directly translated `item.rs` path.
 
+The iterative indirect-recursion guard passed separate source review against the
+pin: single-nonterminal edges, direct-self exemption, all rules/auxiliaries and
+bounded iterative DFS. A fresh integrated compiler review then found P2 Accept
+filtering: EOF Accept was separated from completed reductions, rejecting a
+negative-precedence direct self-reference that the pin resolves. Accept now uses
+the same ordered filter with its augmented identity/default metadata and distinct
+coalescing. Independent re-review closed the finding. Existing generated hashes
+and build/vet remain unchanged/passing. No full TypeScript behavior is implied.
+
 ## M04 JSON suffix reuse
 
 Independent parser and integration review found no substantiated correctness
@@ -79,8 +88,7 @@ it clones storage and conservatively requires an identical suffix throughEOF.
 Manual counters and one multiline tree-equivalence hash are in M04-T01.
 
 Reviewed limits: only deterministic JSONv2; immutable table identity; no root,
-recovery or named-extra reuse; reused-root-only cache propagation may reduce
-reuse on subsequent nested edits; same-text requests fresh-parse. Cache budgets
+recovery or named-extra reuse for edited sources. Cache budgets
 cover document-owned snapshots, with one active task possibly retaining an older
 snapshot. Full TypeScript/scanner reuse and broad equivalence remain unverified.
 
@@ -91,6 +99,13 @@ and existing cache bounds/per-node work charges apply. No substantiated defect
 was found. The CLI retains only the latest snapshot while replaying at most 16
 previous paths. The narrow sequential manual example is in M04-T01; broader
 equivalence, undo and cancellation coverage remain pending acceptance.
+
+The unchanged-snapshot fast path has a separate architecture and source review:
+all eligibility guards remain, equality scanning is charged, new results/stats
+share only immutable tree/cache storage and create no historical result chain.
+The formatter still validates/prints/renders. No substantiated defect remained.
+Manual unchanged→edit→undo counters and one Unicode syntax projection are in
+M04-T01. Runtime cancellation and broad equivalence remain unverified.
 
 ## M06 candidate packaging
 
@@ -127,6 +142,20 @@ distinguishes sampled cumulative process allocations from the timed TotalAlloc
 delta. Re-review closed both the profiling finding and watchdog race tightening.
 The separately authorized profile identifies compaction as a measured target;
 it does not establish a performance improvement.
+
+The capacity-only compaction change was independently source-reviewed. Recovery
+uses its existing selected-stack count only for zero-cost parses; strict v3
+includes separately stored extras. Hints clamp to arena length/65,536, preserving
+all traversal, publication and work counters. One same-workload profiling run
+per variant recorded 19.1% lower TotalAlloc and the same final output hash. This
+is narrow allocation evidence; wall-time/general speedup is not established.
+
+Fresh integrated M02/M04 review found no substantiated new defect in lifecycle,
+cache/immutable snapshot interaction, stale/cancel publication, UTF-16 or the
+continued RFC validation path. Fresh delivery review closed P2 guide executable
+paths and missing measurement instructions. The archive now carries a separate
+payload checksum list, produced before the tar; outer checksums cover that list
+and the tar. Final artifact inspection remains a separate step after source freeze.
 
 No review establishes user acceptance, full TypeScript support, complete M04/M06,
 or a general performance advantage. No external publication was performed.

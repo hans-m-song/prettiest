@@ -153,10 +153,10 @@ func (c *compiler) precedenceEntryMatches(entry precedenceEntry, value precedenc
 	return false
 }
 
-// Ordered groups define a partial comparison, so filtering reductions depends
+// Ordered groups define a partial comparison, so filtering completed items depends
 // on their insertion order. Use the pin's completed ParseItem/ItemContent order,
 // not the grammar's production ID and not the precedence comparison itself.
-func (b *parserBuilder) orderReductions(actions []table.Action) ([]table.Action, error) {
+func (b *parserBuilder) orderCompletedActions(actions []table.Action) ([]table.Action, error) {
 	if len(actions) < 2 {
 		return actions, nil
 	}
@@ -168,7 +168,7 @@ func (b *parserBuilder) orderReductions(actions []table.Action) ([]table.Action,
 		if err := b.c.step(1); err != nil {
 			return nil, err
 		}
-		if action.Kind == table.Reduce {
+		if action.Kind == table.Reduce || action.Kind == table.Accept {
 			ordered = append(ordered, action)
 		}
 	}
@@ -189,7 +189,7 @@ func (b *parserBuilder) orderReductions(actions []table.Action) ([]table.Action,
 				}
 				takeLeft := right == end
 				if left < middle && right < end {
-					order, err := b.compareReductionItems(ordered[left].Value, ordered[right].Value)
+					order, err := b.compareCompletedItems(ordered[left], ordered[right])
 					if err != nil {
 						return nil, err
 					}
@@ -215,22 +215,39 @@ func (b *parserBuilder) orderReductions(actions []table.Action) ([]table.Action,
 		if err := b.c.step(1); err != nil {
 			return nil, err
 		}
-		if action.Kind != table.Reduce {
+		if action.Kind != table.Reduce && action.Kind != table.Accept {
 			ordered = append(ordered, action)
 		}
 	}
 	return ordered, nil
 }
 
-func (b *parserBuilder) compareReductionItems(left, right int) (int, error) {
+func (b *parserBuilder) completedProduction(action table.Action) int {
+	if action.Kind == table.Accept {
+		return b.augmented
+	}
+	return action.Value
+}
+
+func (b *parserBuilder) compareCompletedItems(leftAction, rightAction table.Action) (int, error) {
 	if err := b.c.step(1); err != nil {
 		return 0, err
 	}
+	left, right := b.completedProduction(leftAction), b.completedProduction(rightAction)
 	a, z := b.productions[left], b.productions[right]
 	if order := cmp.Compare(len(a.Body), len(z.Body)); order != 0 {
 		return order, nil
 	}
-	if order := cmp.Compare(a.Head, z.Head); order != 0 {
+	// The augmented head has no declared rule identity (-1 here), but the
+	// pinned ParseItem ranks its u32::MAX variable index after ordinary heads.
+	aHead, zHead := a.Head, z.Head
+	if left == b.augmented {
+		aHead = len(b.c.language.Symbols)
+	}
+	if right == b.augmented {
+		zHead = len(b.c.language.Symbols)
+	}
+	if order := cmp.Compare(aHead, zHead); order != 0 {
 		return order, nil
 	}
 	aStep := b.itemPrecedence(parseItem{production: left, dot: len(a.Body)})

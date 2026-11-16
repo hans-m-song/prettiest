@@ -33,7 +33,10 @@ will use a frozen packaged binary; earlier timing runs are preliminary.
 TotalAlloc delta without correctness assertions. Its allocation-profile freshness
 issue was fixed and re-reviewed. The [profiling record](profiling-2026-11-17.md)
 retains the initial 50-iteration result and identifies compaction as a measured
-allocation target. Build/vet/gofmt and source review pass; no automated tests
+allocation target. A separately reviewed capacity-only change reduced measured
+TotalAlloc by 19.1% on that exact workload; paired source/binaries reproduce from
+`fe61acf` plus the retained patch. No wall-time/general speedup is established.
+Build/vet/gofmt and source review pass; no automated tests
 were added or run. User acceptance remains pending.
 
 Before requesting acceptance, record exact manual commands/editor steps, expected results, the identifiable source snapshot, build/static-check evidence, and known limitations here. After explicit batch acceptance, add and run focused unit and functional tests for meaningful accepted behavior and failure cases; record results here.

@@ -29,7 +29,10 @@ skipped mode, language identity and a byte-identical suffix throughEOF match.
 This conservative suffix requirement replaces finer lookahead-dependency tracking
 in this foundation. Root, recovery and named-extra contexts are excluded. A fresh
 fallback carries cumulative work. Nodes are cloned/remapped with anchored points;
-this is parser-work reuse with copying, not structural sharing.
+edited-source reuse copies storage. An exactly unchanged eligible snapshot instead
+shares its immutable tree/cache, returning a new result and independent counters.
+The charged equality scan and ordinary runtime/table validation still run;
+validation, printing and rendering are repeated by the formatter.
 
 CLI inspection supports `--previous`, `--incremental`, `--summary`, and optional
 JSON reuse counters. LSP uses `FormatSnapshot` and bounded prior-parse caches;
@@ -57,8 +60,18 @@ and reports 103 inspected bytes/52 dispatches versus fresh 163/82 on 52 bytes
 of input. The final tree has 58 nodes and no syntax diagnostics. This is narrow
 manual evidence, not a broad equivalence suite.
 
-Limits: deterministic scannerless JSONv2 only; tables must remain immutable;
-unchanged-source requests currently fresh-parse. Cache bounds can omit entries.
+A 62-byte multiline/emoji chain reuses 2 subtrees/23 bytes. Fresh and reused
+source/root/nodes/complete/diagnostics projections both hash to
+`572a00a081ce9d1714e4f83ba549202fe1407eadda2b8d5bb24f600499b09949`.
+An unchanged 50-byte snapshot reports one whole snapshot/50 bytes reused, zero
+clones, zero lexer bytes and zero dispatches; a following nested edit and undo
+still reuse two unaffected subtrees. Independent unchanged-snapshot review found
+no substantiated defect; build/vet/gofmt/diff checks passed. This does not prove
+cancellation or broad incremental equivalence at runtime.
+
+Limits: deterministic scannerless JSONv2 only; tables must remain immutable.
+Cache bounds can omit entries. Changed-source roots remain excluded; only exact
+unchanged snapshots share the whole tree.
 TypeScript/scanner contexts, prefix reuse and full Tree-sitter invalidation remain
 unfinished. Old-snapshot immutability is source-reviewed; no broad automated
 equivalence/cancellation suite has run. User acceptance/protection remain pending.

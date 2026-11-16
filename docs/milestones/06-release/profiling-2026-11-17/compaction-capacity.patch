@@ -1,0 +1,58 @@
+diff --git a/internal/parse/parser.go b/internal/parse/parser.go
+index b15d3bf..611aa1e 100644
+--- a/internal/parse/parser.go
++++ b/internal/parse/parser.go
+@@ -509,7 +509,7 @@ func (p *runtime) finish() (*syntax.Tree, error) {
+ 		// Aliased views replace roots immutably, leaving their original views
+ 		// unreachable. Publish only the selected nodes, as recovery already does.
+ 		var err error
+-		nodes, root, _, err = (&recovery{p: p}).compact(root)
++		nodes, root, _, err = (&recovery{p: p}).compact(root, rootValue.nodeCount+len(p.extras))
+ 		if err != nil {
+ 			return nil, err
+ 		}
+diff --git a/internal/parse/recovery.go b/internal/parse/recovery.go
+index d33796c..4aa7fb9 100644
+--- a/internal/parse/recovery.go
++++ b/internal/parse/recovery.go
+@@ -132,7 +132,11 @@ func (r *recovery) publish(v *recoveryVersion) (*Result, error) {
+ 	if err := r.p.attachExtras(v.root); err != nil {
+ 		return nil, err
+ 	}
+-	nodes, rootID, diagnostics, err := r.compact(v.root)
++	capacityHint := 0
++	if v.cost == 0 {
++		capacityHint = v.top.count
++	}
++	nodes, rootID, diagnostics, err := r.compact(v.root, capacityHint)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -154,16 +158,24 @@ func (r *recovery) publish(v *recoveryVersion) (*Result, error) {
+ 	return result, nil
+ }
+ 
+-func (r *recovery) compact(root int) ([]syntax.Node, int, []Diagnostic, error) {
++func (r *recovery) compact(root, capacityHint int) ([]syntax.Node, int, []Diagnostic, error) {
+ 	type frame struct {
+ 		index      int
+ 		depth      int
+ 		exit       bool
+ 		underError bool
+ 	}
++	// Stack counts can overestimate the selected tree after candidate merging.
++	// Bound reservation independently of the arena; growth remains unchanged.
++	capacityHint = min(max(capacityHint, 0), len(r.p.nodes), 65_536)
++	if capacityHint > 0 {
++		if err := cancellation(r.p.ctx); err != nil {
++			return nil, 0, nil, err
++		}
++	}
+ 	stack := []frame{{index: root, depth: 1}}
+-	ids := make(map[int]int)
+-	nodes := make([]syntax.Node, 0)
++	ids := make(map[int]int, capacityHint)
++	nodes := make([]syntax.Node, 0, capacityHint)
+ 	diagnostics := make([]Diagnostic, 0)
+ 	for len(stack) > 0 {
+ 		if err := r.p.tick(); err != nil {

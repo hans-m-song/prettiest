@@ -1,0 +1,1 @@
+{"name":"self_start","rules":{"source_file":{"type":"CHOICE","members":[{"type":"STRING","value":"x"},{"type":"PREC","value":-1,"content":{"type":"SYMBOL","name":"source_file"}}]}}}

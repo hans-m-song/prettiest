@@ -6,7 +6,8 @@ Usage:
 
 The output is one atomically installed ``prettiest-darwin-arm64`` directory.
 It contains the binary, source/build manifest, verification guide, license
-notices, deterministic tar.gz archive, and SHA256SUMS. The default output
+notices, deterministic tar.gz archive, inner payload checksums and SHA256SUMS.
+The default output
 directory is ``dist`` at the repository root. Existing output is preserved
 unless ``--replace`` names a previous package created by this script.
 """
@@ -34,6 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PACKAGE_DIRNAME = "prettiest-darwin-arm64"
 ARCHIVE_NAME = f"{PACKAGE_DIRNAME}.tar.gz"
 CHECKSUMS_NAME = "SHA256SUMS"
+PAYLOAD_CHECKSUMS_NAME = "PAYLOAD-SHA256SUMS"
 MANIFEST_NAME = "MANIFEST.json"
 PACKAGER_ID = "prettiest/package-candidate.py"
 MANIFEST_VERSION = 1
@@ -503,6 +505,18 @@ def write_archive(stage: Path) -> None:
     archive_path.chmod(0o644)
 
 
+def write_payload_checksums(stage: Path) -> None:
+    entries = [
+        (path.relative_to(stage).as_posix(), sha256_file(path))
+        for path in payload_files(stage)
+        if path != stage / PAYLOAD_CHECKSUMS_NAME
+    ]
+    contents = "".join(f"{digest}  {relative}\n" for relative, digest in entries)
+    destination = stage / PAYLOAD_CHECKSUMS_NAME
+    destination.write_text(contents, encoding="utf-8", newline="\n")
+    destination.chmod(0o644)
+
+
 def write_checksums(stage: Path) -> None:
     entries = [
         (path.relative_to(stage).as_posix(), sha256_file(path))
@@ -656,6 +670,7 @@ def main(argv: list[str] | None = None) -> int:
                 "source inputs changed during the build; discard this candidate and retry"
             )
 
+        write_payload_checksums(stage)
         write_archive(stage)
         write_checksums(stage)
 

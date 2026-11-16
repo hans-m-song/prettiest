@@ -81,8 +81,9 @@ effect. These are logical guards, not hard process memory/wall-clock limits.
 
 ## Next boundary
 
-M03-T01 remains blocked on actual normalization, precedence/conflict handling,
-alias/inline metadata, keyword extraction and upstream lexical semantics.
+Full M03-T01 remains blocked on declared conflicts/GLR, dynamic precedence,
+inline processing, keyword extraction and remaining upstream lexical semantics.
+The extended compiler slices below cover only part of normalization/precedence.
 The existing table/runtime selects a single parse action per token; declared
 conflicts and dynamic precedence require table and branch-selection changes.
 M03-T02 additionally needs external valid-symbol modes, Go scanner dispatch,

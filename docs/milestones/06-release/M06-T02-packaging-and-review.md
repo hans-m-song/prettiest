@@ -26,6 +26,10 @@ and packages exact source/binary hashes, build settings, notices, local guide an
 optional manual LSP helper. Archive paths are sorted with normalized ownership,
 modes and timestamps. Prior outputs are preserved unless explicitly replaced;
 replacement retains the old directory intact as a backup.
+The archive contains `PAYLOAD-SHA256SUMS` for extracted-file verification;
+outer `SHA256SUMS` additionally covers the archive. Neither list hashes itself.
+Delivery review corrected package-vs-checkout executable paths and added explicit
+measurement reproduction steps in the guide.
 
 Independent review corrected four issues: unrecorded inherited Go settings,
 omitted symlink/nonregular source inputs, deletion of additions in an old package,

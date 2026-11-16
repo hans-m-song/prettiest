@@ -18,15 +18,28 @@ compiler steps require the source checkout and Go 1.27.1.
 
 ## Start with the JSON CLI
 
-From the source checkout, build without running tests:
+Choose one starting point. From the source checkout:
 
 ```sh
 go build -o bin/prettiest ./cmd/prettiest
-printf '%s\n' '{"a":1,"b":[2,3]}' | ./bin/prettiest format --language json
+prettiest_bin=./bin/prettiest
 ```
 
-Expected: `{ "a": 1, "b": [2, 3] }` and a final newline. The packaged candidate
-uses `./prettiest` instead of `./bin/prettiest`; no Go toolchain is needed to run it.
+Or, from the standalone package directory:
+
+```sh
+prettiest_bin=./prettiest
+shasum -a 256 -c PAYLOAD-SHA256SUMS
+```
+
+Then run:
+
+```sh
+printf '%s\n' '{"a":1,"b":[2,3]}' | "$prettiest_bin" format --language json
+```
+
+Expected: `{ "a": 1, "b": [2, 3] }` and a final newline. No Go toolchain is
+needed to run the package. Python is only needed for the manual LSP helper.
 
 ## M02 slice: unsaved-buffer formatting over stdio
 
@@ -35,9 +48,9 @@ response/notification; it contains no pass/fail assertions or automatic scenario
 
 ```sh
 # From the checkout:
-python3 docs/verification/lsp-session.py ./bin/prettiest
+python3 docs/verification/lsp-session.py "$prettiest_bin"
 # From a package that includes the helper:
-python3 lsp-session.py ./prettiest
+python3 lsp-session.py "$prettiest_bin"
 ```
 
 At the `>>>` prompt, paste each step. Notifications can arrive between replies.
@@ -114,8 +127,9 @@ expected honest result, not advertised TypeScript support.
 
 ```sh
 go build -o bin/grammar-gen ./cmd/grammar-gen
+compiler_dir=$(mktemp -d /tmp/prettiest-compiler.XXXXXX)
 ./bin/grammar-gen -grammar grammars/typescript/grammar.json -check
-./bin/grammar-gen -grammar grammars/typescript/grammar.json -check -json > /tmp/prettiest-typescript-preflight.json
+./bin/grammar-gen -grammar grammars/typescript/grammar.json -check -json > "$compiler_dir/typescript-preflight.json"
 ```
 
 Expect 229 rules, 10 ordered external scanner IDs, 13 known compiler/runtime blocker
@@ -133,7 +147,7 @@ frontend slice. Do not use `.ts`/`.tsx` files as a supported formatter input.
 From the checkout:
 
 ```sh
-./bin/grammar-gen -grammar docs/milestones/03-typescript/examples/static-expression.json -extended -out /tmp/prettiest-expression.go
+./bin/grammar-gen -grammar docs/milestones/03-typescript/examples/static-expression.json -extended -out "$compiler_dir/expression.go"
 ```
 
 Expect a Go table with 9 symbols, 6 productions, 11 parse states and 6 lexer states.
@@ -146,7 +160,7 @@ TypeScript runtime. Unsupported metadata still fails explicitly.
 ### M03 compiler slice: production-edge aliases
 
 ```sh
-./bin/grammar-gen -grammar docs/milestones/03-typescript/examples/production-edges.json -extended -out /tmp/prettiest-alias.go
+./bin/grammar-gen -grammar docs/milestones/03-typescript/examples/production-edges.json -extended -out "$compiler_dir/alias.go"
 ```
 
 Expect version 3 tables with 8 symbols, 2 productions, 8 parse states and 6 lexer
@@ -162,7 +176,7 @@ are not established by it. Existing JSON generation remains version 2.
 ### M03 compiler slice: ordered named precedence
 
 ```sh
-./bin/grammar-gen -grammar docs/milestones/03-typescript/examples/named-expression.json -extended -out /tmp/prettiest-named-expression.go
+./bin/grammar-gen -grammar docs/milestones/03-typescript/examples/named-expression.json -extended -out "$compiler_dir/named-expression.go"
 ```
 
 Expect 9 symbols, 6 productions, 11 parse states and 6 lexer states. The input's
@@ -172,6 +186,27 @@ integer example's left/right associativity. The generated SHA256 is
 The compiler preserves ordered group relationships rather than assigning global
 ranks. Unrelated groups can leave ambiguity unresolved. Contradictory direct
 relationships reject explicitly. No GLR or named lexical precedence is added.
+
+### M03 compiler slice: reject indirect recursion
+
+```sh
+./bin/grammar-gen -grammar docs/milestones/03-typescript/examples/indirect-cycle.json -extended -out "$compiler_dir/cycle.go"
+```
+
+Expect exit 2 with a grammar path and `a -> b -> a`; no Go table is emitted.
+This productive grammar would otherwise allow reductions around a cycle.
+Direct self edges are not rejected by this guard, although unresolved conflicts
+can still reject them. This compiler check does not add TypeScript runtime support.
+
+For a direct self-reference resolved by negative precedence:
+
+```sh
+./bin/grammar-gen -grammar docs/milestones/03-typescript/examples/self-start.json -extended -out "$compiler_dir/self-start.go"
+```
+
+Expect 3 symbols, 2 productions, 3 parse states and 2 lexer states. EOF Accept
+wins over the negative self reduction. This uses a distinct augmented identity;
+zero/default or unrelated named/default ties still produce explicit conflicts.
 
 ## M04 slice: prove actual JSON parser-work reuse
 
@@ -186,8 +221,8 @@ relationships reject explicitly. No GLR or named lexical precedence is added.
 2. Compare the fresh and incremental summaries:
 
    ```sh
-   ./bin/prettiest inspect --summary --incremental "$probe_dir/after.json"
-   ./bin/prettiest inspect --summary --previous "$probe_dir/before.json" "$probe_dir/after.json"
+   "$prettiest_bin" inspect --summary --incremental "$probe_dir/after.json"
+   "$prettiest_bin" inspect --summary --previous "$probe_dir/before.json" "$probe_dir/after.json"
    ```
 
    The 49-byte example should report 2 reused subtrees/33 bytes and 32 cloned nodes.
@@ -198,9 +233,9 @@ relationships reject explicitly. No GLR or named lexical precedence is added.
 3. Inspect the actual new tree, or save JSON for a direct comparison:
 
    ```sh
-   ./bin/prettiest inspect --previous "$probe_dir/before.json" "$probe_dir/after.json"
-   ./bin/prettiest inspect --json --incremental "$probe_dir/after.json" > "$probe_dir/fresh-tree.json"
-   ./bin/prettiest inspect --json --previous "$probe_dir/before.json" "$probe_dir/after.json" > "$probe_dir/reused-tree.json"
+   "$prettiest_bin" inspect --previous "$probe_dir/before.json" "$probe_dir/after.json"
+   "$prettiest_bin" inspect --json --incremental "$probe_dir/after.json" > "$probe_dir/fresh-tree.json"
+   "$prettiest_bin" inspect --json --previous "$probe_dir/before.json" "$probe_dir/after.json" > "$probe_dir/reused-tree.json"
    ```
 
    Compare source, root, nodes, complete and diagnostics. Reuse/recovery counters
@@ -214,8 +249,8 @@ relationships reject explicitly. No GLR or named lexical precedence is added.
    printf '%s\n' '{"head":1,"tail":[{"a":1},{"b":[2,3]},{"c":4}]}' > "$probe_dir/first.json"
    printf '%s\n' '{"head":100,"tail":[{"a":1},{"b":[2,3]},{"c":4}]}' > "$probe_dir/middle.json"
    printf '%s\n' '{"head":100,"tail":[{"a":100},{"b":[2,3]},{"c":4}]}' > "$probe_dir/last.json"
-   ./bin/prettiest inspect --summary --previous "$probe_dir/first.json" --previous "$probe_dir/middle.json" "$probe_dir/last.json"
-   ./bin/prettiest inspect --summary --incremental "$probe_dir/last.json"
+   "$prettiest_bin" inspect --summary --previous "$probe_dir/first.json" --previous "$probe_dir/middle.json" "$probe_dir/last.json"
+   "$prettiest_bin" inspect --summary --incremental "$probe_dir/last.json"
    ```
 
    The first edit changes the head; the next changes `a` inside the reused tail.
@@ -225,17 +260,31 @@ relationships reject explicitly. No GLR or named lexical precedence is added.
    describe the final transition. Use `--json` or the normal tree view to inspect
    final positions and fields.
 
+5. Verify unchanged snapshots and undo:
+
+   ```sh
+   "$prettiest_bin" inspect --summary --previous "$probe_dir/middle.json" "$probe_dir/middle.json"
+   "$prettiest_bin" inspect --summary --previous "$probe_dir/first.json" --previous "$probe_dir/middle.json" --previous "$probe_dir/last.json" "$probe_dir/middle.json"
+   ```
+
+   The unchanged 50-byte snapshot reuses one whole tree with zero clones, lexer
+   bytes and dispatches. The undo transition still reuses two subtrees/18 bytes
+   and reports 101 inspected bytes/52 dispatches. Unchanged snapshots share
+   immutable tree storage; changed-source suffix reuse copies nodes.
+
 Limits: scannerless deterministic JSON only; conservative suffix eligibility;
-node copying rather than sharing. Cache bounds can omit reuse metadata; unchanged
-text is currently parsed fresh. Full TypeScript/scanner-aware M04 is incomplete.
+edited-source node copying. Cache bounds can omit reuse metadata. Runtime/table
+validation and source equality scanning still take work on an unchanged snapshot.
+Full TypeScript/scanner-aware M04 is incomplete.
 
 ## M06 slice: local candidate package
 
 From the checkout on macOS arm64 with Go 1.27.1 and Python 3.10+:
 
 ```sh
-python3 scripts/package-candidate.py --guide docs/verification/overnight-2026-11-17.md --helper docs/verification/lsp-session.py
-cd dist/prettiest-darwin-arm64
+package_root=$(mktemp -d /tmp/prettiest-package.XXXXXX)
+python3 scripts/package-candidate.py --guide docs/verification/overnight-2026-11-17.md --helper docs/verification/lsp-session.py --output-dir "$package_root"
+cd "$package_root/prettiest-darwin-arm64"
 shasum -a 256 -c SHA256SUMS
 ./prettiest --help
 ```
@@ -246,6 +295,35 @@ The package is built without runtime source/grammar files or a JavaScript runtim
 `--replace` preserves an earlier package as a named backup, including added notes.
 Building is local only; it neither installs globally nor publishes anything.
 
-The final delivered artifact path, exact hashes and measurements will be recorded
-at source freeze. Overall M03/M04/M06 remains incomplete where TypeScript and
-scanner-aware coverage is missing. User verification/acceptance is still pending.
+The package directory's `SHA256SUMS` covers its payload and the tar.gz. The
+archive includes `PAYLOAD-SHA256SUMS`; after extracting into a new directory,
+run `shasum -a 256 -c PAYLOAD-SHA256SUMS` inside it. The payload list excludes
+itself and the archive, avoiding circular checksums.
+
+### M06 measurements
+
+From the source checkout, measure the delivered frozen candidate:
+
+```sh
+measure_root=$(mktemp -d /tmp/prettiest-measure.XXXXXX)
+python3 scripts/measure-candidate.py --binary dist/overnight-2026-11-17/prettiest-darwin-arm64/prettiest --output "$measure_root/results.json" --samples 5
+```
+
+Expect `status: completed`, five CLI/LSP samples, exact binary/driver/workload
+hashes, raw timings, median, nearest-rank p95 and peak RSS. The 38,661-byte
+workload uses 256 nested records; LSP sessions record diagnostics and edits for
+inspection. This is performance-only, without output goldens or conformance
+assertions. A new report path is required. `--no-memory` skips macOS process
+metrics when unavailable. Filesystem cache/load are uncontrolled; with five
+samples p95 is simply the largest sample. No general speedup follows from it.
+
+CPU/allocation profiling commands and before/after data are in the checkout at
+`docs/milestones/06-release/profiling-2026-11-17.md`. One instrumented workload
+recorded 19.1% lower allocation after bounded compaction buffer sizing; this does
+not establish a wall-time benefit. Profiling requires Go and is optional for
+basic CLI/LSP verification.
+
+The delivered package target is
+`dist/overnight-2026-11-17/prettiest-darwin-arm64`; its manifest and checksum lists
+identify the exact source and files. Overall M03/M04/M06 remain incomplete where
+TypeScript and scanner-aware coverage is missing. User acceptance is pending.

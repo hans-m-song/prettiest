@@ -9,7 +9,8 @@ import (
 )
 
 // ReuseStats describes actual incremental work. ReusedBytes sums disjoint
-// semantic spans skipped by the parser, not shared storage. LexedBytes includes
+// spans skipped by the parser. Identical snapshots share immutable tree storage;
+// edited suffixes clone nodes. LexedBytes includes
 // repeated lookahead scans; ParserSteps counts dispatches, including discarded
 // attempts when recovery requires a fresh parse.
 type ReuseStats struct {
@@ -50,6 +51,7 @@ type reuseRequest struct {
 	stats      *ReuseStats
 	capture    bool
 	attempt    bool
+	unchanged  bool
 	previous   *syntax.Tree
 	candidates map[int][]reuseEntry
 	byNode     map[int]reuseEntry
@@ -83,6 +85,14 @@ func Reparse(ctx context.Context, language *table.Language, previous *Result, so
 	} else {
 		if err := request.prepare(p, previous); err != nil {
 			return nil, err
+		}
+		if request.unchanged {
+			if err := cancellation(ctx); err != nil {
+				return nil, err
+			}
+			stats.ReusedSubtrees, stats.ReusedBytes = 1, len(source)
+			return &Result{Tree: previous.Tree, Diagnostics: []Diagnostic{}, Complete: true,
+				Reuse: stats, cache: previous.cache, work: p.work}, nil
 		}
 	}
 	result, err := recoverRuntime(p)
@@ -130,6 +140,10 @@ func (u *reuseRequest) prepare(p *runtime, previous *Result) error {
 		newEnd--
 	}
 	u.stats.ChangedStartByte, u.stats.OldEndByte, u.stats.NewEndByte = prefix, oldEnd, newEnd
+	if prefix == len(old) && prefix == len(source) {
+		u.unchanged = true
+		return nil
+	}
 	u.previous = previous.Tree
 	u.candidates = make(map[int][]reuseEntry)
 	u.byNode = make(map[int]reuseEntry)

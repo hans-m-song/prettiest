@@ -23,7 +23,7 @@ M00/M01 accepted and complete. Accepted master is48d93b9, untouched.
 B03 source SHA16548355982adc10c958061127131e7853040a0b145192c934d0c2ae22bf0ff4;
 protected69file SHA5ac0dd500851cc929a7cd4290ca0fe01b0e2c1038df059e9c141e8549ee9ad60.
 Current branch overnight/2026-11-17; candidates06a3325 then9b1d6b5.
-Current reviewed source is ready for the next checkpoint.
+fe61acf preserves the next reviewed source checkpoint. Current source is ready for final freeze.
 
 ## Delivered source candidates
 
@@ -94,8 +94,8 @@ If no benefit or review issue, revert only this bounded optimization.
 - [x] M03 frontend/precedence/aliases partial candidates and reviews.
 - [x] M04 JSON reuse+sequential descendant metadata partial candidate and reviews.
 - [x] M06 packager/measurement/profiling tooling and source reviews.
-- [ ] Commit current reviewed checkpoint.
-- [ ] Bounded compaction storage tuning, review and same-workload measurement.
+- [x] Commit reviewed checkpoint fe61acf.
+- [x] Bounded compaction storage tuning, review and same-workload measurement:19.1%lowerTotalAlloc ononeworkload.
 - [ ] Final freeze/package and corrected CLI/LSP timings/RSS report.
 - [ ] Final local-link/static checks, guide/task/readme status reconciliation.
 - [ ] Deadline preservation and final verifiable artifact/guide handoff.
@@ -110,3 +110,7 @@ Git mutations and .agents writes need approved sandbox escalation; use direct
 /Library/Developer/CommandLineTools/usr/bin/git. No test commands.
 Root owns allintegration/docs/records. Executors completed assigned source;
 reviewers have no source edits. Check live agent status before reassignment.
+
+## Final source freeze frontier
+
+Allsourcechanges source-reviewed andbuild/vet/staticpassed. Latestdeltas: exactsame-sourceTree/cache sharing(newresult/stats,cancellablechargedidentityscan), extendedindirectcycleguard, andEOF Accept completion precedence. Freshintegratedreviewsclosedallfindings. Sourcefeatureworkfrozennow; onlyfixsubstantiatedissues. Nextcommitallreviewedsource, createcleanisolatedworktree/package atdist/overnight-2026-11-17/prettiest-darwin-arm64, collectcorrectedfinaltimings, staticarchivechecks/manualpackagewalkthrough, thendocs-onlyfinalcheckin. Newinnerpayloadchecksumsupport isreviewed. FullTS/M04/M06stillincomplete. Noautomatedtests orwaiver. Deadline18:00UTC.

@@ -23,7 +23,7 @@ User runs the development compiler on the pinned grammar twice and compares gene
 
 ## Evidence and completion
 
-Four bounded slices are implemented and source-reviewed:
+Five bounded slices are implemented and source-reviewed:
 
 - Complete pinned non-TSX grammar/scanner inputs, notices and provenance;
   `DecodeExtended` preserves aliases, precedence, externals, conflicts, inline and
@@ -51,6 +51,11 @@ Four bounded slices are implemented and source-reviewed:
   bounded and rejects contradictory orderings, including in unused metadata.
   An explicit difference corrects the pin's mutated loop variable: `[z,a,b]`
   and `[b,z]` reject their reversed `z>b` relation instead of missing it.
+- Extended compilation validates indirect cycles made entirely of single-symbol
+  nonterminal productions after normalization. Iterative DFS checks all rules
+  and auxiliaries, including unused ones, with bounded storage/work and concrete
+  cycle paths. Direct self edges are excluded as in the pin; other unsupported
+  conflicts still reject later. The strict compiler path is unchanged.
 
 Build/vet/gofmt and source review passed. Manual repeated generator outputs were
 stable. The checked-in [static expression example](examples/static-expression.json)
@@ -81,6 +86,23 @@ generated-name collisions and insertion order affecting partial comparisons.
 The corrected source passed independent build/vet/gofmt/diff checks. Named
 lexical precedence still rejects, including in unused rules. These observations
 do not establish broad compiler equivalence or runtime TypeScript coverage.
+
+The [indirect-cycle example](examples/indirect-cycle.json) is productive but
+contains `a -> b -> a`; extended compilation rejects it with that cycle and a
+grammar path before table construction. Manual checks also covered a tail-entered
+cycle and an acyclic input. Independent review and build/vet/gofmt/diff checks
+passed. Deterministic symbol-ID traversal can choose a different first cycle
+diagnostic from the pin's name-ordered traversal; validity is unchanged.
+
+Fresh integrated review also found that EOF Accept bypassed the completed-item
+precedence filter. The corrected compiler treats it as the augmented completion
+with default metadata and a distinct identity. The [self-start example](examples/self-start.json)
+compiles to 3 symbols, 2 productions, 3 parse states and 2 lexer states, eliminating
+its negative-precedence self reduction in favor of Accept. Its generated SHA256 is
+`9d5998611630fdcb1942eda4b29ac7f580d48e2d949a361ae601cce217f8fadf`.
+Unresolved zero/default or unrelated named/default ties still reject. Independent
+source re-review closed the finding; build/vet and all established generated
+artifact digests passed unchanged.
 
 Known blockers remain: dynamic precedence, declared conflicts and
 GLR, scanners/externals, inline/word handling and remaining regex semantics.

@@ -320,11 +320,11 @@ func (b *parserBuilder) itemPrecedence(item parseItem) precedenceStep {
 
 func (b *parserBuilder) resolveStatic(state, token int, actions []table.Action, items []parseItem) (table.Action, error) {
 	var err error
-	actions, err = b.orderReductions(actions)
+	actions, err = b.orderCompletedActions(actions)
 	if err != nil {
 		return table.Action{}, err
 	}
-	// add_actions in upstream first eliminates lower-precedence reductions.
+	// add_actions filters completed items, including the augmented Accept item.
 	var reductions, others []table.Action
 	var reductionPrecedence precedence
 	var reductionSymbols []int
@@ -333,14 +333,15 @@ func (b *parserBuilder) resolveStatic(state, token int, actions []table.Action, 
 		if err := b.c.step(1); err != nil {
 			return table.Action{}, err
 		}
-		if action.Kind != table.Reduce {
+		if action.Kind != table.Reduce && action.Kind != table.Accept {
 			if !slices.Contains(others, action) {
 				others = append(others, action)
 			}
 			continue
 		}
-		p := b.productions[action.Value]
-		metadata := b.itemPrecedence(parseItem{production: action.Value, dot: len(p.Body)})
+		production := b.completedProduction(action)
+		p := b.productions[production]
+		metadata := b.itemPrecedence(parseItem{production: production, dot: len(p.Body)})
 		order := 1
 		if hasReduction {
 			var err error
@@ -381,9 +382,18 @@ func (b *parserBuilder) resolveStatic(state, token int, actions []table.Action, 
 	// tied heads and the latest tied precedence before coalescing runtime actions.
 	var unique []table.Action
 	for _, action := range reductions {
+		if action.Kind == table.Accept {
+			if !slices.Contains(unique, action) {
+				unique = append(unique, action)
+			}
+			continue
+		}
 		p := b.productions[action.Value]
 		duplicate := false
 		for _, existing := range unique {
+			if existing.Kind != table.Reduce {
+				continue
+			}
 			q := b.productions[existing.Value]
 			if err := b.c.step(1 + len(p.Fields)); err != nil {
 				return table.Action{}, err

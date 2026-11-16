@@ -1,6 +1,7 @@
 // Package generate translates the B01 Tree-sitter grammar subset into Go tables.
 // Source map: Tree-sitter 3fb7be49145acfb07e33b61ed5689e2b6771b2e9,
-// crates/generate/src/prepare_grammar/{extract_tokens,expand_repeats,flatten_grammar}.rs.
+// crates/generate/src/prepare_grammar.rs and
+// prepare_grammar/{extract_tokens,expand_repeats,flatten_grammar}.rs.
 // Copyright (c) 2018 Max Brunsfeld. MIT; see third_party/tree-sitter/LICENSE.
 package generate
 
@@ -182,6 +183,11 @@ func compileGrammar(ctx context.Context, source []byte, g *grammar.Grammar, exte
 		}
 		if !duplicate {
 			c.language.Extras = append(c.language.Extras, id)
+		}
+	}
+	if extended {
+		if err := c.validateIndirectRecursion(); err != nil {
+			return nil, err
 		}
 	}
 	if err := c.buildParser(); err != nil {

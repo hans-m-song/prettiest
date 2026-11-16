@@ -42,7 +42,7 @@ Deliberate representation and scope differences:
   parsing. The original design incorrectly inferred equivalence from its regex
   library; that premise was corrected on 2026-11-17. JSON tables remain unchanged.
 - The default strict compiler rejects syntactic precedence; the opt-in extended
-  compiler adds static integer precedence and production-edge aliases.
+  compiler adds integer/named ordered precedence and production-edge aliases.
   Nested lexical precedence, regex flags, counted regex
   repetition, word/property classes, class set operations, anchors and lookaround
   are rejected. The JSON input needs none of these. Ordinary captures,
@@ -81,3 +81,22 @@ keyword and external-scanner behavior is still unsupported by this compiler
 slice. [Recovery notes](../../docs/milestones/01-json-cli/recovery.md) describe
 runtime dispatch and candidate behavior. B02 remains subject to its own acceptance
 and post-acceptance protection gate.
+
+## M03 extended preparation
+
+`precedence.go` maps the pinned rules/flattening metadata to per-step precedence,
+associativity, fields and aliases. `precedence_order.go` maps `prepare_grammar.rs`
+and `build_tables/{item,build_parse_table}.rs`: direct pair validation, original
+ordered name/symbol comparisons, completed-item ordering and sequential action
+filtering, including augmented Accept. Its validation deliberately corrects the
+pin's mutated inner-loop pair value; see M03-T01 for the counterexample.
+
+`recursion.go` maps `prepare_grammar.rs`'s indirect single-nonterminal cycle check
+to a bounded iterative DFS over symbol IDs. Direct self edges are excluded;
+other unresolved conflicts still reject. ID ordering can select a different
+first diagnostic cycle from the pin's name ordering without changing validity.
+
+These opt-in compiler slices do not enable full TypeScript parsing/formatting,
+GLR, scanners, inline/word handling, dynamic precedence or full regex semantics.
+Strict JSON generation remains unchanged. Optional production aliases use
+version 3 tables; alias-free tables retain version 2.

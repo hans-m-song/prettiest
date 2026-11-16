@@ -509,7 +509,7 @@ func (p *runtime) finish() (*syntax.Tree, error) {
 		// Aliased views replace roots immutably, leaving their original views
 		// unreachable. Publish only the selected nodes, as recovery already does.
 		var err error
-		nodes, root, _, err = (&recovery{p: p}).compact(root)
+		nodes, root, _, err = (&recovery{p: p}).compact(root, rootValue.nodeCount+len(p.extras))
 		if err != nil {
 			return nil, err
 		}
