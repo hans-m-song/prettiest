@@ -290,6 +290,17 @@ func (p *runtime) reduce(productionIndex int, at cursor) error {
 }
 
 func (p *runtime) buildReduction(production table.Production, values []*semanticValue, at cursor) (*semanticValue, error) {
+	if len(production.Aliases) != 0 {
+		aliased := make([]*semanticValue, len(values))
+		for i, child := range values {
+			var err error
+			aliased[i], err = p.aliasValue(child, production.Aliases[i])
+			if err != nil {
+				return nil, err
+			}
+		}
+		values = aliased
+	}
 	start, end := at, at
 	if len(values) > 0 {
 		start = values[0].start
@@ -395,6 +406,45 @@ func (p *runtime) buildReduction(production table.Production, values []*semantic
 	return value, nil
 }
 
+// Aliases change a structural child's visible root, not its grammar symbol or
+// descendants. Copy the view because recovery candidates can share the value.
+// Source map: subtree.c::ts_subtree_summarize_children at the pinned revision.
+func (p *runtime) aliasValue(child *semanticValue, alias table.Alias) (*semanticValue, error) {
+	if err := p.tick(); err != nil {
+		return nil, err
+	}
+	if alias.Name == "" || child.extra {
+		return child, nil
+	}
+	value := *child
+	var node syntax.Node
+	if child.node >= 0 {
+		node = p.nodes[child.node]
+	} else {
+		children := []syntax.Child{}
+		if err := p.appendFragmentChildren(&children, child.hidden, ""); err != nil {
+			return nil, err
+		}
+		value.depth++
+		if value.depth > maxTreeDepth {
+			return nil, &BudgetExceededError{Limit: "visible tree depth", Maximum: maxTreeDepth}
+		}
+		if err := p.addEdges(len(children)); err != nil {
+			return nil, err
+		}
+		node = syntax.Node{StartByte: child.start.byte, EndByte: child.end.byte,
+			StartPoint: toSyntaxPoint(child.start.point), EndPoint: toSyntaxPoint(child.end.point), Children: children}
+		value.nodeCount++
+	}
+	node.Type, node.Named = alias.Name, alias.Named
+	index, err := p.addNode(node)
+	if err != nil {
+		return nil, err
+	}
+	value.node, value.hidden, value.visibleCount = index, nil, 1
+	return &value, nil
+}
+
 func appendSegment(target *fragment, segment *fragmentSegment) {
 	if target.last == nil {
 		target.first = segment
@@ -454,10 +504,20 @@ func (p *runtime) finish() (*syntax.Tree, error) {
 	if err := p.attachExtras(root); err != nil {
 		return nil, err
 	}
+	nodes := p.nodes
+	if p.language.Version == table.AliasFormatVersion {
+		// Aliased views replace roots immutably, leaving their original views
+		// unreachable. Publish only the selected nodes, as recovery already does.
+		var err error
+		nodes, root, _, err = (&recovery{p: p}).compact(root)
+		if err != nil {
+			return nil, err
+		}
+	}
 	if err := cancellation(p.ctx); err != nil {
 		return nil, err
 	}
-	tree, err := syntax.TakeTree(p.source, p.nodes, root)
+	tree, err := syntax.TakeTree(p.source, nodes, root)
 	if err != nil {
 		return nil, &OperationalError{Message: err.Error()}
 	}

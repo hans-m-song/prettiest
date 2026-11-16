@@ -53,7 +53,18 @@ M01 supports all 12 observed JSON forms plus its fields, extras and supertype. R
 
 The TypeScript JSON is expanded: all symbol references resolve within its rules and externals. Its JavaScript dependency is needed to regenerate JSON from grammar.js, not to consume that JSON directly. Lockfiles pin CLI 0.24.4 and inherited JavaScript grammar 0.23.1, whereas our translation reference is 0.27.2. The generic schema URL has no version promise. Preserve input/provenance and demonstrate compatibility, rather than infer it from the URL or old generated C ABI. [TypeScript lockfile](https://github.com/tree-sitter/tree-sitter-typescript/blob/f975a621f4e7f532fe322e13c4f79495e0a7b2e7/package-lock.json#L1402-L1418).
 
-Regex lowering preserves upstream Unicode classes and case-insensitive behavior. The pinned decoder retains i, discards u/v as authoring flags, and diagnoses other flags. Go's Perl-style digit class is ASCII-only while the upstream pattern engine uses Unicode digits; do not substitute Go regexp semantics. Preserve the upstream lexical behavior initially and use Q09 validation to diagnose non-JSON digits/whitespace. Only the exponent-plus omission is a necessary initial JSON grammar correction; any further narrowing is a recorded design change. [Flag handling](https://github.com/tree-sitter/tree-sitter/blob/3fb7be49145acfb07e33b61ed5689e2b6771b2e9/crates/generate/src/parse_grammar.rs#L368-L385).
+Regex semantics require an explicit correction to the original design premise.
+The pinned generator rewrites `\w`, `\s`, `\d` and their complements to ASCII
+classes before parsing the regex; selecting a Unicode-capable regex library does
+not make those shorthand classes Unicode. It also applies its own case folding.
+The accepted JSON implementation instead expands digit/whitespace shorthands
+using pinned Unicode ranges. That is an existing local behavior difference,
+retained during this overnight run so accepted JSON output/tables do not change.
+RFC 8259 validation still diagnoses non-JSON digits/whitespace before formatting.
+Future regex work must explicitly reconcile this difference and flag behavior;
+full upstream lexical equivalence is not established. The exponent-plus grammar
+correction remains separate. [Pinned token expansion](https://github.com/tree-sitter/tree-sitter/blob/3fb7be49145acfb07e33b61ed5689e2b6771b2e9/crates/generate/src/prepare_grammar/expand_tokens.rs#L217-L235),
+[flag decoding](https://github.com/tree-sitter/tree-sitter/blob/3fb7be49145acfb07e33b61ed5689e2b6771b2e9/crates/generate/src/parse_grammar.rs#L368-L385).
 
 ## Runtime translation map
 

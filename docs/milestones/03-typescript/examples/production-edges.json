@@ -1,0 +1,83 @@
+{
+  "name": "alias_example",
+  "rules": {
+    "source_file": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "entry",
+          "content": {
+            "type": "ALIAS",
+            "value": "pair",
+            "named": true,
+            "content": {
+              "type": "SYMBOL",
+              "name": "_pair"
+            }
+          }
+        },
+        {
+          "type": "ALIAS",
+          "value": "punctuation",
+          "named": false,
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": ";"
+              },
+              {
+                "type": "ALIAS",
+                "value": "bang",
+                "named": true,
+                "content": {
+                  "type": "STRING",
+                  "value": "!"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "_pair": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "value": "renamed",
+          "named": true,
+          "content": {
+            "type": "ALIAS",
+            "value": "inner",
+            "named": false,
+            "content": {
+              "type": "SYMBOL",
+              "name": "word"
+            }
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "="
+        },
+        {
+          "type": "SYMBOL",
+          "name": "word"
+        }
+      ]
+    },
+    "word": {
+      "type": "PATTERN",
+      "value": "[a-z]+"
+    }
+  },
+  "extras": [
+    {
+      "type": "PATTERN",
+      "value": "\\s"
+    }
+  ]
+}

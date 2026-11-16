@@ -193,8 +193,11 @@ func compileGrammar(ctx context.Context, source []byte, g *grammar.Grammar, exte
 }
 
 func (c *compiler) production(p table.Production, path string) error {
-	if err := c.entry(1 + len(p.Body)); err != nil {
+	if err := c.entry(1 + len(p.Body) + len(p.Aliases)); err != nil {
 		return err
+	}
+	if len(p.Aliases) != 0 {
+		c.language.Version = table.AliasFormatVersion
 	}
 	c.language.Productions = append(c.language.Productions, p)
 	c.productionPaths = append(c.productionPaths, path)

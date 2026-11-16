@@ -1,6 +1,6 @@
 # Roadmap
 
-Design baseline — 2026-11-16; delivery updated 2026-11-17. M00 and M01 are complete. The JSON CLI is accepted/protected with its initial performance baseline recorded. Later milestones remain planned. This roadmap documents the delivery sequence; it does not itself authorize source implementation or establish user acceptance.
+Design baseline — 2026-11-16; delivery updated 2026-11-17. M00 and M01 are complete. The JSON CLI is accepted/protected with its initial performance baseline recorded. M02 has an implementation candidate; M03, M04 and M06 have partial candidates. This roadmap documents the delivery sequence; it does not itself authorize source implementation or establish user acceptance.
 
 All project planning and tracking are local Markdown. This file is the milestone index; each task file owns its detailed scope, dependencies, status, and acceptance evidence. No external tracker is used.
 
@@ -31,7 +31,7 @@ M00 → M01 (CLI) → M02 (LSP stdio) → M03 → M04 → M06
 M06 → M05 (deferred VS Code integration)
 ```
 
-Delivery priority is CLI first, then LSP over stdio. VS Code integration is deferred until after the CLI/LSP release and does not gate it. Milestone and task IDs remain stable despite the reordered delivery. Dependent work waits for acceptance. Existing task-level dependencies identify narrower prerequisites, not permission to bypass milestone approval or acceptance.
+Delivery priority is CLI first, then LSP over stdio. VS Code integration is deferred until after the CLI/LSP release and does not gate it. Milestone and task IDs remain stable despite the reordered delivery. Normally dependent work waits for acceptance. The explicit overnight authorization permits source work across M02/M03/M04/M06 while acceptance is pending; it does not waive the automated-test gate or technical dependencies.
 
 For each approved batch:
 

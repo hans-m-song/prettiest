@@ -211,3 +211,11 @@
 - Additional protocolencodingguard rejects unpairedwire UTF16surrogates beforeGoJSONreplacement; parseerrorends session ratherthanleavingpossiblystaledocs eligible. Source-reviewed and manualescaped-source/raw-wire cases verified.
 - M06measurementdriver implemented; preliminaryruns are harness-only becausebinarywas changing. Review/finalfrozenbinary/RSS run stillpending. M06fullrelease remainsincomplete.
 - Preparing a candidate sourcecheckpoint onovernightbranch so unfinishedlaterworkcanbestashedwithoutlosing usableJSONCLI/LSP/reuse source. Sourceacceptancependingforallnewslices.
+
+## 2026-11-17 — reviewed alias and tooling checkpoint
+
+- Committed first overnight candidate as 06a3325 on overnight/2026-11-17; master remains accepted 48d93b9. Detached checkout /Volumes/Data/tmp/prettiest-checkpoint-06a3325 produced dist/checkpoint-06a3325/prettiest-darwin-arm64. All package checksums passed; binary SHA256 2e47e46d2c7da7124728dcd237afdd6ad7524113196068d92937f22b1c00c472.
+- Production-edge alias slice complete and independently source-reviewed; whole-module build/vet pass. Optional v3 metadata, immutable reduction views and budgeted v3 compaction; strict JSON generation remains e328ffbe…ec1d. Checked-in alias example generated d4fd28e0…f362c. Runtime alias behavior is not tested; hidden lexical MISSING remains restricted.
+- Performance driver source review closed output overwrite, deadline and process-group cleanup findings. Final frozen-binary measurement remains next. No automated correctness tests run.
+- Follow-on audit disproved original Unicode shorthand parity premise: pinned expand_tokens.rs rewrites shorthands to ASCII. Accepted JSON Unicode expansion is retained and documented as a local difference. No silent behavior change.
+- Next approved bounded M03 compiler slice: named/symbol ordered syntactic precedence, compiler-only typed metadata and exact ordered comparator. No GLR/scanner/runtime expansion. Executor holds source until this checkpoint is committed. Acceptance remains pending.

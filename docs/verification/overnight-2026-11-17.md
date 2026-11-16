@@ -1,9 +1,20 @@
 # Overnight candidate verification — 2026-11-17
 
 This is an implementation candidate, not a user-accepted release. The authorized
-run ends at04:00 Australia/Brisbane on2026-11-17 (18:00UTC on2026-11-16).
+run ends at 04:00 Australia/Brisbane on 2026-11-17 (18:00 UTC on 2026-11-16).
 M01 was previously accepted. M02/M03/M04/M06 acceptance remains separate from
 source implementation, independent review and build checks.
+
+| Milestone | Usable candidate slice | Still incomplete |
+| --- | --- | --- |
+| M02 | JSON formatting, synchronization and diagnostics over stdio | User acceptance and automated protection |
+| M03 | Full grammar preflight; static integer precedence and alias compilation | Full TypeScript compiler, scanner, parsing and formatting |
+| M04 | JSON suffix reuse in inspection and the LSP engine | TypeScript/scanner-aware reuse and broader equivalence evidence |
+| M06 | Local macOS arm64 packaging and JSON measurement tooling | Broader release coverage and release acceptance |
+
+All steps below are manual checks. No automated tests were added or run during
+the overnight implementation phase. A package runs without Go; the M03 developer
+compiler steps require the source checkout and Go 1.27.1.
 
 ## Start with the JSON CLI
 
@@ -107,7 +118,7 @@ go build -o bin/grammar-gen ./cmd/grammar-gen
 ./bin/grammar-gen -grammar grammars/typescript/grammar.json -check -json > /tmp/prettiest-typescript-preflight.json
 ```
 
-Expect229rules,10ordered external scanner IDs,13known compiler/runtime blocker
+Expect 229 rules, 10 ordered external scanner IDs, 13 known compiler/runtime blocker
 groups and exit2. The human report lists counts and sample paths. The JSON report
 includes complete paths and the exact grammar digest. `compilerVerified` remains
 false. `-check` emits no Go tables and rejects `-out`; the ordinary generator
@@ -125,12 +136,28 @@ From the checkout:
 ./bin/grammar-gen -grammar docs/milestones/03-typescript/examples/static-expression.json -extended -out /tmp/prettiest-expression.go
 ```
 
-Expect a Go table with9symbols,6productions,11parse states and6lexer states.
+Expect a Go table with 9 symbols, 6 productions, 11 parse states and 6 lexer states.
 The example uses left-associative +/* and right-associative ^ with different
 precedence. Repeating the command produces the same bytes. The default strict
 mode rejects its PREC_LEFT; `-extended -check` is rejected. This is build-time
 compiler functionality, not a dynamically loaded application language or a
 TypeScript runtime. Unsupported metadata still fails explicitly.
+
+### M03 compiler slice: production-edge aliases
+
+```sh
+./bin/grammar-gen -grammar docs/milestones/03-typescript/examples/production-edges.json -extended -out /tmp/prettiest-alias.go
+```
+
+Expect version 3 tables with 8 symbols, 2 productions, 8 parse states and 6 lexer
+states. Open the generated file: the `entry` field aliases the hidden pair to
+named `pair`; the inner adjacent alias is overridden by named `renamed`; `;`
+becomes anonymous `punctuation`, while `!` has its own named `bang` alias.
+Aliases annotate production edges rather than adding grammar productions.
+Repeating generation gives identical bytes. Default strict mode rejects ALIAS.
+Aliases inside lexical tokens or extras reject explicitly. This check inspects
+compiler output; runtime alias conformance and hidden-token MISSING insertion
+are not established by it. Existing JSON generation remains version 2.
 
 ## M04 slice: prove actual JSON parser-work reuse
 
@@ -149,8 +176,8 @@ TypeScript runtime. Unsupported metadata still fails explicitly.
    ./bin/prettiest inspect --summary --previous "$probe_dir/before.json" "$probe_dir/after.json"
    ```
 
-   The49-byte example should report2reused subtrees/33bytes and32cloned nodes.
-   Lexer inspection falls from133to39bytes; parser dispatches from66to23.
+   The 49-byte example should report 2 reused subtrees/33 bytes and 32 cloned nodes.
+   Lexer inspection falls from 133 to 39 bytes; parser dispatches from 66 to 23.
    Reused spans really skip descendant parsing, while copying/publication still
    takes work. These counters are not a claim of proportional wall-time speedup.
 
@@ -173,7 +200,7 @@ entries and parse fresh. Full TypeScript/scanner-aware M04 is incomplete.
 
 ## M06 slice: local candidate package
 
-From the checkout on macOS arm64 with Go1.27.1 and Python3.10+:
+From the checkout on macOS arm64 with Go 1.27.1 and Python 3.10+:
 
 ```sh
 python3 scripts/package-candidate.py --guide docs/verification/overnight-2026-11-17.md --helper docs/verification/lsp-session.py

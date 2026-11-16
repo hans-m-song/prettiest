@@ -4,6 +4,9 @@ package table
 
 const FormatVersion = 2
 
+// AliasFormatVersion adds production-edge aliases without changing v2 tables.
+const AliasFormatVersion = 3
+
 type Language struct {
 	Version        int
 	Name           string
@@ -32,6 +35,12 @@ type Production struct {
 	Body       []int
 	Fields     []string
 	Precedence int
+	Aliases    []Alias // Optional, aligned with Body; the zero value means no alias.
+}
+
+type Alias struct {
+	Name  string
+	Named bool
 }
 
 type ActionKind string

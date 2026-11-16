@@ -19,7 +19,7 @@ func validateLanguage(ctx context.Context, language *table.Language) error {
 	if language == nil {
 		return &OperationalError{Message: "parse requires a language table"}
 	}
-	if language.Version != table.FormatVersion {
+	if language.Version != table.FormatVersion && language.Version != table.AliasFormatVersion {
 		return &OperationalError{Message: fmt.Sprintf("unsupported language table version %d", language.Version)}
 	}
 	if language.Name == "" {
@@ -61,6 +61,7 @@ func validateLanguage(ctx context.Context, language *table.Language) error {
 		return nil
 	}
 
+	hasAliases := false
 	for productionIndex, production := range language.Productions {
 		if err := check(); err != nil {
 			return err
@@ -70,6 +71,26 @@ func validateLanguage(ctx context.Context, language *table.Language) error {
 		}
 		if len(production.Fields) != 0 && len(production.Fields) != len(production.Body) {
 			return &OperationalError{Message: fmt.Sprintf("production %d fields are not aligned with its body", productionIndex)}
+		}
+		if len(production.Aliases) != 0 {
+			if language.Version != table.AliasFormatVersion {
+				return &OperationalError{Message: fmt.Sprintf("production %d aliases require language table version %d", productionIndex, table.AliasFormatVersion)}
+			}
+			if len(production.Aliases) != len(production.Body) {
+				return &OperationalError{Message: fmt.Sprintf("production %d aliases are not aligned with its body", productionIndex)}
+			}
+			if err := addEntries(len(production.Aliases)); err != nil {
+				return err
+			}
+			for _, alias := range production.Aliases {
+				if err := check(); err != nil {
+					return err
+				}
+				if !utf8.ValidString(alias.Name) || alias.Name == "" && alias.Named {
+					return &OperationalError{Message: fmt.Sprintf("production %d has invalid alias metadata", productionIndex)}
+				}
+				hasAliases = hasAliases || alias.Name != ""
+			}
 		}
 		if err := addEntries(len(production.Body)); err != nil {
 			return err
@@ -85,6 +106,9 @@ func validateLanguage(ctx context.Context, language *table.Language) error {
 				return &OperationalError{Message: fmt.Sprintf("production %d references an invalid symbol", productionIndex)}
 			}
 		}
+	}
+	if language.Version == table.AliasFormatVersion && !hasAliases {
+		return &OperationalError{Message: "language table version 3 requires production aliases"}
 	}
 
 	for stateIndex, state := range language.States {

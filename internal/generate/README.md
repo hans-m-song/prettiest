@@ -37,7 +37,13 @@ Deliberate representation and scope differences:
   never runtime matching. Unicode digit/whitespace classes use explicit pinned
   ranges rather than Go's Unicode version. Optimized exact rune alternatives
   such as `e|E` have their factored case sets materialized as DFA edges.
-- Syntactic precedence, nested lexical precedence, regex flags, counted regex
+  The Unicode shorthand expansion is an accepted local behavior difference:
+  pinned `expand_tokens.rs` rewrites these shorthands to ASCII before regex
+  parsing. The original design incorrectly inferred equivalence from its regex
+  library; that premise was corrected on 2026-11-17. JSON tables remain unchanged.
+- The default strict compiler rejects syntactic precedence; the opt-in extended
+  compiler adds static integer precedence and production-edge aliases.
+  Nested lexical precedence, regex flags, counted regex
   repetition, word/property classes, class set operations, anchors and lookaround
   are rejected. The JSON input needs none of these. Ordinary captures,
   alternation, concatenation, character classes and `?`, `*`, `+` are supported.

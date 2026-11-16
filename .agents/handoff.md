@@ -80,3 +80,7 @@ Taskfiles own detailedstates. Masterguide docs/verification/overnight-2026-11-17
 Source cache/temp roots: /Volumes/Data/cache/prettiest-go-build and /Volumes/Data/tmp/prettiest-go; CGO_ENABLED=0 for standalone builds. Use direct CommandLineTools Git for state checks. B02 manual fixtures, generated repeats and per-file source hashes are in /Volumes/Data/tmp/prettiest-b02/. Pinned upstream B02 reference sources are in /Volumes/Data/tmp/prettiest-b02-upstream/; these are reference files, not application dependencies. Earlier unaccepted draft checkpoints in /Volumes/Data/tmp/ are superseded by the graph candidate. Runtime source pin remains3fb7be49145acfb07e33b61ed5689e2b6771b2e9.
 
 Only the main agent updates this handoff and log.
+
+## Latest checkpoint update
+
+06a3325 and its checksum-verified standalone package now exist; paths and SHA are in log. Alias source slice and measurement driver independently reviewed; no substantiated findings remain. Root is committing this next candidate, then executor resumes compiler-only named/symbol precedence. Preserve strict JSON tables. Full TS remains incomplete. Measurement run must target an immutable packaged binary. No automated-test gate waiver received.

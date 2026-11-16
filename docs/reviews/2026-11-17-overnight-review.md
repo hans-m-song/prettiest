@@ -44,8 +44,20 @@ resolution against pinned Tree-sitter. Reviewed precedence.go SHA256:
 c8edbf069fca18de37724766a2e08a6dd2ffea3c9000dccc1fc1bfe73434d89f.
 Strict JSON generated artifacts still match e328ffbe…ec1d. Controlled compiler
 fixtures generated deterministically; no runtime TypeScript support is implied.
-Named/dynamic precedence, aliases, GLR, scanners and further lexical behavior
-remain unfinished in this checkpoint.
+Named/dynamic precedence, GLR, scanners and further lexical behavior remain
+unfinished in this checkpoint. A subsequent independent alias review covered
+all seven changed source files: propagation and identity, v3 validation,
+immutable reduction views, hidden-symbol materialization, budgeted publication
+compaction and optional-field serialization. No substantiated defect remained;
+independent build/vet/gofmt/diff checks passed. Runtime alias behavior has not
+been exercised by a harness or automated tests.
+
+The follow-on design audit corrected an earlier upstream-parity premise:
+`expand_tokens.rs` at the pinned revision rewrites regex shorthand classes to
+ASCII before regex parsing. Accepted JSON instead uses pinned Unicode ranges.
+The design/source-map documentation now records that local difference; accepted
+tables and runtime behavior are preserved. This is a known lexical compatibility
+gap, not evidence of full Tree-sitter parity.
 
 ## M04 JSON suffix reuse
 
@@ -70,7 +82,20 @@ symlink inputs, and default dist artifacts changing dirty-state metadata.
 Replacement now retains the backup; source entries must be regular; forced Go
 settings/unsets are recorded; dist is ignored. Preliminary packaging, checksum,
 archive metadata and architecture checks passed, but final guide/source freeze
-and performance measurements are separate pending steps.
+and performance measurements are separate steps. The clean 06a3325 package
+was built from a detached checkout and every listed checksum passed.
+
+## M06 performance tooling
+
+Independent source review closed three P2 findings before final measurements:
+existing output files could be overwritten, LSP stdin writes lacked deadlines,
+and wrapper/child cleanup could leave owned processes alive. Reports now use
+exclusive creation; nonblocking sends share an absolute response deadline;
+owned process groups receive bounded INT/TERM/KILL escalation and reaping.
+Exact LSP commands and paired no-op RSS-wrapper overhead are recorded without
+subtracting them from measured timings. Re-review found no material new defect.
+This tooling records performance and outputs for human inspection; it is not
+an automated correctness/conformance test.
 
 No review establishes user acceptance, full TypeScript support, complete M04/M06,
 or a general performance advantage. No external publication was performed.

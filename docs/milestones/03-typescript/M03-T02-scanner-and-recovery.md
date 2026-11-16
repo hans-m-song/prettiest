@@ -1,9 +1,9 @@
 # M03-T02: Parse TypeScript with Go scanners and recovery
 
-- Status: proposed.
+- Status: authorized, not implemented; blocked by full grammar compilation.
 - Priority: P1.
 - Dependencies: M03-T01, M01-T02; also subject to the milestone gates.
-- Implementation approval: pending.
+- Implementation approval: user authorized unsupervised M03 work on 2026-11-17, bounded to 04:00 Brisbane.
 - User acceptance: pending.
 - Automated test phase: pending user acceptance of the approved batch.
 

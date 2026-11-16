@@ -31,6 +31,7 @@ type precedenceStep struct {
 type flattenContext struct {
 	precedenceStep
 	field string
+	alias table.Alias
 }
 
 type normalizedProduction struct {
@@ -38,8 +39,8 @@ type normalizedProduction struct {
 	steps      []precedenceStep
 }
 
-// CompileExtended opts into static integer syntactic precedence and
-// associativity. Other M03 frontend features still fail explicitly, including
+// CompileExtended opts into static integer syntactic precedence,
+// associativity and production-edge aliases. Other M03 frontend features fail, including
 // in unused rules. It does not enable GLR, scanners or TypeScript support.
 func CompileExtended(ctx context.Context, source []byte) (*table.Language, error) {
 	g, err := grammar.DecodeExtended(ctx, source)
@@ -76,8 +77,12 @@ func (c *compiler) validateExtended(g *grammar.Grammar) error {
 			return fmt.Errorf("%s.value: named precedence unsupported in extended compilation", r.Path)
 		}
 		switch r.Type {
-		case "ALIAS", "PREC_DYNAMIC":
+		case "PREC_DYNAMIC":
 			return fmt.Errorf("%s: %s unsupported in extended compilation", r.Path, r.Type)
+		case "ALIAS":
+			if token {
+				return fmt.Errorf("%s: ALIAS inside lexical token unsupported", r.Path)
+			}
 		case "PREC_LEFT", "PREC_RIGHT":
 			if token {
 				return fmt.Errorf("%s: syntactic associativity inside lexical token unsupported", r.Path)
@@ -120,6 +125,9 @@ func (c *compiler) validateExtended(g *grammar.Grammar) error {
 		if err := visit(extra, false, false); err != nil {
 			return err
 		}
+		if extra.Type == "ALIAS" {
+			return fmt.Errorf("%s: aliased extras unsupported in extended compilation", extra.Path)
+		}
 	}
 	return nil
 }
@@ -145,7 +153,7 @@ func (c *compiler) extendedProduction(p normalizedProduction, path string) error
 		if err := c.step(1 + len(p.steps)); err != nil {
 			return err
 		}
-		if existing.Head == p.production.Head && slices.Equal(existing.Body, p.production.Body) && slices.Equal(existing.Fields, p.production.Fields) && slices.Equal(c.productionSteps[i], p.steps) {
+		if existing.Head == p.production.Head && slices.Equal(existing.Body, p.production.Body) && slices.Equal(existing.Fields, p.production.Fields) && slices.Equal(existing.Aliases, p.production.Aliases) && slices.Equal(c.productionSteps[i], p.steps) {
 			return nil
 		}
 	}
@@ -161,7 +169,11 @@ func (c *compiler) flattenExtended(r *grammar.Rule, ctx flattenContext, atEnd bo
 		return nil, err
 	}
 	single := func(id int) []normalizedProduction {
-		return []normalizedProduction{{production: table.Production{Body: []int{id}, Fields: []string{ctx.field}}, steps: []precedenceStep{ctx.precedenceStep}}}
+		p := table.Production{Body: []int{id}, Fields: []string{ctx.field}}
+		if ctx.alias.Name != "" {
+			p.Aliases = []table.Alias{ctx.alias}
+		}
+		return []normalizedProduction{{production: p, steps: []precedenceStep{ctx.precedenceStep}}}
 	}
 	switch r.Type {
 	case "BLANK":
@@ -178,14 +190,14 @@ func (c *compiler) flattenExtended(r *grammar.Rule, ctx flattenContext, atEnd bo
 			return nil, err
 		}
 		return single(id), nil
-	case "FIELD", "PREC", "PREC_LEFT", "PREC_RIGHT":
+	case "FIELD", "ALIAS", "PREC", "PREC_LEFT", "PREC_RIGHT":
 		inner := ctx
-		var hasPrecedence, hasAssoc, hasField bool
+		var hasPrecedence, hasAssoc, hasField, hasAlias bool
 		content := r
 		// RulePool::metadata_with merges adjacent non-token metadata when
 		// decoding: outer wrappers replace the corresponding inner values.
 		// A token is a boundary; metadata outside it remains syntactic.
-		for content.Type == "FIELD" || content.Type == "PREC" || content.Type == "PREC_LEFT" || content.Type == "PREC_RIGHT" {
+		for content.Type == "FIELD" || content.Type == "ALIAS" || content.Type == "PREC" || content.Type == "PREC_LEFT" || content.Type == "PREC_RIGHT" {
 			if err := c.step(1); err != nil {
 				return nil, err
 			}
@@ -193,6 +205,11 @@ func (c *compiler) flattenExtended(r *grammar.Rule, ctx flattenContext, atEnd bo
 				if !hasField {
 					inner.field = content.Name
 					hasField = true
+				}
+			} else if content.Type == "ALIAS" {
+				if !hasAlias {
+					inner.alias = table.Alias{Name: content.Value, Named: content.Named}
+					hasAlias = true
 				}
 			} else {
 				if !hasPrecedence {
@@ -264,7 +281,7 @@ func (c *compiler) flattenExtended(r *grammar.Rule, ctx flattenContext, atEnd bo
 						return nil, err
 					}
 					joined = append(joined, normalizedProduction{
-						production: table.Production{Body: append(append([]int{}, a.production.Body...), b.production.Body...), Fields: append(append([]string{}, a.production.Fields...), b.production.Fields...)},
+						production: table.Production{Body: append(append([]int{}, a.production.Body...), b.production.Body...), Fields: append(append([]string{}, a.production.Fields...), b.production.Fields...), Aliases: joinAliases(a.production, b.production)},
 						steps:      append(append([]precedenceStep{}, a.steps...), b.steps...),
 					})
 				}
@@ -354,7 +371,7 @@ func (b *parserBuilder) resolveStatic(state, token int, actions []table.Action, 
 			if err := b.c.step(1 + len(p.Fields)); err != nil {
 				return table.Action{}, err
 			}
-			if p.Head == q.Head && len(p.Body) == len(q.Body) && slices.Equal(p.Fields, q.Fields) {
+			if p.Head == q.Head && len(p.Body) == len(q.Body) && slices.Equal(p.Fields, q.Fields) && slices.Equal(p.Aliases, q.Aliases) {
 				duplicate = true
 				break
 			}
@@ -415,4 +432,14 @@ func (b *parserBuilder) resolveStatic(state, token int, actions []table.Action, 
 		}
 	}
 	return b.resolveLegacy(state, token, candidates, items)
+}
+
+func joinAliases(a, b table.Production) []table.Alias {
+	if len(a.Aliases) == 0 && len(b.Aliases) == 0 {
+		return nil
+	}
+	aliases := make([]table.Alias, len(a.Body)+len(b.Body))
+	copy(aliases, a.Aliases)
+	copy(aliases[len(a.Body):], b.Aliases)
+	return aliases
 }

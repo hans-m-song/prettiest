@@ -1,9 +1,9 @@
 # M03-T03: Format TypeScript through every entry point
 
-- Status: proposed.
+- Status: authorized, not implemented; blocked by TypeScript compilation and runtime support.
 - Priority: P1.
 - Dependencies: M03-T02, M02-T01, M02-T03; also subject to the milestone gates.
-- Implementation approval: pending.
+- Implementation approval: user authorized unsupervised M03 work on 2026-11-17, bounded to 04:00 Brisbane.
 - User acceptance: pending.
 - Automated test phase: pending user acceptance of the approved batch.
 
