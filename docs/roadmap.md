@@ -1,0 +1,68 @@
+# Roadmap
+
+Design baseline — 2026-11-16. M00 is accepted and complete; future source milestones remain planned. This roadmap documents the proposed delivery sequence; it does not authorize source implementation or establish user acceptance.
+
+All project planning and tracking are local Markdown. This file is the milestone index; each task file owns its detailed scope, dependencies, status, and acceptance evidence. No external tracker is used.
+
+See [canonical decisions](decisions.md), [project overview](overview.md), [proposed module structure](structure.md), and [open questions](open-questions.md).
+
+[Independent adversarial review, 2026-11-16](reviews/2026-11-16-roadmap-review.md) records findings, planning corrections, remaining scope decisions, and readiness limits.
+
+Current state: [M00](milestones/00-contracts/README.md) is accepted and complete. Its [B01–B03 proposal](milestones/00-contracts/first-source-batches.md) splits the existing M01 tasks into separate source checkpoints without changing milestone outcomes or granting source approval.
+
+## Milestone index
+
+Priority: **P0** establishes the first useful JSON product; **P1** completes the proposed broader CLI/LSP release; **P2** covers deferred editor/query work. Priority describes importance; dependencies determine executable order. IDs stay stable when names or ordering change.
+
+| Order | Milestone | Description | Priority | Depends on |
+| --- | --- | --- | --- | --- |
+| 1 | [M00: Agree compatibility and architecture](milestones/00-contracts/README.md) | Completed: accepted contracts and architecture; first source batch prepared for separate approval. | P0 | None |
+| 2 | [M01: Deliver the JSON CLI](milestones/01-json-cli/README.md) | Compile a built-in JSON grammar and format or inspect files through our Go engine. | P0 | M00 |
+| 3 | [M02: Deliver JSON over LSP stdio](milestones/02-json-editor/README.md) | Expose the JSON engine to generic LSP clients over stdio, including unsaved documents. | P0 | M01 |
+| 4 | [M03: Deliver TypeScript parsing and formatting](milestones/03-typescript/README.md) | Prove the engine beyond JSON using a pinned TypeScript syntax target. | P1 | M02 |
+| 5 | [M04: Deliver incremental syntax functionality](milestones/04-incremental-syntax/README.md) | Reuse unaffected syntax after edits; general query support is deferred. | P1 | M03 |
+| 6 | [M06: Validate performance and package a CLI/LSP release](milestones/06-release/README.md) | Package and validate the standalone binary without requiring a VS Code extension. | P1 | M04 |
+| 7 (deferred) | [M05: Deliver VS Code integration and parity](milestones/05-editor-parity/README.md) | Add the extension and close gaps against the prettier-vscode baseline after CLI/LSP delivery. | P2 | M06 |
+
+## Ordering and gates
+
+```text
+M00 → M01 (CLI) → M02 (LSP stdio) → M03 → M04 → M06
+M06 → M05 (deferred VS Code integration)
+```
+
+Delivery priority is CLI first, then LSP over stdio. VS Code integration is deferred until after the CLI/LSP release and does not gate it. Milestone and task IDs remain stable despite the reordered delivery. Dependent work waits for acceptance. Existing task-level dependencies identify narrower prerequisites, not permission to bypass milestone approval or acceptance.
+
+For each approved batch:
+
+1. Agree its outcomes, scope, and manual verification steps.
+2. Implement the entire batch; run builds and static checks only.
+3. Present an identifiable working-copy snapshot and let the user verify every task.
+4. After explicit batch acceptance, add and run focused unit and functional tests.
+5. Record the accepted version, evidence, and remaining limits before advancing.
+
+M00 is documentation/inspection only: its acceptance concerns contracts and design artifacts. Source builds and behavioral tests are not applicable there. The implementation/test gates above apply to source batches starting with M01.
+
+Automated tests are not added, modified, or run during implementation. Build/static-check success is not user acceptance. Planning examples are acceptance scenarios, not tests already created or executed. Broader integration/fuzz coverage needs a scope decision after acceptance.
+
+Task states: proposed → approved → implementing → awaiting acceptance → accepted → protecting → complete. A material behavior change reopens acceptance for the affected scope. Explicitly record deferrals and their impact on dependencies.
+
+## Completion conditions
+
+The first usable JSON product is the M01 CLI, after acceptance and focused tests. M02 adds LSP over stdio. The proposed broader CLI/LSP release additionally requires TypeScript, incremental functionality, performance evidence, and binary packaging. VS Code extension delivery and prettier-vscode workflow parity are deferred to M05 and are not release prerequisites.
+
+No date or speedup is promised before the compiler/recovery design and an accepted working slice establish a baseline. Fault-tolerant parsing, source retention, formatter correctness, and responsiveness are distinct acceptance dimensions.
+
+## Deferred candidates
+
+- Python: next candidate for validating indentation-sensitive scanning and recovery.
+- Swift: later candidate for whitespace-sensitive operators and broader grammar coverage.
+- TSX: separate coverage after initial TypeScript support; excluded from M03.
+- Configuration files, style overrides and custom exclusion patterns: deferred; initial CLI/LSP share built-in defaults and exclusions.
+- Direct execution of Tree-sitter grammar.js, a Go grammar builder, and EBNF import: optional authoring frontends, not required for JSON grammar input.
+- General query-language/public Go API compatibility: deferred under Q06; M04-T02 is outside M04 completion and the CLI/LSP packaging gate. Full Tree-sitter API/ABI compatibility is not promised.
+- Partial formatting inside malformed documents: deferred; initial formatting preserves invalid input and reports diagnostics.
+- Linux, Windows and Intel macOS release artifacts: deferred; the first release targets macOS arm64.
+- Browser-only VS Code integration: requires an explicit runtime/distribution decision.
+
+These are explicit deferrals/candidates, not additional approved milestones. Add milestone folders and task files when their scope is agreed.

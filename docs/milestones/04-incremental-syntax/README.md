@@ -1,0 +1,18 @@
+# M04: Deliver incremental syntax functionality
+
+Reuse unaffected syntax after edits. General query-language support is explicitly deferred outside this milestone's release requirements.
+
+- Priority: P1.
+- Proposed order: 5.
+- Milestone dependencies: M03.
+- Plan status: proposed; source implementation is not approved by this document.
+- Completion: all included tasks user accepted, focused protection tests completed, and any deferrals explicitly reconciled.
+
+## Tasks
+
+- [M04-T01: Reuse trees after document edits](M04-T01-incremental-parsing.md)
+- [M04-T02: Expose the agreed syntax query surface](M04-T02-syntax-queries.md) — deferred P2; not required for M04 completion or CLI/LSP packaging.
+
+Apply the [batch gates](../../roadmap.md#ordering-and-gates). Task files own detailed status and evidence.
+
+[Back to roadmap](../../roadmap.md)
