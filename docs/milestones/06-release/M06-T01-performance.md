@@ -31,6 +31,8 @@ overwrite, write-deadline, cleanup and timing-polling issues. Final
 binary from clean `7176f9a`, retaining all five samples. Independent data review
 confirmed arithmetic, identities and method limits. Earlier runs affected by
 timeout polling remain preliminary and are excluded from the final report.
+Final delivery `6c616f0` contains the byte-identical measured CLI/LSP binary after
+the final grammar-compiler addition; the report records this source distinction.
 
 `scripts/profile-format/main.go` records CPU/allocs profiles and a timed-loop
 TotalAlloc delta without correctness assertions. Its allocation-profile freshness

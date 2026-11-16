@@ -1,120 +1,141 @@
 # Current handoff
 
-Updated: 2026-11-17, overnight implementation in progress.
+Updated: 2026-11-17, final overnight delivery.
 
-## Authorization and deadline
+## Current phase
 
-User explicitly requested unsupervised M02/M03/M04/M06 implementation until
-04:00 Australia/Brisbane on2026-11-17 (=18:00UTC2026-11-16).
-Feature freeze03:45; preserve/commit or stash unfinished work by04:00 and deliver
-runnable output plus simple per-slice manual guide. Source may advance across
-pending acceptance. Acceptance is NOT implied. The async request to waive the
-automated-test gate is unanswered: no tests may be added, modified or run.
-Build/vet/static checks, source reviews, controlled manual observations and
-M06 performance-only measurements are allowed. No publishing/push/global install.
+Implementation candidates are preserved and packaged; user verification and
+acceptance are pending. M02 source is ready for verification. M03, M04 and M06
+remain incomplete as broader milestones. No source work or agent assignment is
+left in progress. Final documentation bookkeeping does not change the packaged
+source or binary.
 
-Read root AGENTS.md, docs/decisions.md and task files. Project/delegation workflow
-skills have been read. Only root edits these records; preserve all shared edits.
-Protected env/credential/personal paths remain off limits without permission.
+The user authorized unsupervised M02/M03/M04/M06 work until04:00 Australia/Brisbane
+on2026-11-17 (=18:00UTC2026-11-16), with unfinished milestones checked in/stashed
+and verifiable output plus a simple per-slice guide. Source progression across
+pending acceptance was authorized. The existing automated-test gate was not
+waived: no tests were added, modified or run for overnight candidates.
+Build/vet/static checks, controlled manual observations and M06 performance-only
+measurements were allowed. Nothing was pushed, published or installed globally.
 
-## Accepted baseline and candidate branch
+## Accepted base and candidate identities
 
-M00/M01 accepted and complete. Accepted master is48d93b9, untouched.
-B03 source SHA16548355982adc10c958061127131e7853040a0b145192c934d0c2ae22bf0ff4;
-protected69file SHA5ac0dd500851cc929a7cd4290ca0fe01b0e2c1038df059e9c141e8549ee9ad60.
-Current branch overnight/2026-11-17; candidates06a3325 then9b1d6b5.
-fe61acf preserves the next reviewed source checkpoint. Current source is ready for final freeze.
+- Accepted M00/M01 baseline remains on master at48d93b9.
+- Main candidate branch: overnight/2026-11-17.
+- Final source freeze:6c616f004d32334d7b3b8c0bbc4192f19c6e1a36.
+- Earlier checkpoints:06a3325,9b1d6b5,fe61acf,7176f9a.
+- Source corpus:99files,SHA2564146aaa4d7dd4bc0c61f109106f78450a51dc9fc7fe7b01723f1689e05e5f218.
+- Binary SHA256:0676c97cf13a5a95819b6c2c89d7156ad289f8fabedaef2ab5d98baa8b570a39.
+- Archive SHA256:2d8f2e8f92cc80d79723f97529f551b7268d070ede27b2ce53ff47c6cb64319d.
+- Manifest SHA256:84145dcdc8d05ad62af4e3ad43533e21a653d45946c6d7a3ca5f3c4a6e68fce2.
 
-## Delivered source candidates
+## User-facing output
 
-- M02/B04: JSON LSP stdio, one state owner/worker, framed bounded IO, lifecycle,
-  version/generation/cancel, quarantine on rejected changes, UTF16 transactional
-  sync, diagnostics and shared fixed policy. Independent review and manual
-  normal/damaged/Unicode/CRLF/excluded/cancel/stale/reopen/shutdown sessions done.
-  No filesystem document loads/writes or config. Unpaired wire surrogates reject
-  before Go decoder replacement; literal JSON source escapes stay intact.
-- M03: exact pinned full TS grammar/scanner reference inputs, extended IR and
-  strict preflight229rules/10externals/13blocker groups. Extended compiler adds
-  staticinteger and ordered named/symbol precedence, aliases(v3onlywhenused).
-  No GLR/scanners/inline/word/dynamic or fullregexsemantics. NO TS runtime/printer.
-  Alias and ordered-precedence source reviews closed; generated JSON unchanged
-  SHAe328ffbe3497262a4161589df39bcd0922df803abaef48b8988fe9efe53eec1d.
-  item.rs attribution corrected by root. Reversed pair validator intentionally
-  fixes pin's mutated loop variable; see M03-T01 and reviewrecord.
-- M04 partial: actual deterministic JSONv2 suffix object/array/string reuse,
-  copying/remapping rather than structuralsharing; recovery/namedextra fallback.
-  FormatSnapshot/LSP bounded prior caches, CLI inspect counters and repeated
-  --previous (max16 oldestfirst). Descendant entries now propagate across reuse.
-  Source/integration reviews closed; narrow manual chain/Unicode hashes recorded.
-  Full TS/scanner-aware reuse/lookahead invalidation remains incomplete.
-- M06 partial: reviewed offline macOS arm64 packager, exact hashes/notices/guide/
-  deterministic tar, retained backups, forced Go settings, symlink rejection.
-  Reviewed performance-only measurement driver (deadline IO/processgroups/
-  exclusiveoutputs); CPython timeout polling replaced by deadline watchdog.
-  Reviewed fresh-format profiler; finalGC after timed snapshots/CPUstop.
-  No broad release, speedup or correctness/conformance claim.
+- Package directory:dist/overnight-2026-11-17/prettiest-darwin-arm64.
+- Archive:prettiest-darwin-arm64.tar.gz inside that directory.
+- Delivery index:docs/verification/delivery-2026-11-17.md.
+- Step-by-step guide:docs/verification/overnight-2026-11-17.md.
+- Manual LSP console:docs/verification/lsp-session.py, also packaged.
+- Measurements:docs/milestones/06-release/candidate-measurements-2026-11-17.md
+  and .json.
+- Allocation study:docs/milestones/06-release/profiling-2026-11-17.md, raw
+  before/after profiles/summaries and capacity-only patch in adjacent folder.
+- Independent reviews:docs/reviews/2026-11-17-overnight-review.md.
+- Task files remain the delivery source of truth; roadmap is the milestone index.
 
-## Evidence and current next work
+## Available slices and remaining scope
 
-Per-task source of truth: docs/milestones.
-Review: docs/reviews/2026-11-17-overnight-review.md.
-Guide: docs/verification/overnight-2026-11-17.md.
-M01 earlier baseline: docs/milestones/01-json-cli/baseline-2026-11-17.md.
+M02: bounded original Go LSP stdio, one state owner/format worker, lifecycle,
+generation/version/cancel, transactional UTF16 sync, quarantine/resync,
+diagnostics and shared fixed policy. No URI filesystem document loads/writes,
+config or VS Code extension. Source and fresh integration reviews closed.
+User acceptance/protection pending.
 
-Packages:
-- dist/checkpoint-06a3325/prettiest-darwin-arm64 (clean detached source).
-- dist/checkpoint-9b1d6b5/prettiest-darwin-arm64, allchecksums verified,
-  binary7cac233d1a4ae0d07ac28b59e9893d334cbb5a69e2cb73cd71f06f4c37d1fd2c,
-  sourcea7664f697cb2ae6a72e322b7501587a420c13ddb147bf46e2a74a263ee7150f7.
-Detached checkouts /Volumes/Data/tmp/prettiest-checkpoint-{06a3325,9b1d6b5} are
-safely retained; do not remove until retention verified.
+M03: full pinned TS grammar/frontend/preflight (229rules,10externals,13strict
+blocker groups); extended integer/named/symbol precedence, aliases, indirect
+cycle guard and counted lexical repetition. Strict JSON generated bytes remain
+e328ffbe3497262a4161589df39bcd0922df803abaef48b8988fe9efe53eec1d.
+Other example hashes are in M03-T01/guide. Alias-only metadata uses version3;
+alias-free tables remain2. Complete TS compilation, GLR/conflicts/dynamic
+precedence, inline/word/remaining regex semantics, Go scanner, runtime and
+printer remain unfinished. TSX deferred. No TS runtime is registered.
+Known retained difference: accepted JSON shorthand classes use Unicode while the
+pin rewrites shorthands to ASCII. Do not silently narrow accepted JSON behavior.
+Counted regex retains Go's1000 count/product restrictions. Hidden-terminal
+MISSING insertion remains restricted. General query/public API parity deferred.
 
-M04 narrow evidence:52byte sequentialchain2subtrees18bytes, lexer103vs163,
-dispatch52vs82. Multiline/emoji62bytechain2subtrees23bytes; fresh/reused syntax
-projectionSHA572a00a081ce9d1714e4f83ba549202fe1407eadda2b8d5bb24f600499b09949.
-Fixtures/dumps /Volumes/Data/tmp/prettiest-m04-chain. No automated assertions.
+M04: actual deterministic JSONv2 suffix reuse with cloned nodes, descendant
+metadata retained across edits, immutable exact-source snapshot sharing, bounded
+LSP parse caches and inspect counters/history (max16 previous snapshots).
+Same-source returns new result/stats with shared immutable tree/cache; validation
+and printing still run. Changed-source root/recovery/named-extra reuse excluded;
+whole identical suffix required. Full scanner-aware TS invalidation/reuse and
+broad equivalence/cancellation evidence remain unfinished.
 
-M06 first9b timing report /Volumes/Data/tmp/prettiest-m06-final-9b1d6b5.json is
-PRELIMINARY due CPython timeout polling; do not publish as final latency.
-Final measurement must run reviewed driver against latest frozen package.
-Performance-only profiler raw beforedata is local under
-docs/milestones/06-release/profiling-2026-11-17/before and scratch
-/Volumes/Data/tmp/prettiest-m06-format-profile-2026-11-17.
-50iterations/38509bytes allocated2.904GB; compaction~30% sampled allocatedspace.
-Next implement approved capacity-only compaction hint, independently review,
-repeat exact profiler workload, record before/after and source identities.
-Hint: recovery v.top.count ONLY costzero (extrasalreadycounted); strict
-rootValue.nodeCount+extras; clamp0..min(arenaLen,65536), cancellationbeforealloc.
-No traversal/order/diagnostic/work changes. Architect source review approved.
-If no benefit or review issue, revert only this bounded optimization.
+M06: offline deterministic macOSarm64 packager with exact source/build/file
+identities, notices, guide/helper, inner payload and outer archive checksums.
+Replacement retains prior directories. Reviewed performance tools and one
+profile-guided capacity-only allocation optimization are included. Full broader
+release scope depends on remaining M03/M04 and acceptance/protection.
 
-## Checklist
+## Evidence and practical limits
 
-- [x] M02 source/manual candidate and review.
-- [x] M03 frontend/precedence/aliases partial candidates and reviews.
-- [x] M04 JSON reuse+sequential descendant metadata partial candidate and reviews.
-- [x] M06 packager/measurement/profiling tooling and source reviews.
-- [x] Commit reviewed checkpoint fe61acf.
-- [x] Bounded compaction storage tuning, review and same-workload measurement:19.1%lowerTotalAlloc ononeworkload.
-- [ ] Final freeze/package and corrected CLI/LSP timings/RSS report.
-- [ ] Final local-link/static checks, guide/task/readme status reconciliation.
-- [ ] Deadline preservation and final verifiable artifact/guide handoff.
+Whole-module build/vet, gofmt, whitespace and local links passed. No *_test.go
+diff since48d93b9. All substantive independent source/integration/delivery
+findings closed. Artifact inspection recomputed99sourcehashes, inner18/outer20
+checksum entries and20safe normalized archive members; Go1.27.1 arm64 CGO0.
+Final binary is byte-identical to measured/walked-through7176candidate; final
+compiler-only source/guide/archive updates were inspected separately.
 
-## Tools and active ownership
+Extracted package ran outside checkout: stdin/check-write-check, invalid write
+preserved withstatus2, explicitTSrejection; manual LSP emoji sequential edits
+(end21), malformed[]/repair/shutdownnull0; incremental and unchanged counters.
+Earlier manual source sessions also covered CRLF, exclusions, cancel/stale,
+close/reopen and invalid-range quarantine. These are narrow observations, not
+automated conformance or user acceptance.
 
-Go1.27.1 darwinarm64; AppleM4/24GiB/macOS27.0.1.
-Go cache/tmp: /Volumes/Data/cache/prettiest-go-build,
-/Volumes/Data/tmp/prettiest-go. Use GOENV=off,GOWORK=off,GOTOOLCHAIN=local,
-CGO_ENABLED=0 and packager's documented forced settings.
-Git mutations and .agents writes need approved sandbox escalation; use direct
-/Library/Developer/CommandLineTools/usr/bin/git. No test commands.
-Root owns allintegration/docs/records. Executors completed assigned source;
-reviewers have no source edits. Check live agent status before reassignment.
+M04 manual52byte chain:2subtrees18bytes,25clones,lexer103vs163,dispatch52vs82.
+Unchanged50byte snapshot:1whole tree,0clones/lex/dispatch. Undo still2subtrees.
+Multiline/emoji62byte chain fresh/reused syntax projection SHA
+572a00a081ce9d1714e4f83ba549202fe1407eadda2b8d5bb24f600499b09949.
 
-## Final source freeze frontier
+Five-sample corrected final timing capture: CLI median40.56ms,p95/max448.58ms;
+first slow launch retained, cause unknown. Ready LSP formatting median10.33/
+10.48ms; full-change-to-latest-diagnostics17.47ms. Cache/load uncontrolled,
+no controlled cold/warm or general speedup claim. Earlier CPython timeout-poll
+timings are preliminary and excluded. Exact driver/binary/workload identities
+and all raw samples are local.
 
-Allsourcechanges source-reviewed andbuild/vet/staticpassed. Latestdeltas: exactsame-sourceTree/cache sharing(newresult/stats,cancellablechargedidentityscan), extendedindirectcycleguard, andEOF Accept completion precedence. Freshintegratedreviewsclosedallfindings. Sourcefeatureworkfrozennow; onlyfixsubstantiatedissues. Nextcommitallreviewedsource, createcleanisolatedworktree/package atdist/overnight-2026-11-17/prettiest-darwin-arm64, collectcorrectedfinaltimings, staticarchivechecks/manualpackagewalkthrough, thendocs-onlyfinalcheckin. Newinnerpayloadchecksumsupport isreviewed. FullTS/M04/M06stillincomplete. Noautomatedtests orwaiver. Deadline18:00UTC.
+Allocation study:50fresh calls,38509byte fixture; TotalAlloc2.904GB→2.348GB
+(19.1%lower). One instrumented run per variant, no wall-time/general benefit
+claim. Exact before sourcefe61acf; after variant1e07f0c0019c163b99e9a0b606e1e03510d3fc79
+on local evidence/compaction-profile-2026-11-17. Both binaries reproduced
+byte-for-byte; retained patch/profile data provides another reproduction route.
 
-## Latest 03:23 frontier
+## Resume after user review
 
-Runtimeartifact7176isverifiedandusable; binarySHA0676c97c…70a39. FinalperformanceJSON+humanreportinM06taskfolder, deliveryindexdocs/verification/delivery-2026-11-17.md. Independentartifact/datareviewpassed. Additionalcountedregexcompiler-onlyslice inlexer.go isfullyreviewed/build-vetchecked; rootaddedmanualexample+guide. No sourceworkeractive. Preparingfinalsourcecheckpointandrepackage; verifybinaryequal0676... soexistingmeasurementsremainvalid. Newarchive/sourcehashwillchangeanddeliveryrecordmustbeupdatedafterpackage. Featureworkstopsnow. No testsrun, no acceptance. Finalsource/recordscheckinby18:00UTC.
+1. Record acceptance of specific available slices/source6c616f0, not completion
+   of unfinished parent milestones.
+2. After explicit acceptance, add focused unit/functional protection for M02,
+   compiler features and JSON incremental equivalence/immutability/error paths.
+   Preserve no-tests gate until then.
+3. Resume remaining M03-T01 compiler/GLR/lexical coverage, then Go scanner/runtime
+   and TypeScript printer; inspect actual dimensions before changing budgets.
+4. Extend M04 to scanner-aware TypeScript, then broader M06 workload/release
+   validation. Do not infer TS support from the frontend inventory.
+
+## Retained work and tools
+
+All source is checked in; no stash was needed. Main owns .agents records.
+Clean source checkouts remain under /Volumes/Data/tmp/prettiest-checkpoint-*,
+prettiest-delivery-{7176f9a,6c616f0}, and prettiest-profile-reproduce-fe61acf
+(the last is now a clean evidence branch). Keep them until retention is verified
+before removal. Old package7176 is retained intact as a hidden backup under
+dist/overnight-2026-11-17. Older packages remain in dist/checkpoint-*.
+
+Go cache/tmp:/Volumes/Data/cache/prettiest-go-build,/Volumes/Data/tmp/prettiest-go.
+Use Go1.27.1 with GOENV=off,GOWORK=off,GOTOOLCHAIN=local,CGO_ENABLED=0;
+packager forces further documented settings and unsets GOROOT without reading
+ambient values. Direct Git:/Library/Developer/CommandLineTools/usr/bin/git.
+Git mutations/.agents writes need approved sandbox escalation. No protected
+env/credential paths were read; retain those boundaries. All subagents finished.

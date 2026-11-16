@@ -164,7 +164,33 @@ cache/immutable snapshot interaction, stale/cancel publication, UTF-16 or the
 continued RFC validation path. Fresh delivery review closed P2 guide executable
 paths and missing measurement instructions. The archive now carries a separate
 payload checksum list, produced before the tar; outer checksums cover that list
-and the tar. Final artifact inspection remains a separate step after source freeze.
+and the tar.
+
+## Final artifact and measurement evidence
+
+The final package was independently inspected from clean source
+`6c616f004d32334d7b3b8c0bbc4192f19c6e1a36`. All 99 source records and aggregate
+`4146aaa4d7dd4bc0c61f109106f78450a51dc9fc7fe7b01723f1689e05e5f218`
+match. Guide/helper and binary match their frozen inputs. The 18-entry inner and
+20-entry outer checksum lists have exact sorted coverage; the 20 archive members
+have safe paths, regular payloads and normalized metadata.
+
+Final manifest SHA256:
+`84145dcdc8d05ad62af4e3ad43533e21a653d45946c6d7a3ca5f3c4a6e68fce2`.
+Final archive SHA256:
+`2d8f2e8f92cc80d79723f97529f551b7268d070ede27b2ce53ff47c6cb64319d`.
+
+The CLI/LSP binary remains byte-identical to the measured/manual-walkthrough
+candidate: `0676c97cf13a5a95819b6c2c89d7156ad289f8fabedaef2ab5d98baa8b570a39`.
+Separate data review recomputed every displayed median/p95/MiB value and the
+19.128% allocation reduction. It confirmed that the slow first CLI sample remains
+included and method limits do not claim a general speedup or conformance.
+
+Manual extracted-package observations covered CLI stdin/check/write/error
+preservation, LSP Unicode/damage/repair/shutdown and reuse counters. No automated
+tests were added, modified or run for these candidates. Source review, static
+artifact inspection, performance capture and manual observations remain separate
+from user acceptance and broad runtime equivalence.
 
 No review establishes user acceptance, full TypeScript support, complete M04/M06,
 or a general performance advantage. No external publication was performed.

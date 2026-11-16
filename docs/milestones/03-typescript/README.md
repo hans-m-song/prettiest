@@ -5,7 +5,7 @@ Prove the engine beyond JSON using a pinned TypeScript syntax target. TSX is def
 - Priority: P1.
 - Proposed order: 4.
 - Milestone dependencies: M02.
-- Status: authorized overnight source work on 2026-11-17. Frontend/preflight, opt-in integer/named ordered precedence and production-edge aliases are implemented candidates; full TypeScript compilation, scanning and formatting remain incomplete. User acceptance is pending.
+- Status: frontend/preflight, precedence, aliases, counted lexical repetition and cycle checks are implemented candidates. Full TypeScript compilation, scanning and formatting remain incomplete. User acceptance is pending.
 - Completion: all included tasks user accepted, focused protection tests completed, and any deferrals explicitly reconciled.
 
 ## Tasks

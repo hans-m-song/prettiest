@@ -6,6 +6,11 @@ It was packaged from clean source `7176f9aa94daa23ff8035ca26a1bf29593441665`,
 99 source files with aggregate SHA256
 `39ee63f38c8e2c4ece672269b6e94c7fa79db28460cbf256aa9c7a5b753cb17e`.
 
+Final delivery source `6c616f0` adds counted repetition in the build-time grammar
+compiler. Its packaged CLI/LSP binary has the identical SHA256 above. The final
+manifest has a new source fingerprint; these measurements identify the unchanged
+executable rather than claim a second timing run.
+
 This is a short local performance capture, not a correctness/conformance test,
 release target or comparison with Prettier. [Raw samples and outputs](candidate-measurements-2026-11-17.json)
 retain every observation. No sample was discarded.

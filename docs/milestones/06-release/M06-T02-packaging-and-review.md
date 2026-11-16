@@ -38,13 +38,15 @@ recorded; source hashing rejects unsupported entries; dist is ignored. Source
 review and AST/help checks pass. A preliminary package built and checksum/archive/
 Mach-O arm64 checks passed; it is not the final source/guide snapshot.
 
-The frozen `7176f9a` package was built from a clean detached checkout. Independent
+The final `6c616f0` package was built from a clean detached checkout. Independent
 inspection verified all 99 source hashes, manifest/binary/guide/helper identities,
 inner and outer checksum coverage, safe normalized archive contents and arm64
 build settings. A manual walkthrough of the extracted archive outside the source
 checkout covered CLI formatting/check/write, invalid-write preservation, Unicode
 LSP changes, damaged input/repair, shutdown and reuse counters. See the local
 [delivery record](../../verification/delivery-2026-11-17.md).
+The final compiler addition preserves the measured/manual-walkthrough CLI/LSP
+binary byte-for-byte; archive/source identities are verified separately.
 
 Full M06 completion depends on unfinished TypeScript/scanner-aware incremental
 coverage and broader release validation. No external installation, publication

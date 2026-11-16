@@ -46,6 +46,8 @@ After `recovery.go` SHA256:
 `bf775b5a0ed1d24bffa2c93ae10da60e7699c00bc12324c2fb7dda950ca7dbe6`.
 The after variant is `fe61acf` plus the retained
 [capacity-only patch](profiling-2026-11-17/compaction-capacity.patch).
+It is also checked in as `1e07f0c` on local branch
+`evidence/compaction-profile-2026-11-17`.
 Both binaries were rebuilt in an isolated checkout with forced Go settings and
 matched these exact hashes. Later incremental/compiler work is outside this
 paired allocation measurement.
