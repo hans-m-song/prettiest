@@ -7,14 +7,17 @@
   "license": "MIT",
   "grammarSHA256": "2da287b9374e080ede46ff351b835070c3182f32001a548ad5ad640c5ebd7022",
   "generatedArtifact": "internal/languages/json/tables_generated.go",
-  "compilerFormatVersion": 1,
+  "compilerFormatVersion": 2,
   "supportedFeatureSet": {
-    "slice": "B01",
+    "slice": "B01+B02",
     "ruleForms": ["BLANK", "STRING", "PATTERN", "SYMBOL", "CHOICE", "SEQ", "REPEAT", "REPEAT1", "FIELD", "PREC", "TOKEN", "IMMEDIATE_TOKEN"],
     "precedence": "lexical root precedence only; syntactic and nested lexical precedence rejected",
     "metadata": ["named and anonymous symbols", "hidden rules", "fields", "terminal extras", "supertypes"],
     "unicodeVersion": "16.0.0 (regex-syntax 0.8.11)",
-    "scopeDocumentation": "docs/milestones/01-json-cli/implementation.md"
+    "scopeDocumentation": "docs/milestones/01-json-cli/implementation.md",
+    "recoveryDocumentation": "docs/milestones/01-json-cli/recovery.md",
+    "recoveryTokenSelection": "Pairwise NFA conflicts, grammar following tokens and parser-state coincidence; no token-name special cases",
+    "recoveryTokens": ["end", "escape_sequence", "number", "true", "false", "null", "comment", "{", ",", "}", ":", "[", "]", "\"", "_token14"]
   },
   "localChanges": [
     {

@@ -59,4 +59,4 @@ LSP begins in M02 after the usable JSON CLI is accepted/protected. The VS Code e
 
 ## Current authorization
 
-B01 was authorized when the user requested beginning the first milestone on 2026-11-16. Its [accepted implementation and focused protection](../01-json-cli/M01-T01-grammar-compilation.md) are complete. Both M00 artifacts were previously accepted. B02/B03 retain their later source/acceptance gates.
+B01's [accepted implementation and focused protection](../01-json-cli/M01-T01-grammar-compilation.md) are committed as be264ff. The user authorized and accepted [B02](../01-json-cli/M01-T02-fault-tolerant-parsing.md) on 2026-11-16; its focused protection is complete. Both M00 artifacts were previously accepted. B03 retains its later source/acceptance gates.

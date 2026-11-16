@@ -4,6 +4,11 @@ B01 implements M01-T01's grammar-to-tree path. Its task record owns delivery
 status and acceptance evidence. Recovery (B02) and formatting (B03) remain later
 slices; this is not a completed tolerant parser or a performance claim.
 
+This document records the accepted B01 scope. The current
+[B02 recovery extension](recovery.md) adds table version 2 and tolerant inspection
+without changing the ordinary JSON parse/lex tables. Its task owns separate
+acceptance.
+
 ```text
 grammars/json/grammar.json
        | grammar-gen (build time)

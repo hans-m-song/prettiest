@@ -89,6 +89,7 @@ type nfaState struct {
 
 func (c *compiler) buildLexer() error {
 	nfa := []nfaState{{}}
+	tokenStarts := make(map[int]int, len(c.tokens))
 	for _, token := range c.tokens {
 		if err := c.step(len(token.expression) + 1); err != nil {
 			return err
@@ -114,6 +115,7 @@ func (c *compiler) buildLexer() error {
 			return fmt.Errorf("%s: lexical NFA state limit exceeded (%d)", token.path, maxEntries)
 		}
 		base := len(nfa)
+		tokenStarts[token.accept.Symbol] = base + program.Start
 		nfa = append(nfa, make([]nfaState, len(program.Inst))...)
 		nfa[0].epsilon = append(nfa[0].epsilon, base+program.Start)
 		for index, inst := range program.Inst {
@@ -154,6 +156,9 @@ func (c *compiler) buildLexer() error {
 				return fmt.Errorf("%s: unsupported lexical instruction %s", token.path, inst.Op)
 			}
 		}
+	}
+	if err := c.buildRecoveryTokens(nfa, tokenStarts); err != nil {
+		return err
 	}
 	// Each lexical NFA component belongs to exactly one token. Mark only
 	// instructions with a path to that token's completion, including through

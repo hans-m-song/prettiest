@@ -24,6 +24,7 @@ type token struct {
 	end    cursor
 	extra  bool
 	eof    bool
+	error  bool
 }
 
 type lexer struct {
@@ -36,8 +37,13 @@ type lexer struct {
 // DFAState.Live is a reverse-reachability summary that prunes states which
 // cannot accept any token valid for the current parse state.
 func (l lexer) next(state int, skippedExtra bool) (token, error) {
+	return l.nextMode(state, skippedExtra, false)
+}
+
+func (l lexer) nextMode(state int, skippedExtra, recovery bool) (token, error) {
 	p := l.parser
 	start := p.position
+	p.lexFailure = start
 	if start.byte == len(p.source) {
 		return token{symbol: 0, start: start, end: start, eof: true}, nil
 	}
@@ -45,14 +51,32 @@ func (l lexer) next(state int, skippedExtra bool) (token, error) {
 	p.epoch++
 	if p.epoch == 0 {
 		for index := range p.eligible {
+			if err := p.tick(); err != nil {
+				return token{}, err
+			}
 			p.eligible[index] = 0
 		}
 		p.epoch = 1
 	}
-	for _, action := range p.language.States[state].Actions {
-		p.eligible[action.Symbol] = p.epoch
+	if recovery {
+		for _, symbol := range p.language.RecoveryTokens {
+			if err := p.tick(); err != nil {
+				return token{}, err
+			}
+			p.eligible[symbol] = p.epoch
+		}
+	} else {
+		for _, action := range p.language.States[state].Actions {
+			if err := p.tick(); err != nil {
+				return token{}, err
+			}
+			p.eligible[action.Symbol] = p.epoch
+		}
 	}
 	for _, symbol := range p.language.Extras {
+		if err := p.tick(); err != nil {
+			return token{}, err
+		}
 		p.eligible[symbol] = p.epoch
 	}
 	canMatch, err := p.liveMatches(0, skippedExtra)
@@ -73,6 +97,9 @@ func (l lexer) next(state int, skippedExtra bool) (token, error) {
 		}
 		r, size := utf8.DecodeRuneInString(p.source[current.byte:])
 		if r == utf8.RuneError && size == 1 {
+			if p.recoveryMode && found {
+				break
+			}
 			return token{}, p.incomplete(current, "invalid UTF-8", p.language.States[state])
 		}
 		next, ok := transition(p.language.Lexer[dfaState].Transitions, r)
@@ -87,8 +114,12 @@ func (l lexer) next(state int, skippedExtra bool) (token, error) {
 			break
 		}
 		current = advance(current, r, size)
+		p.lexFailure = current
 		dfaState = next
 		for _, accept := range p.language.Lexer[dfaState].Accept {
+			if err := p.tick(); err != nil {
+				return token{}, err
+			}
 			if p.eligible[accept.Symbol] != p.epoch {
 				continue
 			}

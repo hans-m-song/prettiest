@@ -1,10 +1,9 @@
-// Package parse contains the B01 valid-input parser runtime.
+// Package parse contains the strict and recovering table-driven parser runtimes.
 package parse
 
 import (
 	"context"
 	"fmt"
-	"sort"
 	"strconv"
 
 	"prettiest/internal/syntax"
@@ -39,6 +38,8 @@ type runtime struct {
 	nodeCount     int
 	edgeCount     int
 	fragmentCount int
+	recoveryMode  bool
+	lexFailure    cursor
 }
 
 type stackEntry struct {
@@ -48,11 +49,21 @@ type stackEntry struct {
 }
 
 type semanticValue struct {
-	node   int
-	hidden *fragment
-	start  cursor
-	end    cursor
-	depth  int
+	node          int
+	hidden        *fragment
+	start         cursor
+	end           cursor
+	depth         int
+	errorCost     int
+	visibleCount  int
+	nodeCount     int
+	symbol        int
+	childCount    int
+	extra         bool
+	repeat        bool
+	rawError      bool
+	external      *fragment
+	errorChildren []*semanticValue
 }
 
 type fragment struct {
@@ -79,6 +90,14 @@ type fragmentFrame struct {
 // recovery paths, subtree reuse and incremental edits remain deferred; syntax
 // failure returns IncompleteError rather than a claimed recovery tree.
 func Parse(ctx context.Context, language *table.Language, source string) (*syntax.Tree, error) {
+	p, err := newRuntime(ctx, language, source)
+	if err != nil {
+		return nil, err
+	}
+	return p.run()
+}
+
+func newRuntime(ctx context.Context, language *table.Language, source string) (*runtime, error) {
 	if ctx == nil {
 		return nil, &OperationalError{Message: "parse requires a non-nil context"}
 	}
@@ -143,7 +162,7 @@ func Parse(ctx context.Context, language *table.Language, source string) (*synta
 		p.extra[symbol] = true
 	}
 
-	return p.run()
+	return p, nil
 }
 
 func (p *runtime) run() (*syntax.Tree, error) {
@@ -204,9 +223,10 @@ func (p *runtime) run() (*syntax.Tree, error) {
 func (p *runtime) shiftValue(lookahead token) (*semanticValue, error) {
 	symbol := p.language.Symbols[lookahead.symbol]
 	value := &semanticValue{
-		node:  -1,
-		start: lookahead.start,
-		end:   lookahead.end,
+		node:   -1,
+		symbol: lookahead.symbol,
+		start:  lookahead.start,
+		end:    lookahead.end,
 	}
 	if symbol.Hidden {
 		value.hidden = &fragment{}
@@ -226,6 +246,8 @@ func (p *runtime) shiftValue(lookahead token) (*semanticValue, error) {
 	}
 	value.node = index
 	value.depth = 1
+	value.visibleCount = 1
+	value.nodeCount = 1
 	return value, nil
 }
 
@@ -251,6 +273,20 @@ func (p *runtime) reduce(productionIndex int, at cursor) error {
 	}
 	p.stack = p.stack[:first]
 
+	value, err := p.buildReduction(production, values, at)
+	if err != nil {
+		return err
+	}
+	state := p.stack[len(p.stack)-1].state
+	nextState, ok := p.gotos[state][production.Head]
+	if !ok {
+		return &OperationalError{Message: fmt.Sprintf("table has no goto from state %d for symbol %d", state, production.Head)}
+	}
+	p.stack = append(p.stack, stackEntry{state: nextState, symbol: production.Head, value: value})
+	return nil
+}
+
+func (p *runtime) buildReduction(production table.Production, values []*semanticValue, at cursor) (*semanticValue, error) {
 	start, end := at, at
 	if len(values) > 0 {
 		start = values[0].start
@@ -263,7 +299,7 @@ func (p *runtime) reduce(productionIndex int, at cursor) error {
 		depth := 0
 		for index, child := range values {
 			if err := p.tick(); err != nil {
-				return err
+				return nil, err
 			}
 			field := productionField(production, index)
 			if child.depth > depth {
@@ -272,7 +308,7 @@ func (p *runtime) reduce(productionIndex int, at cursor) error {
 			if child.node >= 0 {
 				segment := &fragmentSegment{value: child, field: field}
 				if err := p.addFragmentSegment(); err != nil {
-					return err
+					return nil, err
 				}
 				appendSegment(parts, segment)
 				continue
@@ -280,13 +316,9 @@ func (p *runtime) reduce(productionIndex int, at cursor) error {
 			if child.hidden.first == nil {
 				continue
 			}
-			if field == "" {
-				appendFragment(parts, child.hidden)
-				continue
-			}
 			segment := &fragmentSegment{nested: child.hidden, field: field}
 			if err := p.addFragmentSegment(); err != nil {
-				return err
+				return nil, err
 			}
 			appendSegment(parts, segment)
 		}
@@ -302,7 +334,7 @@ func (p *runtime) reduce(productionIndex int, at cursor) error {
 		depth := 1
 		for index, child := range values {
 			if err := p.tick(); err != nil {
-				return err
+				return nil, err
 			}
 			field := productionField(production, index)
 			if child.depth+1 > depth {
@@ -313,14 +345,14 @@ func (p *runtime) reduce(productionIndex int, at cursor) error {
 				continue
 			}
 			if err := p.appendFragmentChildren(&children, child.hidden, field); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		if depth > maxTreeDepth {
-			return &BudgetExceededError{Limit: "visible tree depth", Maximum: maxTreeDepth}
+			return nil, &BudgetExceededError{Limit: "visible tree depth", Maximum: maxTreeDepth}
 		}
 		if err := p.addEdges(len(children)); err != nil {
-			return err
+			return nil, err
 		}
 		index, err := p.addNode(syntax.Node{
 			Type:       symbolName(p.language, production.Head),
@@ -332,18 +364,28 @@ func (p *runtime) reduce(productionIndex int, at cursor) error {
 			Children:   children,
 		})
 		if err != nil {
-			return err
+			return nil, err
 		}
 		value = &semanticValue{node: index, start: start, end: end, depth: depth}
 	}
 
-	state := p.stack[len(p.stack)-1].state
-	nextState, ok := p.gotos[state][production.Head]
-	if !ok {
-		return &OperationalError{Message: fmt.Sprintf("table has no goto from state %d for symbol %d", state, production.Head)}
+	for _, child := range values {
+		if err := p.tick(); err != nil {
+			return nil, err
+		}
+		value.errorCost += child.errorCost
+		value.nodeCount += child.nodeCount
+		if head.Hidden {
+			value.visibleCount += child.visibleCount
+		}
 	}
-	p.stack = append(p.stack, stackEntry{state: nextState, symbol: production.Head, value: value})
-	return nil
+	if !head.Hidden {
+		value.visibleCount = 1
+		value.nodeCount++
+	}
+	value.symbol = production.Head
+	value.childCount = len(values)
+	return value, nil
 }
 
 func appendSegment(target *fragment, segment *fragmentSegment) {
@@ -355,21 +397,8 @@ func appendSegment(target *fragment, segment *fragmentSegment) {
 	target.last = segment
 }
 
-func appendFragment(target, source *fragment) {
-	if target.last == nil {
-		target.first = source.first
-	} else {
-		target.last.next = source.first
-	}
-	target.last = source.last
-	source.first = nil
-	source.last = nil
-}
-
 func (p *runtime) appendFragmentChildren(children *[]syntax.Child, value *fragment, inheritedField string) error {
 	stack := []fragmentFrame{{next: value.first, field: inheritedField}}
-	value.first = nil
-	value.last = nil
 	for len(stack) > 0 {
 		if err := p.tick(); err != nil {
 			return err
@@ -392,8 +421,6 @@ func (p *runtime) appendFragmentChildren(children *[]syntax.Child, value *fragme
 		}
 		if segment.nested != nil && segment.nested.first != nil {
 			nested := segment.nested.first
-			segment.nested.first = nil
-			segment.nested.last = nil
 			stack = append(stack, fragmentFrame{next: nested, field: field})
 		}
 	}
@@ -578,7 +605,7 @@ func (p *runtime) tick() error {
 		return &BudgetExceededError{Limit: "parser work", Maximum: maxWork}
 	}
 	p.work++
-	if p.work%128 == 0 {
+	if p.work%100 == 0 {
 		return cancellation(p.ctx)
 	}
 	return nil
@@ -604,7 +631,9 @@ func (p *runtime) incomplete(at cursor, found string, state table.State) error {
 			expected = append(expected, name)
 		}
 	}
-	sort.Strings(expected)
+	if err := sortWithWork(p, expected, func(left, right string) bool { return left < right }); err != nil {
+		return err
+	}
 	return &IncompleteError{
 		Byte:       at.byte,
 		Point:      toSyntaxPoint(at.point),

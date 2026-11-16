@@ -8,12 +8,13 @@ A formatter and fault-tolerant parsing engine being built in Go, following Prett
 
 - Build-time JSON grammar compilation into Go tables.
 - CLI syntax-tree inspection with fields, byte spans and retained source.
+- Recovered JSON trees with ERROR/MISSING markers and diagnostics.
 
 **Planned:**
 
 - JSON formatting through the CLI, followed by LSP over stdio.
 - Built-in formatting defaults, starting from Prettier's defaults.
-- Fault-tolerant syntax trees and diagnostics; malformed formatting preserves the input.
+- Malformed formatting preserves the input with diagnostics.
 - TypeScript support and incremental parsing.
 - File checking and safe writes; VS Code integration later.
 
@@ -27,5 +28,6 @@ printf '%s\n' '{"a":[1e+2,{"b":true}],"a":null}' | ./bin/prettiest inspect --lan
 ```
 
 Use `inspect file.json` for a file or add `--json` before the filename for a
-source-backed JSON dump. Formatting and malformed-input recovery are not available
-yet. See the [roadmap](docs/roadmap.md) and [B01 verification steps](docs/milestones/01-json-cli/M01-T01-grammar-compilation.md).
+source-backed JSON dump. Damaged-input inspection emits a recovered tree plus
+stderr diagnostics and exits 2. Formatting is not available yet. See the
+[roadmap](docs/roadmap.md) and [B02 verification steps](docs/milestones/01-json-cli/M01-T02-fault-tolerant-parsing.md).

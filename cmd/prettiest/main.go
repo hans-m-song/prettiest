@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -11,6 +12,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"strings"
+	"unicode/utf8"
 
 	"prettiest/internal/languages"
 	"prettiest/internal/parse"
@@ -28,11 +30,11 @@ func main() {
 
 func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if len(args) == 0 || args[0] == "--help" || args[0] == "help" {
-		fmt.Fprintln(stdout, "Usage: prettiest inspect [--language json] [--json] [FILE]\n\nB01 provides valid-input syntax-tree inspection. Formatting and recovery are later slices.")
+		fmt.Fprintln(stdout, "Usage: prettiest inspect [--language json] [--json] [FILE]\n\nInspect a source-backed syntax tree, including recovered errors and missing syntax. Formatting is a later slice.")
 		return 0
 	}
 	if args[0] != "inspect" {
-		fmt.Fprintf(stderr, "unknown command %q; B01 supports inspect only\n", args[0])
+		fmt.Fprintf(stderr, "unknown command %q; supported command: inspect\n", args[0])
 		return 2
 	}
 	flags := flag.NewFlagSet("inspect", flag.ContinueOnError)
@@ -82,17 +84,21 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 		fmt.Fprintln(stderr, "input exceeds 64 MiB source limit")
 		return 2
 	}
-	tree, err := parse.Parse(ctx, language, string(data))
+	result, err := parse.Recover(ctx, language, string(data))
 	if err != nil {
 		fmt.Fprintln(stderr, err)
+		return 2
+	}
+	if result == nil || !result.Complete || result.Tree == nil {
+		fmt.Fprintln(stderr, "inspection did not produce a complete parse result")
 		return 2
 	}
 	var buf bytes.Buffer
 	output := &limitedWriter{ctx: ctx, dst: &buf, remaining: maxOutputBytes}
 	if *asJSON {
-		err = printJSON(ctx, output, tree)
+		err = printJSON(ctx, output, result)
 	} else {
-		err = printTree(ctx, output, tree)
+		err = printTree(ctx, output, result.Tree)
 	}
 	if err != nil {
 		fmt.Fprintln(stderr, err)
@@ -104,6 +110,18 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 	}
 	if err := copyDump(ctx, stdout, &buf); err != nil {
 		fmt.Fprintln(stderr, err)
+		return 2
+	}
+	for _, diagnostic := range result.Diagnostics {
+		if ctx.Err() != nil {
+			fmt.Fprintln(stderr, ctx.Err())
+			return 2
+		}
+		if _, err := fmt.Fprintf(stderr, "%s at row %d, byte column %d (bytes %d:%d): %s\n", diagnostic.Code, diagnostic.StartPoint.Row, diagnostic.StartPoint.Column, diagnostic.StartByte, diagnostic.EndByte, diagnostic.Message); err != nil {
+			return 2
+		}
+	}
+	if len(result.Diagnostics) > 0 {
 		return 2
 	}
 	return 0
@@ -167,7 +185,8 @@ func (w *limitedWriter) Write(p []byte) (int, error) {
 }
 
 // Encode one record at a time rather than first marshaling the entire tree.
-func printJSON(ctx context.Context, w io.Writer, tree *syntax.Tree) error {
+func printJSON(ctx context.Context, w io.Writer, result *parse.Result) error {
+	tree := result.Tree
 	encoder := json.NewEncoder(w)
 	encoder.SetEscapeHTML(false)
 	if _, err := io.WriteString(w, "{\"source\":"); err != nil {
@@ -175,6 +194,16 @@ func printJSON(ctx context.Context, w io.Writer, tree *syntax.Tree) error {
 	}
 	if err := encoder.Encode(tree.Source()); err != nil {
 		return err
+	}
+	// JSON strings replace invalid UTF-8. Keep an exact byte representation for
+	// damaged encoding, alongside the readable source field.
+	if !utf8.ValidString(tree.Source()) {
+		if _, err := io.WriteString(w, ",\"sourceBytesBase64\":"); err != nil {
+			return err
+		}
+		if err := encoder.Encode(base64.StdEncoding.EncodeToString([]byte(tree.Source()))); err != nil {
+			return err
+		}
 	}
 	if _, err := fmt.Fprintf(w, ",\"root\":%d,\"nodes\":[\n", tree.Root()); err != nil {
 		return err
@@ -196,7 +225,19 @@ func printJSON(ctx context.Context, w io.Writer, tree *syntax.Tree) error {
 			return err
 		}
 	}
-	_, err := io.WriteString(w, "]}\n")
+	if _, err := io.WriteString(w, "],\"complete\":true,\"diagnostics\":"); err != nil {
+		return err
+	}
+	if err := encoder.Encode(result.Diagnostics); err != nil {
+		return err
+	}
+	if _, err := io.WriteString(w, ",\"recovery\":"); err != nil {
+		return err
+	}
+	if err := encoder.Encode(result.Statistics); err != nil {
+		return err
+	}
+	_, err := io.WriteString(w, "}\n")
 	return err
 }
 
@@ -226,6 +267,9 @@ func printTree(ctx context.Context, w io.Writer, tree *syntax.Tree) error {
 		}
 		if n.Extra {
 			label += " (extra)"
+		}
+		if n.Missing {
+			label += " (MISSING)"
 		}
 		if _, err := fmt.Fprintf(w, "%s%s [%d:%d-%d:%d] bytes=%d:%d", strings.Repeat("  ", e.depth), label, n.StartPoint.Row, n.StartPoint.Column, n.EndPoint.Row, n.EndPoint.Column, n.StartByte, n.EndByte); err != nil {
 			return err

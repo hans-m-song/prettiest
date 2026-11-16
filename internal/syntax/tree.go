@@ -26,6 +26,9 @@ type Node struct {
 	EndPoint   Point   `json:"endPoint"`
 	Children   []Child `json:"children"`
 	Extra      bool    `json:"extra"`
+	Error      bool    `json:"error,omitempty"`
+	Missing    bool    `json:"missing,omitempty"`
+	HasError   bool    `json:"hasError,omitempty"`
 }
 
 // Tree is an immutable source snapshot. Node accessors return copies so callers

@@ -34,6 +34,7 @@ type compiler struct {
 	repeats         map[*grammar.Rule]int
 	auxiliary       map[int]bool
 	productionPaths []string
+	separators      []int // Inline extras become lexical separator prefixes; named extras do not.
 }
 
 func (c *compiler) step(n int) error {
@@ -154,6 +155,7 @@ func Compile(ctx context.Context, source []byte) (*table.Language, error) {
 			if e != nil {
 				return nil, e
 			}
+			c.separators = append(c.separators, id)
 		}
 		duplicate := false
 		for _, s := range c.language.Extras {
@@ -315,16 +317,21 @@ func (c *compiler) repeatProductions(id int, r *grammar.Rule, path string) error
 }
 
 type lexicalRule struct {
-	expression string
-	accept     table.LexAccept
-	path       string
+	expression         string
+	accept             table.LexAccept
+	implicitPrecedence int
+	path               string
 }
 
 func (c *compiler) addToken(id int, r *grammar.Rule) error {
 	root := r
 	immediate := false
+	implicitPrecedence := 0
 	if root.Type == "TOKEN" || root.Type == "IMMEDIATE_TOKEN" {
 		immediate = root.Type == "IMMEDIATE_TOKEN"
+		if immediate {
+			implicitPrecedence++
+		}
 		root = root.Content
 	}
 	precedence := 0
@@ -335,12 +342,15 @@ func (c *compiler) addToken(id int, r *grammar.Rule) error {
 			return fmt.Errorf("%s: nested lexical PREC unsupported in B01", root.Path)
 		}
 	}
+	if root.Type == "STRING" {
+		implicitPrecedence += 2
+	}
 	expression, err := c.lexExpression(root)
 	if err != nil {
 		return err
 	}
 	c.language.Symbols[id].Immediate = immediate
-	c.tokens = append(c.tokens, lexicalRule{expression, table.LexAccept{Symbol: id, Precedence: precedence, Literal: root.Type == "STRING", Order: len(c.tokens)}, r.Path})
+	c.tokens = append(c.tokens, lexicalRule{expression: expression, accept: table.LexAccept{Symbol: id, Precedence: precedence, Literal: root.Type == "STRING", Order: len(c.tokens)}, implicitPrecedence: implicitPrecedence, path: r.Path})
 	return nil
 }
 

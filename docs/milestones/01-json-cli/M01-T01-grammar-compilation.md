@@ -83,7 +83,8 @@ Protected snapshot `B01-protected-cf08816f` has SHA-256
 `cf08816f068992e3d180eca217fdcdeb697f33e989a43c3b13df6743955ff2f3`
 using the same path/content method, now over 29 files including the three tests.
 The original accepted implementation digest remains unchanged. All changes
-remain uncommitted; no performance or upstream binary parity is established.
+were checked in on user request as commit `be264ff`; no performance or upstream
+binary parity is established.
 
 ## Reproduce and verify this candidate
 

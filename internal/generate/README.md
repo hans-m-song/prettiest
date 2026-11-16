@@ -50,3 +50,28 @@ Deliberate representation and scope differences:
 The table schema and toolchain are internal contracts. Source/build/static
 inspection is implementation evidence, not user acceptance or upstream parity.
 Focused automated protection follows explicit batch acceptance.
+
+## B02 recovery eligibility
+
+`recovery_context.go` translates `build_tables.rs::get_following_tokens` and
+`build_tables/coincident_tokens.rs`: FIRST/LAST-derived following tokens and
+terminal coincidence, including separately stored extra actions.
+`recovery_tokens.go` translates `build_tables/token_conflicts.rs` and
+`build_tables.rs::populate_error_state`, using separator-prefix NFA copies from
+`prepare_grammar/expand_tokens.rs`. Only inline extras become separator prefixes;
+named comment extras remain tokens. Implicit precedence distinguishes immediate
+and literal rules.
+
+Pairwise NFA state sets retain directional same-string, prefix, continuation and
+separator conflict status. Go uses exact state-set keys rather than the pin's
+64-bit probabilistic visited keys. Character intervals may remain split instead
+of unioning disjoint ranges with the same successors; their ORed conflict status
+is unchanged. Context/work limits cover the analysis and cancellable sorting.
+
+Table version 2 adds sorted `RecoveryTokens`, kept separate from normal state
+zero. For the pinned JSON input, eligibility excludes string_content but includes
+escape_sequence; ordinary lexer/parser table data is unchanged. Word-token,
+keyword and external-scanner behavior is still unsupported by this compiler
+slice. [Recovery notes](../../docs/milestones/01-json-cli/recovery.md) describe
+runtime dispatch and candidate behavior. B02 remains subject to its own acceptance
+and post-acceptance protection gate.

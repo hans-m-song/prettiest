@@ -2,18 +2,19 @@
 // It is an internal Go format, not Tree-sitter's generated C ABI.
 package table
 
-const FormatVersion = 1
+const FormatVersion = 2
 
 type Language struct {
-	Version       int
-	Name          string
-	GrammarSHA256 string
-	Start         int // Start symbol; the initial parser state is always zero.
-	Symbols       []Symbol
-	Productions   []Production
-	States        []State
-	Lexer         []DFAState
-	Extras        []int
+	Version        int
+	Name           string
+	GrammarSHA256  string
+	Start          int // Start symbol; the initial parser state is always zero.
+	Symbols        []Symbol
+	Productions    []Production
+	States         []State
+	Lexer          []DFAState
+	Extras         []int
+	RecoveryTokens []int // Error-mode lexical eligibility; separate from state zero.
 }
 
 type Symbol struct {

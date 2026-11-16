@@ -214,5 +214,21 @@ func validateLanguage(ctx context.Context, language *table.Language) error {
 		}
 		seenExtras[symbol] = true
 	}
+	if err := addEntries(len(language.RecoveryTokens)); err != nil {
+		return err
+	}
+	seenRecovery := make(map[int]bool, len(language.RecoveryTokens))
+	for _, symbol := range language.RecoveryTokens {
+		if err := check(); err != nil {
+			return err
+		}
+		if symbol < 0 || symbol >= len(language.Symbols) || !language.Symbols[symbol].Terminal {
+			return &OperationalError{Message: "language table has an invalid recovery token"}
+		}
+		if seenRecovery[symbol] {
+			return &OperationalError{Message: fmt.Sprintf("language table repeats recovery token %d", symbol)}
+		}
+		seenRecovery[symbol] = true
+	}
 	return cancellation(ctx)
 }
