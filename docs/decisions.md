@@ -25,7 +25,7 @@ Updated: 2026-11-16. This file owns agreed product and architectural direction. 
 
 Incremental parsing remains part of the Tree-sitter-style direction. The [decision register](open-questions.md) records the adopted answers to Q01–Q09. Future measured performance and implementation evidence remain unknown; no numerical speedup or full upstream compatibility is promised.
 
-The [M00 contract](milestones/00-contracts/contracts.md) defines the selected initial JSON/defaults/error behavior. Partial formatting and query compatibility are explicit deferrals. M00 documentation/design was accepted on 2026-11-16; source implementation approval remains pending.
+The [M00 contract](milestones/00-contracts/contracts.md) defines the selected initial JSON/defaults/error behavior. Partial formatting and query compatibility are explicit deferrals. M00 documentation/design was accepted on 2026-11-16; source approval and acceptance are tracked per batch in the [roadmap](roadmap.md) and task records.
 
 ## Primary references
 

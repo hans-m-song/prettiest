@@ -1,0 +1,250 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"strings"
+
+	"prettiest/internal/languages"
+	"prettiest/internal/parse"
+	"prettiest/internal/syntax"
+)
+
+const maxSourceBytes = 64 << 20
+const maxOutputBytes = 128 << 20
+
+func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+	os.Exit(run(ctx, os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
+}
+
+func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	if len(args) == 0 || args[0] == "--help" || args[0] == "help" {
+		fmt.Fprintln(stdout, "Usage: prettiest inspect [--language json] [--json] [FILE]\n\nB01 provides valid-input syntax-tree inspection. Formatting and recovery are later slices.")
+		return 0
+	}
+	if args[0] != "inspect" {
+		fmt.Fprintf(stderr, "unknown command %q; B01 supports inspect only\n", args[0])
+		return 2
+	}
+	flags := flag.NewFlagSet("inspect", flag.ContinueOnError)
+	flags.SetOutput(stderr)
+	languageName := flags.String("language", "", "built-in language; required for stdin")
+	asJSON := flags.Bool("json", false, "print a source-backed JSON tree dump")
+	if err := flags.Parse(args[1:]); err != nil {
+		if err == flag.ErrHelp {
+			return 0
+		}
+		return 2
+	}
+	if flags.NArg() > 1 {
+		fmt.Fprintln(stderr, "inspect accepts at most one input file")
+		return 2
+	}
+	if *languageName == "" && flags.NArg() == 1 && strings.EqualFold(filepath.Ext(flags.Arg(0)), ".json") {
+		*languageName = "json"
+	}
+	if *languageName == "" {
+		fmt.Fprintln(stderr, "specify --language json for stdin or an unrecognized filename")
+		return 2
+	}
+	language, ok := languages.Lookup(*languageName)
+	if !ok {
+		fmt.Fprintf(stderr, "unsupported built-in language %q\n", *languageName)
+		return 2
+	}
+	input := stdin
+	var file *os.File
+	if flags.NArg() == 1 {
+		var err error
+		file, err = os.Open(flags.Arg(0))
+		if err != nil {
+			fmt.Fprintln(stderr, err)
+			return 2
+		}
+		defer file.Close()
+		input = file
+	}
+	data, err := readSource(ctx, input)
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 2
+	}
+	if len(data) > maxSourceBytes {
+		fmt.Fprintln(stderr, "input exceeds 64 MiB source limit")
+		return 2
+	}
+	tree, err := parse.Parse(ctx, language, string(data))
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 2
+	}
+	var buf bytes.Buffer
+	output := &limitedWriter{ctx: ctx, dst: &buf, remaining: maxOutputBytes}
+	if *asJSON {
+		err = printJSON(ctx, output, tree)
+	} else {
+		err = printTree(ctx, output, tree)
+	}
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 2
+	}
+	if err := ctx.Err(); err != nil {
+		fmt.Fprintln(stderr, err)
+		return 2
+	}
+	if err := copyDump(ctx, stdout, &buf); err != nil {
+		fmt.Fprintln(stderr, err)
+		return 2
+	}
+	return 0
+}
+
+// As with stdin, a blocked output pipe must not trap the standalone command
+// after cancellation. The goroutine owns the buffer until process termination.
+func copyDump(ctx context.Context, output io.Writer, dump io.Reader) error {
+	ready := make(chan error, 1)
+	go func() {
+		_, err := io.Copy(output, dump)
+		ready <- err
+	}()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case err := <-ready:
+		return err
+	}
+}
+
+// Stdin can block indefinitely. Let the command finish on cancellation even
+// when its reader cannot be interrupted; main then terminates the process.
+func readSource(ctx context.Context, input io.Reader) ([]byte, error) {
+	type result struct {
+		data []byte
+		err  error
+	}
+	ready := make(chan result, 1)
+	go func() {
+		data, err := io.ReadAll(io.LimitReader(input, maxSourceBytes+1))
+		ready <- result{data: data, err: err}
+	}()
+	select {
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	case r := <-ready:
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		return r.data, r.err
+	}
+}
+
+type limitedWriter struct {
+	ctx       context.Context
+	dst       io.Writer
+	remaining int
+}
+
+func (w *limitedWriter) Write(p []byte) (int, error) {
+	if err := w.ctx.Err(); err != nil {
+		return 0, err
+	}
+	if len(p) > w.remaining {
+		return 0, fmt.Errorf("tree dump exceeds 128 MiB output limit")
+	}
+	n, err := w.dst.Write(p)
+	w.remaining -= n
+	return n, err
+}
+
+// Encode one record at a time rather than first marshaling the entire tree.
+func printJSON(ctx context.Context, w io.Writer, tree *syntax.Tree) error {
+	encoder := json.NewEncoder(w)
+	encoder.SetEscapeHTML(false)
+	if _, err := io.WriteString(w, "{\"source\":"); err != nil {
+		return err
+	}
+	if err := encoder.Encode(tree.Source()); err != nil {
+		return err
+	}
+	if _, err := fmt.Fprintf(w, ",\"root\":%d,\"nodes\":[\n", tree.Root()); err != nil {
+		return err
+	}
+	for i := 0; i < tree.Len(); i++ {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		if i > 0 {
+			if _, err := io.WriteString(w, ","); err != nil {
+				return err
+			}
+		}
+		node, ok := tree.Node(i)
+		if !ok {
+			return fmt.Errorf("invalid tree node %d", i)
+		}
+		if err := encoder.Encode(node); err != nil {
+			return err
+		}
+	}
+	_, err := io.WriteString(w, "]}\n")
+	return err
+}
+
+func printTree(ctx context.Context, w io.Writer, tree *syntax.Tree) error {
+	type entry struct {
+		id    int
+		depth int
+		field string
+	}
+	stack := []entry{{id: tree.Root()}}
+	for len(stack) != 0 {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		e := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		n, ok := tree.Node(e.id)
+		if !ok {
+			return fmt.Errorf("invalid tree node %d", e.id)
+		}
+		label := n.Type
+		if !n.Named {
+			label = fmt.Sprintf("%q", label)
+		}
+		if e.field != "" {
+			label = e.field + ": " + label
+		}
+		if n.Extra {
+			label += " (extra)"
+		}
+		if _, err := fmt.Fprintf(w, "%s%s [%d:%d-%d:%d] bytes=%d:%d", strings.Repeat("  ", e.depth), label, n.StartPoint.Row, n.StartPoint.Column, n.EndPoint.Row, n.EndPoint.Column, n.StartByte, n.EndByte); err != nil {
+			return err
+		}
+		if len(n.Children) == 0 {
+			if n.StartByte < 0 || n.EndByte < n.StartByte || n.EndByte > len(tree.Source()) {
+				return fmt.Errorf("invalid source range")
+			}
+			if _, err := fmt.Fprintf(w, " %q", tree.Source()[n.StartByte:n.EndByte]); err != nil {
+				return err
+			}
+		}
+		if _, err := fmt.Fprintln(w); err != nil {
+			return err
+		}
+		for i := len(n.Children) - 1; i >= 0; i-- {
+			child := n.Children[i]
+			stack = append(stack, entry{id: child.Node, depth: e.depth + 1, field: child.Field})
+		}
+	}
+	return nil
+}

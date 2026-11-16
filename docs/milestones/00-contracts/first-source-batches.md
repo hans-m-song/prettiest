@@ -1,6 +1,6 @@
-# Proposed first source batches
+# First source batches
 
-Status: proposal for review, **not implementation approval**. The user accepted the completed M00 design on 2026-11-16. [M00 contracts](contracts.md), [parser design](parser-design.md) and [source pins](upstream-sources.md) are the accepted design references for dependent source work.
+Status: M00 design accepted on 2026-11-16; B01 source work separately authorized on the same date. B02/B03 remain later gated batches. [M00 contracts](contracts.md), [parser design](parser-design.md) and [source pins](upstream-sources.md) are the accepted design references for dependent source work.
 
 ## Why split M01
 
@@ -36,7 +36,7 @@ Proposed source ownership/modules for a later implementation dispatch:
 | CLI | cmd/prettiest |
 | Source notices | third_party notices and per-file provenance where material is translated |
 
-These are proposed paths, not directories/code already created. Main agent owns shared interfaces and integration; bounded delegation may follow the approved contracts. Select and record the exact Go toolchain when initializing the source batch.
+These paths are now used by B01. Main agent owns shared interfaces and integration; bounded delegation follows the approved contracts. The initial Go toolchain is 1.27.1 darwin/arm64.
 
 B01 manual verification:
 
@@ -59,4 +59,4 @@ LSP begins in M02 after the usable JSON CLI is accepted/protected. The VS Code e
 
 ## Current authorization
 
-No source batch has been approved or implemented. Both M00 artifacts, source evidence, examples and review dispositions were accepted on 2026-11-16. Approval of source implementation remains a separate user decision.
+B01 was authorized when the user requested beginning the first milestone on 2026-11-16. Its [accepted implementation and focused protection](../01-json-cli/M01-T01-grammar-compilation.md) are complete. Both M00 artifacts were previously accepted. B02/B03 retain their later source/acceptance gates.

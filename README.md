@@ -1,10 +1,13 @@
 # Prettiest
 
-A formatter and fault-tolerant parsing engine planned in Go, following Prettier and Tree-sitter with languages built into a single binary.
+A formatter and fault-tolerant parsing engine being built in Go, following Prettier and Tree-sitter with languages built into a single binary.
 
 ## Features
 
-**Implemented:** No executable features yet. The initial design and roadmap are complete.
+**Implemented:**
+
+- Build-time JSON grammar compilation into Go tables.
+- CLI syntax-tree inspection with fields, byte spans and retained source.
 
 **Planned:**
 
@@ -16,4 +19,13 @@ A formatter and fault-tolerant parsing engine planned in Go, following Prettier 
 
 ## Quickstart
 
-There is no build or install command yet. Start with the [roadmap](docs/roadmap.md) and [first implementation slice](docs/milestones/00-contracts/first-source-batches.md).
+Requires Go 1.27.1. The initial target is macOS arm64.
+
+```sh
+go build -o bin/prettiest ./cmd/prettiest
+printf '%s\n' '{"a":[1e+2,{"b":true}],"a":null}' | ./bin/prettiest inspect --language json
+```
+
+Use `inspect file.json` for a file or add `--json` before the filename for a
+source-backed JSON dump. Formatting and malformed-input recovery are not available
+yet. See the [roadmap](docs/roadmap.md) and [B01 verification steps](docs/milestones/01-json-cli/M01-T01-grammar-compilation.md).

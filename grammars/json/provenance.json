@@ -1,0 +1,30 @@
+{
+  "repository": "https://github.com/tree-sitter/tree-sitter-json",
+  "revision": "ee35a6ebefcef0c5c416c0d1ccec7370cfca5a24",
+  "version": "v0.24.8",
+  "path": "src/grammar.json",
+  "upstreamBlob": "d0dbbb19367dc6117bec700590b087f54ff1d347",
+  "license": "MIT",
+  "grammarSHA256": "2da287b9374e080ede46ff351b835070c3182f32001a548ad5ad640c5ebd7022",
+  "generatedArtifact": "internal/languages/json/tables_generated.go",
+  "compilerFormatVersion": 1,
+  "supportedFeatureSet": {
+    "slice": "B01",
+    "ruleForms": ["BLANK", "STRING", "PATTERN", "SYMBOL", "CHOICE", "SEQ", "REPEAT", "REPEAT1", "FIELD", "PREC", "TOKEN", "IMMEDIATE_TOKEN"],
+    "precedence": "lexical root precedence only; syntactic and nested lexical precedence rejected",
+    "metadata": ["named and anonymous symbols", "hidden rules", "fields", "terminal extras", "supertypes"],
+    "unicodeVersion": "16.0.0 (regex-syntax 0.8.11)",
+    "scopeDocumentation": "docs/milestones/01-json-cli/implementation.md"
+  },
+  "localChanges": [
+    {
+      "rule": "number",
+      "description": "Allow '+' as well as '-' in both exponent-sign alternatives. Preserve Unicode digit/whitespace pattern semantics."
+    }
+  ],
+  "generatorReference": {
+    "repository": "https://github.com/tree-sitter/tree-sitter",
+    "revision": "3fb7be49145acfb07e33b61ed5689e2b6771b2e9",
+    "version": "v0.27.2"
+  }
+}

@@ -94,3 +94,34 @@
 - Check-in scope is README.md, AGENTS.md, docs/ and .agents/ only. No source work, tests or remote publishing authorized by this documentation commit.
 - Documentation checks passed for 41 Markdown files and 18 task records; current accepted-record digest is e8826af09b13e16d6c1a9faa50c3c33082c87c00c9dd21563f5e5bf456c31fb0. Git staging requires sandbox escalation for .git/index.lock; no automatic-review rejection has occurred.
 - Normalized trailing blank lines for the documentation commit. Current accepted-record digest after acceptance-status/EOF updates is df468974f1127f4e1f721d749f0c3921c516f5bfc34413caf0c6eb9164baa180; the accepted design/behavior scope is unchanged. Git HEAD supplies this checkpoint's local commit identity.
+
+## 2026-11-16 — B01 implementation authorized
+
+- User requested beginning the first milestone. Main agent stated execution starts with M01-T01/B01: build-time JSON grammar compilation and valid-input CLI tree inspection. B02 recovery and B03 formatting remain gated follow-ups.
+- Clean baseline was f18df11. Installed toolchain is Go 1.27.1 on darwin/arm64; module is local/internal `prettiest` with no external Go dependencies. Source builds use explicit writable cache/temp directories and CGO_ENABLED=0.
+- Added frozen internal table interface, pinned JSON grammar with positive-exponent-sign delta, source provenance and upstream MIT notices. The pre-existing project LICENSE is preserved.
+- Compiler worker owns internal/grammar and internal/generate; runtime worker owns internal/parse and internal/syntax. Main owns table seam, CLI/generator commands, language registry, provenance/docs and integration. Workers must preserve shared work and add/run no automated tests before user acceptance.
+- No claims of recovery, formatting, incremental support, exact Tree-sitter state layout or performance follow from this B01 implementation.
+
+## 2026-11-16 — B01 candidate ready for user verification
+
+- Implemented the compiler-to-tree CLI path with pinned grammar input, local artifact manifest, MIT/Apache notices, generated Go tables, contextual lexer, deterministic valid-input parser and protected source/tree snapshot accessors. Root README now has honest candidate features and working quickstart.
+- Source identity B01-0ef91f70: SHA256 0ef91f704c0da941515c3c4233691490c833d9c939c56609f8b124e06252ef75 over 26 source/provenance files using the task-record method. Baseline f18df11, changes uncommitted. Task M01-T01 owns exact commands, evidence and limitations.
+- Generator output is deterministic across two fresh outputs and the checked-in artifact: e5122af7bf34cd51f885c9fc042d82987f733842d9ea55c68507132e86a37d2c. Dimensions: 26 symbols, 27 productions, 90 parser states, 51 lexer states. No state-count/ABI parity is claimed.
+- Whole-module Go build/vet, gofmt and tracked diff whitespace check passed with explicit writable caches and CGO_ENABLED=0. Static Markdown path/whitespace check passed across 42 files. No automated tests added/modified/run.
+- Manual CLI demonstrations retained duplicate keys, key/value fields, nested punctuation and 1e+2; Unicode spans use byte columns; scalar/comment trees and execution away from grammar inputs worked. Malformed and unsupported-feature errors were explicit; Ctrl-C while waiting for stdin exited. These observations are narrower than automated conformance or performance evidence.
+- Independent read-only review found and verified corrections for snapshot mutation, provenance completeness, stdin/stdout cancellation, NFA preallocation, nested precedence rejection and comment-only cancellation accounting. Main also corrected start-symbol/state confusion, irrelevant DFA-path scans and repeated hidden-fragment copying. Final source review reported no outstanding substantiated defects; source review is not user acceptance.
+- B01 awaits explicit user acceptance; focused protection tests are the next gated phase. B02/B03 remain later gated batches. M01 is not complete and no speedup is established.
+
+## 2026-11-16 — B01 output verified; protection authorized
+
+- User judged the inspected output correct and explicitly accepted B01 conditional on the main agent also confirming it. Fresh main-agent inspection confirmed both a members, nested b/true, key/value fields, 1e+2, punctuation and byte spans including the document's newline. Accepted implementation snapshot remains B01-0ef91f70; its source digest was rechecked unchanged.
+- User declined any viewer/adapter or new inspection tooling for this intermediate slice. No viewer work will be introduced. Existing output and optional shell paging suffice.
+- Entered the already agreed post-acceptance focused test phase: generator reproducibility/unsupported-feature errors, parser source/tree/span behavior and CLI output/failure boundaries. No broader editor or recovery scope is authorized by this acceptance.
+
+## 2026-11-16 — B01 accepted behavior protected; task complete
+
+- Added eight focused tests in cmd/grammar-gen/main_test.go, internal/parse/parser_test.go and cmd/prettiest/main_test.go. They protect reproducible/fresh generated artifacts, actionable unsupported grammar failures, nested/duplicate JSON members and fields, source/point spans, snapshot immutability, Unicode/comments and CLI stdin/file/text/JSON/error boundaries.
+- go test ./... and go vet ./... pass; gofmt reports no differences. Initial nested-PREC diagnostic expectation was corrected to the existing accepted text; no production source, dependency or output changed. No new viewer/adapter or inspection tool was introduced.
+- Accepted 26-file implementation digest remains 0ef91f704c0da941515c3c4233691490c833d9c939c56609f8b124e06252ef75 when excluding the three later *_test.go files. Protected 29-file snapshot digest is cf08816f068992e3d180eca217fdcdeb697f33e989a43c3b13df6743955ff2f3 using the same path+NUL+content+NUL method.
+- M01-T01/B01 is complete; README/task/batch state updated. M01 remains incomplete, B02/B03 separately gated, all changes uncommitted. Upstream binary comparison and performance evidence remain absent.
