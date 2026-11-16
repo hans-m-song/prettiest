@@ -1,0 +1,17 @@
+{
+  "name": "counted_tokens",
+  "rules": {
+    "source_file": {
+      "type": "SEQ",
+      "members": [
+        { "type": "SYMBOL", "name": "exact" },
+        { "type": "SYMBOL", "name": "finite" },
+        { "type": "SYMBOL", "name": "open" }
+      ]
+    },
+    "exact": { "type": "PATTERN", "value": "x{2}" },
+    "finite": { "type": "PATTERN", "value": "[0-9]{1,3}" },
+    "open": { "type": "PATTERN", "value": "z{2,}" }
+  },
+  "extras": []
+}

@@ -78,6 +78,15 @@ the same ordered filter with its augmented identity/default metadata and distinc
 coalescing. Independent re-review closed the finding. Existing generated hashes
 and build/vet remain unchanged/passing. No full TypeScript behavior is implied.
 
+The final bounded compiler-only slice adds counted regex repetition in extended
+mode. Independent review checked the pre-simplification instruction bounds
+against Go 1.27.1's finite/unbounded expansion, including nullable/empty/capture
+and nested cases. Arithmetic guards precede operations; strict rejection stays
+unchanged. Source review and compiler examples/build/vet passed. Go's 1000-count
+and nested-product limits are an explicit compatibility restriction. The frozen
+JSON runtime remains independently verifiable while this developer feature is
+incorporated; final packaging must confirm its binary identity.
+
 ## M04 JSON suffix reuse
 
 Independent parser and integration review found no substantiated correctness

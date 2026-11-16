@@ -26,8 +26,11 @@ User can reproduce the published commands and interpret medians/tails, workload 
 `scripts/measure-candidate.py` records fresh CLI timings/RSS and persistent LSP
 initialization, open, formatting and edit-to-diagnostics timings, with exact
 binary/driver/workload/output hashes. Independent source review closed output
-overwrite, write-deadline, cleanup and timing-polling issues. Final measurements
-will use a frozen packaged binary; earlier timing runs are preliminary.
+overwrite, write-deadline, cleanup and timing-polling issues. Final
+[CLI/LSP measurements](candidate-measurements-2026-11-17.md) use the frozen
+binary from clean `7176f9a`, retaining all five samples. Independent data review
+confirmed arithmetic, identities and method limits. Earlier runs affected by
+timeout polling remain preliminary and are excluded from the final report.
 
 `scripts/profile-format/main.go` records CPU/allocs profiles and a timed-loop
 TotalAlloc delta without correctness assertions. Its allocation-profile freshness

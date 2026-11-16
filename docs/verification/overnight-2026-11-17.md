@@ -208,6 +208,20 @@ Expect 3 symbols, 2 productions, 3 parse states and 2 lexer states. EOF Accept
 wins over the negative self reduction. This uses a distinct augmented identity;
 zero/default or unrelated named/default ties still produce explicit conflicts.
 
+### M03 compiler slice: counted lexical repetition
+
+```sh
+./bin/grammar-gen -grammar docs/milestones/03-typescript/examples/counted-tokens.json -extended -out "$compiler_dir/counted.go"
+```
+
+Expect 5 symbols, 1 production, 5 parse states and 8 lexer states, generated SHA256
+`04ffca77c2e96910f9594c55bdfa997be29b023e973363b3b98d0572efb4cc83`.
+The patterns use exact, finite-range and unbounded repetition. Without
+`-extended`, Repeat is rejected. Expansion is bounded before allocation;
+zero-width tokens and over-budget patterns fail explicitly. Go's counted-repeat
+limit of 1000 and its nested-product checks remain a declared restriction.
+Other unsupported regex semantics still block full TypeScript compilation.
+
 ## M04 slice: prove actual JSON parser-work reuse
 
 1. Create two disposable inputs:

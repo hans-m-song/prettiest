@@ -115,3 +115,8 @@ incompatible with `-extended`; the report does not certify extended compilation.
 Scanners, GLR, dynamic precedence and other TypeScript blockers remain.
 Compilation of the complete
 pinned TypeScript grammar remains unfinished.
+
+Extended lexical compilation additionally accepts counted repetitions within
+Go's parser restrictions and the generator's pre-allocation NFA/work bounds.
+The strict compiler and its preflight report are unchanged. Regex flags,
+properties and other unsupported lexical semantics remain separate blockers.

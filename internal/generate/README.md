@@ -43,7 +43,8 @@ Deliberate representation and scope differences:
   library; that premise was corrected on 2026-11-17. JSON tables remain unchanged.
 - The default strict compiler rejects syntactic precedence; the opt-in extended
   compiler adds integer/named ordered precedence and production-edge aliases.
-  Nested lexical precedence, regex flags, counted regex
+  The extended compiler also adds budgeted counted repetition; the strict
+  compiler retains its prior rejection. Nested lexical precedence, regex flags,
   repetition, word/property classes, class set operations, anchors and lookaround
   are rejected. The JSON input needs none of these. Ordinary captures,
   alternation, concatenation, character classes and `?`, `*`, `+` are supported.
@@ -100,3 +101,9 @@ These opt-in compiler slices do not enable full TypeScript parsing/formatting,
 GLR, scanners, inline/word handling, dynamic precedence or full regex semantics.
 Strict JSON generation remains unchanged. Optional production aliases use
 version 3 tables; alias-free tables retain version 2.
+
+`lexer.go`'s extended counted-repetition bound accounts for Go 1.27.1
+`regexp/syntax.Simplify`'s copies and optional/loop branches before allocation.
+It guards multiplication/addition and charges expanded work. Count/product
+limits imposed by Go's parser remain explicit; this does not claim complete
+Rust regex-syntax compatibility or change accepted JSON's shorthand behavior.

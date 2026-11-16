@@ -38,4 +38,5 @@ exits 2. Invalid files are never rewritten. No configuration files are read.
 See the [roadmap](docs/roadmap.md) and [B03 verification steps](docs/milestones/01-json-cli/M01-T03-formatting-cli.md).
 
 The [overnight verification guide](docs/verification/overnight-2026-11-17.md)
-covers the new candidate slices and their current limits.
+covers the new candidate slices. The [delivery record](docs/verification/delivery-2026-11-17.md)
+links the local package, measurements and current limits.

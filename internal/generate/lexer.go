@@ -326,6 +326,10 @@ func (c *compiler) validateRegex(r *syntax.Regexp, path string) error {
 	}
 	switch r.Op {
 	case syntax.OpNoMatch, syntax.OpEmptyMatch, syntax.OpLiteral, syntax.OpCharClass, syntax.OpAnyCharNotNL, syntax.OpAnyChar, syntax.OpCapture, syntax.OpStar, syntax.OpPlus, syntax.OpQuest, syntax.OpConcat, syntax.OpAlternate:
+	case syntax.OpRepeat:
+		if !c.extended {
+			return fmt.Errorf("%s: lexical regex operation %s unsupported in B01", path, r.Op)
+		}
 	default:
 		return fmt.Errorf("%s: lexical regex operation %s unsupported in B01", path, r.Op)
 	}
@@ -338,8 +342,8 @@ func (c *compiler) validateRegex(r *syntax.Regexp, path string) error {
 }
 
 // regexInstructions conservatively bounds the Go regexp/syntax program before
-// any instruction allocation. Counted repetition is rejected by validateRegex;
-// Simplify can only preserve or reduce this bound for the supported operations.
+// any instruction allocation. Counted repetitions are expanded in the bound
+// before Simplify can allocate their copies.
 func (c *compiler) regexInstructions(r *syntax.Regexp, path string, limit int) (int, error) {
 	if err := c.step(1 + len(r.Rune)); err != nil {
 		return 0, err
@@ -369,6 +373,56 @@ func (c *compiler) regexInstructions(r *syntax.Regexp, path string, limit int) (
 		if len(r.Sub) > 0 {
 			count = len(r.Sub) - 1
 		}
+	case syntax.OpRepeat:
+		if !c.extended {
+			return 0, fmt.Errorf("%s: lexical regex operation %s unsupported in B01", path, r.Op)
+		}
+		if len(r.Sub) != 1 || r.Min < 0 || r.Max < -1 || (r.Max >= 0 && r.Min > r.Max) {
+			return 0, fmt.Errorf("%s: invalid counted lexical repetition", path)
+		}
+		// syntax.Parse already enforces its 1000-count and nested-repeat limits.
+		if limit < 0 {
+			return 0, fmt.Errorf("%s: lexical NFA state limit exceeded (%d)", path, maxEntries)
+		}
+		if r.Max == 0 {
+			count = 1 // Simplify replaces x{0} with EmptyMatch.
+		} else {
+			child, err := c.regexInstructions(r.Sub[0], path, limit)
+			if err != nil {
+				return 0, err
+			}
+			if r.Max >= 0 {
+				if r.Max > 0 && child > limit/r.Max {
+					return 0, fmt.Errorf("%s: lexical NFA state limit exceeded (%d)", path, maxEntries)
+				}
+				count = r.Max * child
+				optional := r.Max - r.Min
+				if optional > limit-count {
+					return 0, fmt.Errorf("%s: lexical NFA state limit exceeded (%d)", path, maxEntries)
+				}
+				count += optional
+			} else {
+				copies := r.Min
+				if copies < 1 {
+					copies = 1
+				}
+				if child > limit/copies {
+					return 0, fmt.Errorf("%s: lexical NFA state limit exceeded (%d)", path, maxEntries)
+				}
+				count = copies * child
+				if 2 > limit-count {
+					return 0, fmt.Errorf("%s: lexical NFA state limit exceeded (%d)", path, maxEntries)
+				}
+				count += 2 // Covers the loop and a nullable-child alternative.
+			}
+		}
+		if count > limit {
+			return 0, fmt.Errorf("%s: lexical NFA state limit exceeded (%d)", path, maxEntries)
+		}
+		if err := c.step(count); err != nil {
+			return 0, err
+		}
+		return count, nil
 	default:
 		return 0, fmt.Errorf("%s: lexical regex operation %s unsupported in B01", path, r.Op)
 	}

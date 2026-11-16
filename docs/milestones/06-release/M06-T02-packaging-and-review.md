@@ -1,6 +1,6 @@
 # M06-T02: Package and review the release candidate
 
-- Status: partial candidate packaging implemented; final artifact/source-freeze run pending.
+- Status: standalone JSON candidate packaged and independently verified; broader release remains incomplete.
 - Priority: P1.
 - Dependencies: M06-T01; also subject to the milestone gates.
 - Implementation approval: user authorized unsupervised M06 work on2026-11-17, bounded to04:00Brisbane.
@@ -37,6 +37,14 @@ and default dist output affecting Git dirty state. Forced Go settings/unsets are
 recorded; source hashing rejects unsupported entries; dist is ignored. Source
 review and AST/help checks pass. A preliminary package built and checksum/archive/
 Mach-O arm64 checks passed; it is not the final source/guide snapshot.
+
+The frozen `7176f9a` package was built from a clean detached checkout. Independent
+inspection verified all 99 source hashes, manifest/binary/guide/helper identities,
+inner and outer checksum coverage, safe normalized archive contents and arm64
+build settings. A manual walkthrough of the extracted archive outside the source
+checkout covered CLI formatting/check/write, invalid-write preservation, Unicode
+LSP changes, damaged input/repair, shutdown and reuse counters. See the local
+[delivery record](../../verification/delivery-2026-11-17.md).
 
 Full M06 completion depends on unfinished TypeScript/scanner-aware incremental
 coverage and broader release validation. No external installation, publication

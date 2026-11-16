@@ -23,7 +23,7 @@ User runs the development compiler on the pinned grammar twice and compares gene
 
 ## Evidence and completion
 
-Five bounded slices are implemented and source-reviewed:
+Six bounded slices are implemented and source-reviewed:
 
 - Complete pinned non-TSX grammar/scanner inputs, notices and provenance;
   `DecodeExtended` preserves aliases, precedence, externals, conflicts, inline and
@@ -56,6 +56,11 @@ Five bounded slices are implemented and source-reviewed:
   and auxiliaries, including unused ones, with bounded storage/work and concrete
   cycle paths. Direct self edges are excluded as in the pin; other unsupported
   conflicts still reject later. The strict compiler path is unchanged.
+- Extended lexical patterns support exact, bounded and unbounded counted
+  repetition through Go's syntax simplification. A conservative expansion bound
+  checks arithmetic and remaining NFA/work budgets before simplification can
+  allocate copies. Strict validation is unchanged. Go's count limit of 1000,
+  including nested-product checks, remains an explicit compatibility restriction.
 
 Build/vet/gofmt and source review passed. Manual repeated generator outputs were
 stable. The checked-in [static expression example](examples/static-expression.json)
@@ -103,6 +108,16 @@ its negative-precedence self reduction in favor of Accept. Its generated SHA256 
 Unresolved zero/default or unrelated named/default ties still reject. Independent
 source re-review closed the finding; build/vet and all established generated
 artifact digests passed unchanged.
+
+The [counted-token example](examples/counted-tokens.json) combines `x{2}`,
+`[0-9]{1,3}` and `z{2,}`. Extended compilation emits 5 symbols, 1 production,
+5 parse states and 8 lexer states, SHA256
+`04ffca77c2e96910f9594c55bdfa997be29b023e973363b3b98d0572efb4cc83`.
+Strict mode rejects Repeat. Direct compiler observations also covered nesting,
+zero-width rejection and oversized expansion rejection before simplification.
+Independent source review checked nullable/empty/capture/nested bounds against
+the installed Go implementation; no defect remained. Build/vet/gofmt/diff pass;
+the established JSON and other extended-example digests remain unchanged.
 
 Known blockers remain: dynamic precedence, declared conflicts and
 GLR, scanners/externals, inline/word handling and remaining regex semantics.
