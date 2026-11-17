@@ -1,5 +1,11 @@
 # Upstream sources
 
+Go formatting uses the Go 1.27.1 standard library (`go/parser`, `go/ast`,
+`go/format` and supporting packages) in process. This is a toolchain dependency,
+not translated or vendored parser/printer source. The Go BSD license is retained
+in width/Go-LICENSE; release manifests record the exact build toolchain. Native
+Go formatting follows that toolchain's policy, separately from Prettier's policy.
+
 The JSON grammar is derived from tree-sitter/tree-sitter-json v0.24.8, commit ee35a6ebefcef0c5c416c0d1ccec7370cfca5a24. Its sole grammar delta permits positive exponent signs; see grammars/json/provenance.json. Preserve its MIT notice in tree-sitter-json/LICENSE.
 
 Compiler/runtime algorithms are translated from Tree-sitter v0.27.2, commit 3fb7be49145acfb07e33b61ed5689e2b6771b2e9. Upstream runtime and generator crate carry the same MIT notice, retained in tree-sitter/LICENSE. The implementation uses an internal Go table representation rather than the generated C ABI. Module-specific source mappings and scope limitations are recorded in docs/milestones/01-json-cli.

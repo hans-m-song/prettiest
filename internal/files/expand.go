@@ -8,6 +8,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"prettiest/internal/languages"
 )
 
 // Entry is one selected input or one input-selection result. Excluded entries
@@ -35,7 +37,7 @@ func Excluded(path string) bool {
 }
 
 // Expand resolves file and directory operands. Explicit files are retained
-// regardless of extension; directory traversal selects JSON files only and
+// regardless of extension; directory traversal selects built-in formatter inputs and
 // follows filepath.WalkDir's lexical order. Errors for one operand or path are
 // returned on its Entry so independent inputs can continue.
 func Expand(ctx context.Context, operands []string, force bool) ([]Entry, error) {
@@ -122,11 +124,14 @@ func expandDirectory(ctx context.Context, root string, force bool, add func(Entr
 			add(Entry{Path: path, Err: pathError(path, "scan input", walkErr)})
 			return nil
 		}
-		if item == nil || item.IsDir() || !strings.EqualFold(filepath.Ext(path), ".json") {
+		if item == nil || item.IsDir() {
+			return nil
+		}
+		if _, supported := languages.ResolveFormatting("", path); !supported {
 			return nil
 		}
 
-		// WalkDir does not follow links. A JSON-named link to a directory is
+		// WalkDir does not follow links. A source-named link to a directory is
 		// not a file input, so keep it out of the selected file list.
 		if item.Type()&os.ModeSymlink != 0 {
 			target, err := os.Stat(path)

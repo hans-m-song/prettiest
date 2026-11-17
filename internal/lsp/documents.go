@@ -3,10 +3,9 @@ package lsp
 import (
 	"encoding/json"
 	"fmt"
-	"path/filepath"
-	"strings"
 
 	"prettiest/internal/files"
+	"prettiest/internal/languages"
 	"prettiest/internal/lsp/textdoc"
 )
 
@@ -18,11 +17,16 @@ func documentURI(uri string) (string, error) {
 }
 
 func (s *server) supported(d *documentState) bool {
+	_, supported := s.documentLanguage(d)
+	return supported
+}
+
+func (s *server) documentLanguage(d *documentState) (string, bool) {
 	path, err := documentURI(d.uri)
 	if err != nil || files.Excluded(path) {
-		return false
+		return "", false
 	}
-	return d.language == "json" || d.language == "" && strings.EqualFold(filepath.Ext(path), ".json")
+	return languages.ResolveFormatting(d.language, path)
 }
 
 func (s *server) invalidate(d *documentState) error {

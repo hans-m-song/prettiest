@@ -10,7 +10,6 @@ import (
 	"io"
 	"os"
 	"os/signal"
-	"path/filepath"
 	"strings"
 	"unicode/utf8"
 
@@ -32,7 +31,7 @@ func main() {
 
 func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if len(args) == 0 || args[0] == "--help" || args[0] == "help" {
-		fmt.Fprintln(stdout, "Usage:\n  prettiest format [--language json] [--stdin-filepath PATH] [--force] [FILE]\n  prettiest format --write [--language json] [--force] FILE_OR_DIR...\n  prettiest check [--language json] [--force] FILE_OR_DIR...\n  prettiest inspect [--language json] [--json] [FILE]\n  prettiest lsp [--stdio]\n\nFormatting uses built-in defaults. Put flags before file operands.")
+		fmt.Fprintln(stdout, "Usage:\n  prettiest format [--language json|go] [--stdin-filepath PATH] [--force] [FILE]\n  prettiest format --write [--language json|go] [--force] FILE_OR_DIR...\n  prettiest check [--language json|go] [--force] FILE_OR_DIR...\n  prettiest inspect [--language json] [--json] [FILE]\n  prettiest lsp [--stdio]\n\nFormatting uses built-in defaults. Put flags before file operands.")
 		return 0
 	}
 	switch args[0] {
@@ -97,8 +96,8 @@ func runInspect(ctx context.Context, args []string, stdin io.Reader, stdout, std
 		fmt.Fprintln(stderr, "choose --summary or --json")
 		return 2
 	}
-	if *languageName == "" && flags.NArg() == 1 && strings.EqualFold(filepath.Ext(flags.Arg(0)), ".json") {
-		*languageName = "json"
+	if *languageName == "" && flags.NArg() == 1 {
+		*languageName, _ = languages.ResolveFormatting("", flags.Arg(0))
 	}
 	if *languageName == "" {
 		fmt.Fprintln(stderr, "specify --language json for stdin or an unrecognized filename")
@@ -106,7 +105,7 @@ func runInspect(ctx context.Context, args []string, stdin io.Reader, stdout, std
 	}
 	language, ok := languages.Lookup(*languageName)
 	if !ok {
-		fmt.Fprintf(stderr, "unsupported built-in language %q\n", *languageName)
+		fmt.Fprintf(stderr, "unsupported inspection language %q\n", *languageName)
 		return 2
 	}
 	input := stdin

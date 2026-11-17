@@ -38,6 +38,7 @@ type task struct {
 	job      *job
 	document *textdoc.Document
 	previous *parse.Result
+	language string
 }
 type completion struct {
 	task   task
@@ -172,7 +173,7 @@ func (s *server) work() {
 	for {
 		select {
 		case t := <-s.tasks:
-			result, parsed, err := formatting.FormatSnapshot(t.job.ctx, "json", t.document.Text(), t.previous)
+			result, parsed, err := formatting.FormatSnapshot(t.job.ctx, t.language, t.document.Text(), t.previous)
 			select {
 			case s.completed <- completion{task: t, result: result, err: err, parsed: parsed}:
 			case <-s.ctx.Done():

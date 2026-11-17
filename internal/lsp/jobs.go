@@ -92,8 +92,12 @@ func (s *server) dispatch() error {
 	if d == nil || d.desynced || d.generation != j.generation {
 		return s.finish(j, []textEdit{}, nil)
 	}
+	language, supported := s.documentLanguage(d)
+	if !supported {
+		return s.finish(j, []textEdit{}, nil)
+	}
 	s.active = j
-	s.tasks <- task{job: j, document: d.document, previous: d.parsed}
+	s.tasks <- task{job: j, document: d.document, previous: d.parsed, language: language}
 	return nil
 }
 

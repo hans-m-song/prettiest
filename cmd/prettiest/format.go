@@ -6,11 +6,11 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
 	"strings"
 
 	"prettiest/internal/files"
 	formatting "prettiest/internal/format"
+	"prettiest/internal/languages"
 	"prettiest/internal/parse"
 )
 
@@ -188,19 +188,16 @@ func runFormat(ctx context.Context, command string, args []string, stdin io.Read
 }
 
 func formatLanguage(override, path string) (string, error) {
-	if override != "" {
-		if override != "json" {
-			return "", fmt.Errorf("unsupported formatting language %q", override)
-		}
-		return override, nil
+	if name, supported := languages.ResolveFormatting(override, path); supported {
+		return name, nil
 	}
-	if strings.EqualFold(filepath.Ext(path), ".json") {
-		return "json", nil
+	if override != "" {
+		return "", fmt.Errorf("unsupported formatting language %q", override)
 	}
 	if path == "" {
-		return "", fmt.Errorf("specify --language json or --stdin-filepath name.json for stdin")
+		return "", fmt.Errorf("specify --language json or go, or --stdin-filepath for stdin")
 	}
-	return "", fmt.Errorf("unsupported input %q; use --language json to select JSON explicitly", path)
+	return "", fmt.Errorf("unsupported input %q; use --language json or go to select a formatter explicitly", path)
 }
 
 func emitFormatResult(ctx context.Context, label, command string, result *formatting.Result, stdout, stderr io.Writer) int {

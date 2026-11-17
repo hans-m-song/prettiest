@@ -12,12 +12,15 @@ A formatter and fault-tolerant parsing engine being built in Go, following Prett
 - JSON formatting with built-in Prettier-style defaults.
 - Stdin/stdout, formatting checks, safe writes and built-in exclusions.
 - Malformed formatting preserves the input with diagnostics.
-- JSON LSP over stdio: unsaved buffers, formatting, diagnostics and UTF-16 synchronization (candidate).
-- Conservative JSON subtree reuse and parser-work inspection (candidate).
+- JSON LSP over stdio: unsaved buffers, formatting, diagnostics and UTF-16 synchronization.
+- Conservative JSON subtree reuse and parser-work inspection.
+- Go CLI/LSP formatting with canonical gofmt style (candidate; verification pending).
 
 **Planned:**
 
 - TypeScript support and broader incremental parsing.
+- TOML, YAML, Swift, Markdown with fenced code, JSX, HTML and CSS.
+- Go syntax-tree inspection and incremental parsing.
 - VS Code integration later.
 
 ## Quickstart
@@ -36,6 +39,9 @@ Put flags before operands. `--stdin-filepath name.json` selects JSON for stdin;
 Check exits 1 for formatting differences; invalid input or an operational error
 exits 2. Invalid files are never rewritten. No configuration files are read.
 See the [roadmap](docs/roadmap.md) and [B03 verification steps](docs/milestones/01-json-cli/M01-T03-formatting-cli.md).
+
+For the Go candidate, use `format file.go` or `format --language go` on stdin.
+See the [Go verification guide](docs/verification/go-format-2026-11-17.md).
 
 The [overnight verification guide](docs/verification/overnight-2026-11-17.md)
 covers the new candidate slices. The [delivery record](docs/verification/delivery-2026-11-17.md)

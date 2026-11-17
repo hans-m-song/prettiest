@@ -31,12 +31,19 @@ func Format(ctx context.Context, languageName, source string) (*Result, error) {
 	if ctx == nil {
 		return nil, fmt.Errorf("format requires a context")
 	}
+	resolved, ok := languages.ResolveFormatting(languageName, "")
+	if !ok {
+		return nil, fmt.Errorf("unsupported formatting language %q", languageName)
+	}
+	if resolved == "go" {
+		return formatGo(ctx, source)
+	}
 	if len(source) > MaxSourceBytes {
 		return nil, fmt.Errorf("input exceeds 64 MiB source limit")
 	}
-	language, ok := languages.Lookup(languageName)
-	if !ok || languageName != "json" {
-		return nil, fmt.Errorf("unsupported formatting language %q", languageName)
+	language, ok := languages.Lookup(resolved)
+	if !ok {
+		return nil, fmt.Errorf("unsupported formatting language %q", resolved)
 	}
 	parsed, err := parse.Recover(ctx, language, source)
 	if err != nil {
@@ -52,12 +59,20 @@ func FormatSnapshot(ctx context.Context, languageName, source string, previous *
 	if ctx == nil {
 		return nil, nil, fmt.Errorf("format requires a context")
 	}
+	resolved, ok := languages.ResolveFormatting(languageName, "")
+	if !ok {
+		return nil, nil, fmt.Errorf("unsupported formatting language %q", languageName)
+	}
+	if resolved == "go" {
+		result, err := formatGo(ctx, source)
+		return result, nil, err
+	}
 	if len(source) > MaxSourceBytes {
 		return nil, nil, fmt.Errorf("input exceeds 64 MiB source limit")
 	}
-	language, ok := languages.Lookup(languageName)
-	if !ok || languageName != "json" {
-		return nil, nil, fmt.Errorf("unsupported formatting language %q", languageName)
+	language, ok := languages.Lookup(resolved)
+	if !ok {
+		return nil, nil, fmt.Errorf("unsupported formatting language %q", resolved)
 	}
 	parsed, err := parse.Reparse(ctx, language, previous, source)
 	if err != nil {

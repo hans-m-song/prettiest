@@ -12,7 +12,7 @@ Add the requested built-in formatters while retaining the accepted parser, CLI, 
 
 | Order | Task | Dependency | Status |
 | --- | --- | --- | --- |
-| 1 | [T01 Go formatting](M07-T01-go-format.md) | M02 | Approved |
+| 1 | [T01 Go formatting](M07-T01-go-format.md) | M02 | Candidate; acceptance pending |
 | 2 | [T02 TOML](M07-T02-toml.md) | Shared compiler/runtime preflight | Proposed |
 | 3 | [T03 CSS](M07-T03-css.md) | Shared compiler/runtime preflight | Proposed |
 | 4 | [T04 HTML](M07-T04-html.md) | Shared compiler/runtime preflight | Proposed |
