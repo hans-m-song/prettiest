@@ -53,3 +53,23 @@ the standard printer with an approximation.
   and request 3 returned `[]`; shutdown returned `null` and exit 0.
 - These examples establish candidate behavior only. Broad Go corpus, stress,
   speed and editor acceptance remain unverified; no performance claim is made.
+
+## Preserved artifact
+
+- Production source checkpoint: `f443e41e7ba3f25789adae8e0c46b4e8ac1e6ab0`.
+- Packaged from clean documentation checkpoint:
+  `185863ccacfb1c8931886e3a691a4699a3134cfd`.
+- Package: `dist/go-format-2026-11-17/prettiest-darwin-arm64/`.
+- Binary SHA-256:
+  `26834c9da1594d0af9d0e279e1a852d82378458a25bad5146d06a666ae7dc4fc`.
+- Archive SHA-256:
+  `abae3d7e43fa4e3396701806c05a1b4140a5ad80d262e0be99f95b9bfb236920`.
+- Manifest source: 105 files, aggregate SHA-256
+  `506b041707c085bf0b41689eae313444489bf5fb8fbd210a16d54306aff6032d`.
+- Package checksums passed. Packaged executable separately passed CLI Go smoke
+  and a controlled unsaved LSP valid-edit/malformed-no-edit/shutdown session.
+- Independent static package review confirmed source/toolchain/guide/helper
+  identity, all 20 outer and 18 payload checksums, and safe matching archive
+  paths/bytes; no material mismatches found.
+- Previous accepted overnight package is preserved. This artifact is a candidate,
+  not an accepted release.

@@ -268,3 +268,6 @@
 - Guide and M07 task carry evidence and pending acceptance. Worker build/vet result, source checkpoint and separate package are next; accepted overnight artifacts are preserved.
 
 - Freeze confirmation: whole-module go build ./... and go vet ./... passed; strict JSON table SHA e328ffbe3497262a4161589df39bcd0922df803abaef48b8988fe9efe53eec1d unchanged. No test-file diff from a4fd87c.
+
+- Candidate source f443e41, clean package checkpoint185863c preserved. Package dist/go-format-2026-11-17/prettiest-darwin-arm64: binary26834c9da1594d0af9d0e279e1a852d82378458a25bad5146d06a666ae7dc4fc, archiveabae3d7e43fa4e3396701806c05a1b4140a5ad80d262e0be99f95b9bfb236920, source105filesSHA506b041707c085bf0b41689eae313444489bf5fb8fbd210a16d54306aff6032d. Checksums and packaged CLI/unsaved-LSP valid/malformed/shutdown smoke passed. User acceptance and Go tests pending.
+- Independent static package review passed: clean source/toolchain/guide/helper identities, 20 outer and 18 payload checksums, archive paths/bytes; no material mismatch.
