@@ -69,3 +69,11 @@ No date or speedup is promised before the compiler/recovery design and an accept
 - Browser-only VS Code integration: requires an explicit runtime/distribution decision.
 
 These are explicit deferrals/candidates, not additional approved milestones. Add milestone folders and task files when their scope is agreed.
+
+## Product tooling investigation
+
+The user requested an investigation into golangci-lint and native TypeScript
+checks for users' projects. The [source-backed assessment](research/2026-11-17-lint-typecheck-integration.md)
+proposes separate saved-project CLI diagnostics before unsaved-buffer LSP work.
+Companion tools, configuration policy and product implementation are not yet
+approved; they are outside the current formatting milestones.

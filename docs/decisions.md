@@ -23,6 +23,7 @@ Updated: 2026-11-17. This file owns agreed product and architectural direction. 
 
 | D15 | Add the requested language coverage | TOML, YAML, Go, Swift, Markdown including fenced code, JSX, HTML and CSS are requested. M07 tracks bounded delivery; JSX does not imply TSX. |
 | D16 | Native Go formatting first | User approved an in-process Go standard-library formatter using canonical gofmt policy. It shares CLI/LSP results and guards; its private AST does not replace our own CST/parser direction. Go inspection and incremental syntax remain separate tasks. Release builds identify the actual pinned toolchain because formatter behavior can change. |
+| D17 | Extend Go printing with struct-tag alignment | User approved adjusting spaces between conventional tag entries in the existing private AST before native printing. CLI/LSP share the policy. This deliberately extends gofmt; raw tag strings change, while key order and quoted values/escapes are retained. M07-T11 owns delivery and limits. |
 
 ## Interpretation and unresolved details
 

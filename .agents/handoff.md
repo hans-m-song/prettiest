@@ -1,58 +1,68 @@
 # Current handoff
 Updated: 2026-11-17.
 
-## Active scope
+## Current outcome and phase
 
-The user accepted the available overnight source 6c616f0 and requested TOML,
-YAML, Go, Swift, Markdown with codeblocks, JSX, HTML and CSS. No new deadline.
-The user explicitly approved Go formatting first. M07-T01 implementation and
-controlled manual verification are complete; source checkpoint f443e41 and package185863c are preserved.
-User acceptance of Go and its focused protection tests remain pending.
+M07-T11 struct-tag alignment is implemented, independently source-reviewed and
+manually checked; source checkpoint/package delivery is next. User explicitly
+approved the AST-before-native-print approach. Enhanced Go user acceptance and
+focused Go tests remain pending. No automated tests run or changed in this batch.
 
-## Accepted protection
+User also requested golangci-lint and tsgo integration investigation, clarified
+as product checks for users' projects, investigate first. The source assessment
+is complete at docs/research/2026-11-17-lint-typecheck-integration.md.
+No tools installed/executed/integrated. Optional companion processes, separate
+read-only CLI lint/typecheck commands on saved explicit roots are proposed.
+Single-binary exceptions, versions/config/discovery/diagnostic/process contracts
+need agreement. Unsaved LSP and autofixes are deferred proposals.
 
-Commit a4fd87c adds 17 test functions in five files for the accepted parser,
-compiler and LSP slices. Full go test ./... passed before Go production changes.
-All 99 accepted manifest source inputs were unchanged at that checkpoint.
-M02 scoped JSON is accepted/protected; unfinished M03/M04/M06 parent work is open.
+## Tag source and evidence
 
-## Go candidate
+Baseline e774e1f; production changes only internal/format/go.go and go_tags.go.
+Collect struct nodes in existing guarded walk; cache physical field/tag/comment
+endpoints before mutations; align eligible ordered unique raw ASCII entries;
+preflight rebuilt tags <=128 MiB before allocation. No added Go parse or output
+rewrite pass. Standard printer continues handling surrounding file.
+Eligibility and boundaries are conservative and documented in M07-T11.
+Native parser/formatter noninterruptibility and intermediate-memory caveats stay.
 
-Closed languages.ResolveFormatting selection feeds CLI and LSP; Lookup remains
-JSON-only CST. Go uses a private native AST and canonical Go 1.27.1 formatting,
-no subprocess, type check, goimports, fragments, inspection or parse cache.
-Malformed input is preserved; CLI writes/LSP edits are blocked.
-Source 8 MiB, postparse AST 250k nodes/depth 256, final output 128 MiB.
-Native calls are not preemptible; native allocations can precede our guards,
-including lexer errors and format.Node grouped-import buffer/reparse.
-Do not claim a hard heap/cancellation bound.
-Physical diagnostic positions ignore //line adjustments. Conversion caps 256
-errors and uses a context-checked single scan after an independent review fix.
-
-Whole-module build/vet and manual CLI/LSP walkthrough passed; independent
-source review closed with no remaining findings. Source is frozen.
-No automated tests run or changed on unaccepted Go source.
-Guide: docs/verification/go-format-2026-11-17.md.
-Task: docs/milestones/07-language-support/M07-T01-go-format.md.
-Package: dist/go-format-2026-11-17/prettiest-darwin-arm64/.
-Binary SHA26834c9da1594d0af9d0e279e1a852d82378458a25bad5146d06a666ae7dc4fc.
-Built from clean185863c; source105filesSHA506b041707c085bf0b41689eae313444489bf5fb8fbd210a16d54306aff6032d.
-Root checksum validation and packaged CLI/LSP smoke passed. Independent static
-package review confirmed all identities, 20 outer/18 payload hashes and archive. Preserve the accepted
-overnight package. Task record carries archive/source/binary identities.
+Whole-module Go1.27.1 build/vet, gofmt, diff checks passed. Independent source/doc
+review closed key grammar, inline/multiline stability, named fields and CR-safe
+comment endpoint findings. Root controlled manual CLI/LSP examples passed:
+requested columns, repeated-output equality, check/write/check, boundaries/
+escapes/nesting/punctuation/zero gaps/inline structs/grouped imports, malformed
+identity with physical //line diagnostics, unsaved edit/shutdown0.
+Preview bin/prettiest-go-tags SHA
+a0722b900d3817fbca74a2822576dbc6adc7badcf9008b4c1f48adabbc9d423d.
+JSON generated table e328ffbe3497262a4161589df39bcd0922df803abaef48b8988fe9efe53eec1d unchanged.
+Task: docs/milestones/07-language-support/M07-T11-go-tag-alignment.md.
+Guide: docs/verification/go-tags-2026-11-17.md.
 
 ## Next actions
 
-1. Await user verification/acceptance using docs/verification/go-format-2026-11-17.md.
-2. After acceptance, add focused Go tests; do not run tests before it.
-3. Other language tasks remain proposed; pinned grammar/reference feasibility
-   audits precede bounded implementation plans. Do not fake whitespace support.
+1. Commit reviewed source/docs and build separate dist/go-tags-2026-11-17 package.
+2. Verify checksums and exact binary identity; record artifact/source identities.
+3. Present candidate guide and research report. Await enhanced Go acceptance
+   before adding/running focused Go tests.
+4. Do not implement lint/typecheck without agreement on a bounded source plan.
+5. Other M07 languages remain proposed and require grammar/reference preflight.
+
+## Retained accepted and candidate work
+
+Accepted overnight source6c616f0 protected by a4fd87c (17 tests in5files);
+full go test ./... passed BEFORE Go source changes. Scoped M02 accepted/protected;
+unfinished M03/M04/M06 parent work remains open.
+Earlier Go source f443e41 / clean package185863c remains preserved at
+dist/go-format-2026-11-17/prettiest-darwin-arm64. Original accepted overnight
+package remains at dist/overnight-2026-11-17/prettiest-darwin-arm64.
+Do not overwrite/remove retained packages/checkpoints/worktrees.
 
 ## Working rules
 
-Only root edits .agents. Use project-workflow and delegated-implementation skills.
-Do not read protected/env/credential paths. Keep tracking local.
-Go cache /Volumes/Data/cache/prettiest-go-build, tmp /Volumes/Data/tmp/prettiest-go;
-GOENV/GOWORK off, GOTOOLCHAIN local, CGO 0.
-Branch overnight/2026-11-17; accepted master remains 48d93b9.
-No push, external messages or install authorized.
+Only root edits .agents. Project-workflow/delegated-implementation/research read.
+Protected/env/credential paths remain offlimits. Keep tracking local.
+Source phase build/static/manual only. All worker/reviewer assignments done.
+Go cache /Volumes/Data/cache/prettiest-go-build; tmp /Volumes/Data/tmp/prettiest-go.
+GOENV/GOWORK off, GOTOOLCHAIN local, CGO0.
+Branch overnight/2026-11-17; accepted master48d93b9 unchanged.
+No push/external messages/install authorized.

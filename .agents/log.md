@@ -271,3 +271,19 @@
 
 - Candidate source f443e41, clean package checkpoint185863c preserved. Package dist/go-format-2026-11-17/prettiest-darwin-arm64: binary26834c9da1594d0af9d0e279e1a852d82378458a25bad5146d06a666ae7dc4fc, archiveabae3d7e43fa4e3396701806c05a1b4140a5ad80d262e0be99f95b9bfb236920, source105filesSHA506b041707c085bf0b41689eae313444489bf5fb8fbd210a16d54306aff6032d. Checksums and packaged CLI/unsaved-LSP valid/malformed/shutdown smoke passed. User acceptance and Go tests pending.
 - Independent static package review passed: clean source/toolchain/guide/helper identities, 20 outer and 18 payload checksums, archive paths/bytes; no material mismatch.
+
+## 2026-11-17 — approved tag alignment and tooling investigation
+
+- User approves private-AST tag alignment before native Go printing, avoiding an extra parse/output rewrite. M07-T11 records bounded eligible groups, unchanged key/value spellings and conservative unsupported-tag preservation. This extends canonical gofmt and changes raw tag literals; no universal semantic-equivalence claim.
+- User asks to look into golangci-lint and tsgo. Primary-source investigation delegated; purpose product integration versus development checks is being clarified. No tooling source/install/runtime integration is yet approved.
+- New tag source phase uses build/static/manual/source review only; Go tests await acceptance of the augmented batch.
+
+- Tooling scope clarified: product checks for users projects, investigate first. Pinned source assessment saved in docs/research/2026-11-17-lint-typecheck-integration.md. Recommend separate read-only saved-project CLI commands using optional companions before unsaved LSP work; strict built-in direction/config/versions/process ownership still require decisions. golangci snapshot175a49c GPLv3, current TypeScript6867202 has internal Go compiler packages and process APIs; no tools installed/executed/integrated.
+- Tag eligibility refined by AST shape rather than original single-line source layout to avoid second-format drift when gofmt expands inline structs/collapses simple types. Original physical endpoints must be cached before tag literal Value changes.
+
+## 2026-11-17 — tag candidate freeze and product-tool report
+
+- M07-T11 source+docs review closed all substantiated findings. Names are single named fields, tag keys match conventional printableASCII grammar including zero gaps; unsupported source-aware type layouts are excluded. Trailing comments use original physical source end scans, avoiding CR-normalized AST Comment.End drift. Raw values/escapes retained, aggregate replacements preflight128MiB, source cached before mutations.
+- Whole-module Go1.27.1 build/vet, gofmt/diff checks pass. No test-file changes/runs. Root controlled manual CLI examples show requested tag columns and stable second output; boundaries/escapes/nested/inline/punctuation/zero-gap/groupedimports/multiline type/CRcomment examples checked. Check1->write->check0. Malformed //line input preserved with physical bytes53:54. Unsaved LSP aligned-edit and shutdownnull0 observed. Preview SHAa0722b900d3817fbca74a2822576dbc6adc7badcf9008b4c1f48adabbc9d423d.
+- Tooling report written from delegated primary-source investigation. Product saved-project checks via optional companions proposed; not implemented/approved. Golangci licenseGPLv3 vs projectApache2.0 and TypeScript internal Go packages make direct embedding a deliberate larger decision. Current native TypeScript has process API/LSP source, stability/unsaved integration unverified. Source pins in report. No installs/tools execution.
+- Next source checkpoint, separate tag package, checksum/identity proof, final delivery. User acceptance of enhancedGo and postacceptance protection remain pending.

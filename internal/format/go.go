@@ -53,8 +53,15 @@ func formatGo(ctx context.Context, source string) (*Result, error) {
 	if file == nil {
 		return nil, fmt.Errorf("Go parser returned no file and no error")
 	}
-	if err := inspectGoAST(ctx, file); err != nil {
+	structs, err := inspectGoAST(ctx, file)
+	if err != nil {
 		return nil, fmt.Errorf("inspect Go syntax tree: %w", err)
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if err := alignGoStructTags(ctx, fset, source, structs); err != nil {
+		return nil, fmt.Errorf("align Go struct tags: %w", err)
 	}
 	if err := ctx.Err(); err != nil {
 		return nil, err
@@ -181,10 +188,11 @@ type goASTWalkAbort struct {
 	err error
 }
 
-func inspectGoAST(ctx context.Context, root ast.Node) error {
+func inspectGoAST(ctx context.Context, root ast.Node) ([]*ast.StructType, error) {
 	nodes := 0
 	depth := 0
 	var abortErr error
+	var structs []*ast.StructType
 	func() {
 		defer func() {
 			if recovered := recover(); recovered != nil {
@@ -212,10 +220,16 @@ func inspectGoAST(ctx context.Context, root ast.Node) error {
 			if err := ctx.Err(); err != nil {
 				panic(goASTWalkAbort{err: err})
 			}
+			if structType, ok := node.(*ast.StructType); ok {
+				structs = append(structs, structType)
+			}
 			return true
 		})
 	}()
-	return abortErr
+	if abortErr != nil {
+		return nil, abortErr
+	}
+	return structs, nil
 }
 
 type goOutputWriter struct {
