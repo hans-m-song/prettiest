@@ -5,7 +5,9 @@ Updated: 2026-11-17.
 
 User reports shipped CLI candidate says unchanged for mixed-order tag rows and
 clarifies: align by column position regardless of tag keys. Authorized source
-correction implemented/source-reviewed/manually verified; checkpoint/package next.
+correction implemented/source-reviewed/manually verified and packaged.
+Root checksums/bytecomparison and independent static artifact review passed.
+Candidate ready for user verification.
 Baseline3cef94e. Only production file changed: internal/format/go_tags.go,
 SHAcd4c9629cc3352c5b8dfa4ca1f2923496326cd50fdaff0e782cd126b4c207bfb.
 No automated tests changed/run; source phase, acceptance remains pending.
@@ -28,11 +30,9 @@ Preview bin/prettiest-tag-columns SHA
 
 ## Next actions
 
-1. Commit frozen source/docs, package separately at dist/go-tag-columns-2026-11-17.
-2. Verify exact preview binary identity/checksums and independent static artifact.
-3. Deliver NEW path clearly: user currently uses older cli-contract package.
-4. Await corrected batch acceptance before automated regression/protection tests.
-5. Remaining lint/fix/capability/provider contracts and M07 languages stay separate.
+1. Deliver NEW path clearly: user currently uses older cli-contract package.
+2. Await corrected batch acceptance before automated regression/protection tests.
+3. Remaining lint/fix/capability/provider contracts and M07 languages stay separate.
 
 Task docs/milestones/07-language-support/M07-T11-go-tag-alignment.md.
 Guide docs/verification/go-tag-columns-2026-11-17.md.
@@ -70,3 +70,17 @@ Protected/env/credentials offlimits. Local tracking; no externalmessages/push/
 install. Cache /Volumes/Data/cache/prettiest-go-build tmp/Volumes/Data/tmp/prettiest-go;
 GOENV/GOWORKoff,GOTOOLCHAINlocal,CGO0. Branch overnight/2026-11-17;
 acceptedmaster48d93b9 unchanged.
+
+## R1 artifact
+
+Clean sourceb40b117e5da1ff14d04e9f214c19c29979b89bcb.
+Path dist/go-tag-columns-2026-11-17/prettiest-darwin-arm64/.
+Binary444b81b8a25dd2d03fc8ab7e0957e15bd12b538d45163ed1f4574fd5acf226bc
+exactly matches manually exercised preview; root20checksums pass.
+Archive6d28b9ee3b3f35300933693c12e6a1da302f82a9d23b7c34dc3a022f9cad031a.
+Source106files56a7af5332887eda0bfd77d73c478763eea3a2a08db548453ab3072802eb1726.
+Oldcli-contractbinary rehashed unchanged. New path must be used for R1.
+
+Independent static R1 artifact review passed:106sourcefiles/aggregate,20outer/
+18payloadchecksums,19safe matchingarchivefiles, guide/helper and Go1.27.1
+darwinarm64CGO0trimpath metadata; no mismatches. No user acceptance claimed.

@@ -155,4 +155,18 @@ Current [positional-column verification guide](../../verification/go-tag-columns
   Exact performance/resource-limit behavior and broad corpus acceptance were
   not measured by these source/manual checks.
 
+### R1 preserved artifact
+
+- Clean source/package checkpoint: `b40b117e5da1ff14d04e9f214c19c29979b89bcb`.
+- Package: `dist/go-tag-columns-2026-11-17/prettiest-darwin-arm64/`.
+- Binary SHA-256: `444b81b8a25dd2d03fc8ab7e0957e15bd12b538d45163ed1f4574fd5acf226bc`.
+- Archive SHA-256: `6d28b9ee3b3f35300933693c12e6a1da302f82a9d23b7c34dc3a022f9cad031a`.
+- 106-file source digest: `56a7af5332887eda0bfd77d73c478763eea3a2a08db548453ab3072802eb1726`.
+- Root checksums passed and the packaged executable is byte-identical to the
+  manually exercised preview. The old CLI migration package remains unchanged
+  with its earlier key-matching behavior; use the new path to verify this fix.
+- Independent static artifact review confirmed all 106 source files/aggregate,
+  guide/helper identity, Go 1.27.1 darwin/arm64 CGO0 metadata, complete 20 outer
+  and 18 payload checksums, and 19 safe matching archive files. No mismatches.
+
 [Milestone](README.md) · [Roadmap](../../roadmap.md)
