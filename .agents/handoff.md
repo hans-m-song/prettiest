@@ -1,84 +1,72 @@
 # Current handoff
 Updated: 2026-11-17.
 
-## Active batch: M06-T03 format CLI migration
+## Active batch: M07-T11 R1 positional Go tag columns
 
-User explicitly requested implementation after agreeing D19. Candidate source/artifact complete, awaiting user acceptance. No automated
-tests may be added/changed/run until acceptance.
-Baseline a219688; branch overnight/2026-11-17. Existing work inspected clean.
-Executor finished cmd/prettiest/format.go and main.go; root adapted dependent
-performance driver and owns docs/manual/artifact/session records. Independent
-source and artifact reviews closed with no mismatches.
+User reports shipped CLI candidate says unchanged for mixed-order tag rows and
+clarifies: align by column position regardless of tag keys. Authorized source
+correction implemented/source-reviewed/manually verified; checkpoint/package next.
+Baseline3cef94e. Only production file changed: internal/format/go_tags.go,
+SHAcd4c9629cc3352c5b8dfa4ca1f2923496326cd50fdaff0e782cd126b4c207bfb.
+No automated tests changed/run; source phase, acceptance remains pending.
 
-Concrete output plan announced: ONE explicit file or stdin preserves formatted
-stdout (malformed original bytes), but valid changed output exits1. Multiple
-operands or a sole directory use read-only deterministic files.Expand reporting
-to stderr, empty stdout. --write alone permits guarded writes and success0.
-Invalid/operational2 dominates1 across batches. Remove check routing/help/alias;
-no --check/newoutput/config flags. Preserve stdin/exclusions/force/language/safety.
-Lint/fix/capabilities/provider/tool installation remain outside this batch.
-Root also adapted the dependent performance driver to accept D19 status0/1
-while rejecting2/signals; static AST/review passed, no measurement run.
+Collect eligible adjacent rows independent of keys/order/repeats; each ordinal
+column measures complete raw key:quotedvalue. Ragged rows have no invented
+entries/trailingpadding; preserve original order/values/escapes. Removed key
+signatures and duplicate rejection. Existing AST-before-print, raw ASCII/layout
+eligibility, cached endpoints, comment/blank barriers, ctx and128MiB preflight stay.
+No Go parsing/CLI/default changes or extra parse/output pass.
 
-Task docs/milestones/06-release/M06-T03-cli-contract.md.
-Guide docs/verification/cli-contract-2026-11-17.md.
-Source924f361 committed and separate package produced at
-dist/cli-contract-2026-11-17. Independent source review, whole-module build/vet,
-manual examples and root checksums/exactpreviewbytecomparison passed.
-Independent artifact review verified106sourcehashes,20outer/18payloadchecksums,
-19safe matchingarchivefiles, Go1.27.1darwinarm64CGO0 and guide/helper.
-Next: user acceptance, then oldCLI expectation migration/focused tests.
-Old test expectations require acceptance-phase migration; do not run them now.
-No need to re-ask approval for the authorized bounded format implementation.
+Oldbinary screenshot recreation reproduced unchanged twice and diff failed.
+Corrected preview output matches manual expected columns exactly; read-only1,
+write0 formatted then0 unchanged; repeatedbytes equal. Ragged/differentkeylength/
+repeats/escapes/boundaries checked. Malformedwrite2 preservesoriginal.
+UnsavedLSP differingkeys/shortrow returnsalignededit; apply+format gives[], exit0.
+WholemoduleGo1.27.1 build/vet, gofmt/diff pass. Independent source review closed.
+Preview bin/prettiest-tag-columns SHA
+444b81b8a25dd2d03fc8ab7e0957e15bd12b538d45163ed1f4574fd5acf226bc.
 
-## Previous pending candidate
+## Next actions
 
-M07-T11 Go tag alignment is implemented/source-reviewed/manually checked and
-packaged, not yet user accepted/protected. Source5452813 clean package38c4c3b.
-Artifact dist/go-tags-2026-11-17/prettiest-darwin-arm64.
-Binarya0722b900d3817fbca74a2822576dbc6adc7badcf9008b4c1f48adabbc9d423d.
-Archive7f16f7747c4cb7eb2b93b8a248d9f44c2af0aad95e748b94c27ddc87cddbcd46.
-Source106filesSHAf935db87080516938ffbe9e425a9adbb2584fbe2f746f1d7bc56d851f601477b.
-Previous native-Go package dist/go-format-2026-11-17 and accepted overnight
-package dist/overnight-2026-11-17 remain preserved. Do not overwrite them.
-Accepted6c616f0 protected by a4fd87c:17tests/5files and full go test passed
-BEFORE new Go/tag/CLI source. Broader M03/M04/M06 remain unfinished.
+1. Commit frozen source/docs, package separately at dist/go-tag-columns-2026-11-17.
+2. Verify exact preview binary identity/checksums and independent static artifact.
+3. Deliver NEW path clearly: user currently uses older cli-contract package.
+4. Await corrected batch acceptance before automated regression/protection tests.
+5. Remaining lint/fix/capability/provider contracts and M07 languages stay separate.
 
-## Product tooling and other work
+Task docs/milestones/07-language-support/M07-T11-go-tag-alignment.md.
+Guide docs/verification/go-tag-columns-2026-11-17.md.
+Source execution and review agents finished; root owns docs/session/artifact.
 
-D18: language-neutral capabilities with developer-friendly public lint name.
-D19: no source changes without format --write/lint --fix; report-only exit1
-for would-change/findings. Current source migration covers format only.
-Tool investigation complete at docs/research/2026-11-17-lint-typecheck-integration.md.
-Optional companion distribution/config/project/provider/fix contracts unresolved.
-No tools installed/executed/integrated. Native TypeScript internal packages and
-GPLv3 golangci embedding tradeoffs documented. NoEmit not a zero-write guarantee.
-Other M07 languages need grammar/reference preflight and bounded source plans.
+## Retained work and pending acceptance
+
+CLI migration source924f361 / dist/cli-contract-2026-11-17 binary
+682c11539138f0fab8f2b669f7dd7df09251ef178b2394f0d6687246f16e7568,
+source106files96e272b5f1c33b93d14d468fc18b0d21d70c78aac1dd11fbaa67e85885f7ba21.
+CLI format-only source reviewed/manually verified; oldCLI test migration pending
+user acceptance. D19 readonlychanged1/write0/error2; no check command/flag.
+Driver accepts0/1 for perf capture; no new measurements run.
+Old tag source5452813 package38c4c3b at dist/go-tags-2026-11-17, binary
+a0722b900d3817fbca74a2822576dbc6adc7badcf9008b4c1f48adabbc9d423d.
+Old nativeGo at dist/go-format-2026-11-17 and accepted overnight package at
+dist/overnight-2026-11-17 retained. Do not overwrite/remove artifacts/worktrees.
+Accepted6c616f0 protected by a4fd87c:17tests/5files/fulltest passed BEFORE laterGo.
+Broader M03/M04/M06 and other M07 languages unfinished.
+
+## Other direction
+
+D17 now explicitly positional columns, not matched-key alignment.
+D18 language-neutral CLI, public lint/internal diagnostics.
+D19 default no source changes, explicit format --write/lint --fix.
+Lint/fix/capabilities/tool execution not implemented/installed. Product-tool
+investigation at docs/research/2026-11-17-lint-typecheck-integration.md.
+Singlebinary exceptions/config/discovery/provider/unsaved/fix/caches need plans.
 
 ## Working rules
 
-Only root edits .agents. Skills project-workflow/delegated-implementation read.
-Protected/env/credentials remain offlimits. Keep tracking local; no external
-messages/push/install. Cache /Volumes/Data/cache/prettiest-go-build and tmp
-/Volumes/Data/tmp/prettiest-go; GOENV/GOWORKoff, GOTOOLCHAINlocal, CGO0.
-Accepted master48d93b9 unchanged. Preserve retained worktrees/checkpoints.
-
-## CLI freeze evidence
-
-Finalpreview bin/prettiest-cli SHA682c11539138f0fab8f2b669f7dd7df09251ef178b2394f0d6687246f16e7568.
-Read-only JSON/Go directory:1, stdout0bytes, sourcecomparisonunchanged; explicit
-write0 then read-only0. Changed stdin1/unchangedfile0. Malformed identity2 and
-mixedinvalidthenchanged2; check/--checkrejected2. Excludedstdinidentity0/force1.
-Global/format help explain output/exits. No automatedtests or testfile edits.
-Wholemodulebuild/vet/gofmt/diff and driverAST pass. Source review closed incl
-lateformathelp and performance-driver status adaptation. JSON table unchanged.
-
-## CLI artifact
-
-Clean source924f361cff7a6386cdcdf78c6896bd81177a0716.
-Path dist/cli-contract-2026-11-17/prettiest-darwin-arm64/.
-Binary682c11539138f0fab8f2b669f7dd7df09251ef178b2394f0d6687246f16e7568
-exactly matches manually exercised preview.
-Archive3abbae64329793706e1b8088a4bbcd01cfede08732e75c1b97cb89c42276d617.
-Source106files96e272b5f1c33b93d14d468fc18b0d21d70c78aac1dd11fbaa67e85885f7ba21.
-Root20checksums passed; oldovernight/nativeGo/tag binaries rehashed unchanged.
+Only root edits .agents. Skills diagnosing-bugs/project-workflow/delegated read.
+Diagnosis uses manualCLI diff, not test-first, per user's higher-priority gate.
+Protected/env/credentials offlimits. Local tracking; no externalmessages/push/
+install. Cache /Volumes/Data/cache/prettiest-go-build tmp/Volumes/Data/tmp/prettiest-go;
+GOENV/GOWORKoff,GOTOOLCHAINlocal,CGO0. Branch overnight/2026-11-17;
+acceptedmaster48d93b9 unchanged.

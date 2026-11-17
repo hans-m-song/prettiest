@@ -1,6 +1,8 @@
 # M07-T11: Align Go struct-tag entries
 
-- Status: implemented candidate on 2026-11-17; user acceptance and protection tests pending.
+- Status: R1 positional-column correction implemented as a candidate on
+  2026-11-17; user acceptance and protection tests pending. The original matching-
+  key restriction did not meet the user's clarified expectation.
 - Priority: P1, directly after the Go formatting candidate.
 - Depends on: M07-T01's existing Go formatting entry point.
 - Outcome: CLI and LSP line up the entries inside conventional struct tags,
@@ -14,10 +16,14 @@ update private tag literals, then pass the AST to the standard Go formatter.
 No additional parse, whole-file output rewrite, printer fork, configuration,
 subprocess or public interface is introduced.
 
-Within adjacent fields sharing the same ordered, unique tag keys, align each
-entry's start using ASCII spaces between entries. Preserve key order and exact
-quoted value spellings/escapes; add no trailing padding. Blank lines, standalone
-comments, tagless fields and incompatible layouts separate groups.
+Within adjacent eligible fields, align entries by ordinal position, regardless
+of key names or key order: first entry with first, second with second, and so on.
+Each column width measures the complete `key:"quoted value"` spelling. Preserve
+each row's key order and exact quoted values/escapes; never reorder keys. Rows
+may contain different numbers of entries; do not invent entries or pad after a
+row's last entry. Repeated keys are permitted because alignment does not
+interpret them. Blank lines, standalone comments, tagless fields and
+incompatible layouts separate groups.
 
 The first slice handles printable-ASCII, single-line raw backtick tags on
 single-name fields with simple types that the Go printer renders horizontally.
@@ -25,8 +31,8 @@ Eligibility follows AST shape, not whether the original declaration already
 fits on one line: otherwise gofmt's expansion/collapse could make the second
 formatting pass behave differently. Distinct same-line fields can align after
 native printing. Multi-name fields and block-capable types (including function,
-struct and interface types) break groups. Interpreted string tags, malformed or
-duplicate keys, and non-ASCII/multiline tags remain untouched and break groups.
+struct and interface types) break groups. Interpreted string tags, malformed
+tags, and non-ASCII/multiline tags remain untouched and break groups.
 Nested struct declarations are considered independently. Multi-argument generic
 types, binary-expression array lengths and selectors with native-preserved line
 breaks are conservatively excluded. One same-line trailing comment is supported;
@@ -48,17 +54,18 @@ equivalence for every consumer of literal tags.
 
 ## Verification
 
-Use the user's Config/LogLevel/Directory example through CLI and an unsaved LSP
-buffer. Check aligned entry columns, unchanged values/escapes and stable second
-formatting. Check blank/comment/group boundaries, ineligible tags, nested structs,
-and malformed Go preserving the entire input. Record source identity and manual
+Use the user's mixed-key-order Config/LogLevel/Directory screenshot through CLI
+and an unsaved LSP buffer. Check aligned entry positions, differing key lengths,
+ragged entry counts, repeated keys, unchanged order/values/escapes and stable
+second formatting. Retain blank/comment/group boundaries, ineligible-tag/nested
+behavior and whole-invalid-file preservation. Record source identity and manual
 observations before requesting acceptance.
 
 During implementation use build, vet, gofmt, source review and controlled manual
 walkthroughs only. Do not add/change/run automated tests until the batch is
 accepted. Performance overhead remains unmeasured; no numerical speed claim.
 
-## Candidate evidence — 2026-11-17
+## Original candidate evidence — 2026-11-17 (superseded restriction)
 
 - Baseline: `e774e1f`. Production changes are limited to `internal/format/go.go`
   and new `go_tags.go`; existing JSON generated table SHA remains
@@ -88,7 +95,7 @@ accepted. Performance overhead remains unmeasured; no numerical speed claim.
 - [Verification guide](../../verification/go-tags-2026-11-17.md). Candidate
   acceptance and broad corpus/performance verification remain pending.
 
-## Preserved artifact
+## Original preserved artifact
 
 - Production source: `54528135ae9490e0e1b95a7a09bd68fdcf39e7ed`.
 - Clean package checkpoint: `38c4c3b1b4517df23b31854841c16d5a9712061f`.
@@ -103,5 +110,49 @@ accepted. Performance overhead remains unmeasured; no numerical speed claim.
   and archive paths/bytes. No material mismatch was found.
 - Accepted overnight and earlier Go packages are preserved with their original
   binary hashes. This enhanced Go artifact still awaits user acceptance.
+
+## R1 diagnosis and authorized correction
+
+The user reported the CLI migration package writing `unchanged` for their Go
+file. A local recreation of the visible fields reproduced that result twice
+against the shipped executable. A manual diff against the requested column
+layout remained nonempty. The middle row orders `default` before `env`; the
+old key-sequence grouping split all three rows into singletons. Its width
+calculation also assumed identical key lengths.
+
+The user clarified: "It should align regardless of what the tag key is. It
+should just align them into columns." R1 removes key-sequence/uniqueness
+restrictions and measures complete entry widths by position. No reordering,
+added parsing/output pass, unrelated eligibility expansion or CLI changes.
+Existing resource/cancellation guards remain. Automated tests are deferred
+until the corrected batch is accepted, per the user's gates.
+
+Current [positional-column verification guide](../../verification/go-tag-columns-2026-11-17.md).
+
+### R1 verification evidence
+
+- Baseline `3cef94e`; production changes only `internal/format/go_tags.go`.
+  Source SHA-256: `cd4c9629cc3352c5b8dfa4ca1f2923496326cd50fdaff0e782cd126b4c207bfb`.
+- Removed key signatures/duplicate rejection; grouping is positional and widths
+  include complete raw entries. Ragged rows use their own final-entry index.
+- Whole-module Go 1.27.1 build/vet, gofmt and whitespace checks passed.
+  Independent source review found no substantiated defects. No tests changed
+  or ran; acceptance and focused regression protection remain pending.
+- Manual screenshot recreation: the old shipped binary reported unchanged twice
+  and failed the desired-layout diff. Corrected output exactly matched the
+  manually specified expected columns with entry order preserved. Read-only
+  formatting returned 1; write returned 0 and reported formatted; a second write
+  reported unchanged and a second output byte comparison matched.
+- Manual different-length-key, shorter-row, repeated-key and escaped-value
+  examples aligned and produced stable second-pass bytes. No trailing padding
+  appeared after shorter rows. Blank/comment boundaries, interpreted/non-ASCII
+  tag preservation and malformed-Go write preservation were observed.
+- Unsaved LSP buffer with differing key names and a one-entry row returned an
+  aligned whole-document edit; applying it and formatting again returned `[]`.
+  Shutdown returned null and process exit 0.
+- Preview binary SHA-256:
+  `444b81b8a25dd2d03fc8ab7e0957e15bd12b538d45163ed1f4574fd5acf226bc`.
+  Exact performance/resource-limit behavior and broad corpus acceptance were
+  not measured by these source/manual checks.
 
 [Milestone](README.md) · [Roadmap](../../roadmap.md)

@@ -47,6 +47,9 @@ The [current CLI verification guide](docs/verification/cli-contract-2026-11-17.m
 covers the new exits and removal of `check`. Lint/fix and capability-discovery
 commands remain planned.
 
+The [positional tag-column guide](docs/verification/go-tag-columns-2026-11-17.md)
+covers alignment across differing tag keys and row lengths.
+
 The [Go tag guide](docs/verification/go-tags-2026-11-17.md) and
 [original Go guide](docs/verification/go-format-2026-11-17.md) describe retained
 candidates using their earlier CLI contract.
