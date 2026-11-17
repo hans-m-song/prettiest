@@ -4,7 +4,7 @@ Updated: 2026-11-17.
 ## Current outcome and phase
 
 M07-T11 struct-tag alignment is implemented, independently source-reviewed and
-manually checked; source checkpoint/package delivery is next. User explicitly
+manually checked and packaged; delivery is ready for user verification. User explicitly
 approved the AST-before-native-print approach. Enhanced Go user acceptance and
 focused Go tests remain pending. No automated tests run or changed in this batch.
 
@@ -40,12 +40,12 @@ Guide: docs/verification/go-tags-2026-11-17.md.
 
 ## Next actions
 
-1. Commit reviewed source/docs and build separate dist/go-tags-2026-11-17 package.
-2. Verify checksums and exact binary identity; record artifact/source identities.
-3. Present candidate guide and research report. Await enhanced Go acceptance
+1. Await enhanced Go acceptance using docs/verification/go-tags-2026-11-17.md
    before adding/running focused Go tests.
-4. Do not implement lint/typecheck without agreement on a bounded source plan.
-5. Other M07 languages remain proposed and require grammar/reference preflight.
+2. Product-tool investigation is delivered; do not implement lint/typecheck
+   without agreement on a bounded source plan. Cache/build-info writes need
+   explicit policy; noEmit alone does not establish a zero-write process.
+3. Other M07 languages remain proposed and require grammar/reference preflight.
 
 ## Retained accepted and candidate work
 
@@ -66,3 +66,14 @@ Go cache /Volumes/Data/cache/prettiest-go-build; tmp /Volumes/Data/tmp/prettiest
 GOENV/GOWORK off, GOTOOLCHAIN local, CGO0.
 Branch overnight/2026-11-17; accepted master48d93b9 unchanged.
 No push/external messages/install authorized.
+
+## Final tag artifact
+
+Source54528135ae9490e0e1b95a7a09bd68fdcf39e7ed; clean package38c4c3b1b4517df23b31854841c16d5a9712061f.
+Path dist/go-tags-2026-11-17/prettiest-darwin-arm64/. Binary matches manually
+verified preview SHAa0722b900d3817fbca74a2822576dbc6adc7badcf9008b4c1f48adabbc9d423d.
+Archive7f16f7747c4cb7eb2b93b8a248d9f44c2af0aad95e748b94c27ddc87cddbcd46.
+Source106filesSHAf935db87080516938ffbe9e425a9adbb2584fbe2f746f1d7bc56d851f601477b.
+Root checksum/byte comparison and independent static package review passed
+(20outer/18payloadchecksums, source/toolchain/guide/helper/archive identity).
+Earlier accepted and Go candidate binary hashes rechecked unchanged.

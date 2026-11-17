@@ -88,4 +88,20 @@ accepted. Performance overhead remains unmeasured; no numerical speed claim.
 - [Verification guide](../../verification/go-tags-2026-11-17.md). Candidate
   acceptance and broad corpus/performance verification remain pending.
 
+## Preserved artifact
+
+- Production source: `54528135ae9490e0e1b95a7a09bd68fdcf39e7ed`.
+- Clean package checkpoint: `38c4c3b1b4517df23b31854841c16d5a9712061f`.
+- Package: `dist/go-tags-2026-11-17/prettiest-darwin-arm64/`.
+- Binary SHA-256: `a0722b900d3817fbca74a2822576dbc6adc7badcf9008b4c1f48adabbc9d423d`.
+- Archive SHA-256: `7f16f7747c4cb7eb2b93b8a248d9f44c2af0aad95e748b94c27ddc87cddbcd46`.
+- 106-file manifest source SHA-256:
+  `f935db87080516938ffbe9e425a9adbb2584fbe2f746f1d7bc56d851f601477b`.
+- Package binary compares byte-identically with the preview used for the manual
+  CLI/LSP observations above. Root checksums passed; independent static review
+  confirmed source/toolchain/guide/helper, all 20 outer and 18 payload hashes,
+  and archive paths/bytes. No material mismatch was found.
+- Accepted overnight and earlier Go packages are preserved with their original
+  binary hashes. This enhanced Go artifact still awaits user acceptance.
+
 [Milestone](README.md) · [Roadmap](../../roadmap.md)

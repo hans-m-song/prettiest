@@ -88,6 +88,15 @@ libraries and module resolution are compiler concerns, distinct from formatting.
 Unsaved-buffer/LSP/API integration requires a later protocol/lifecycle design;
 it is not verified here. No compiler behavior or diagnostic protocol was run.
 
+"Read-only" here is the proposed absence of source fixes, not a verified
+zero-write process guarantee. `noEmit` suppresses compiler output, but
+incremental TypeScript can still write `.tsbuildinfo`. Define cache/build-info
+locations and verify the pinned native invocation before claiming no project
+writes; disabling emission alone is insufficient.
+Sources: [noEmit](https://www.typescriptlang.org/tsconfig/noEmit.html),
+[incremental](https://www.typescriptlang.org/tsconfig/incremental.html),
+[incremental with noEmit](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-0.html#--incremental-with---noemit).
+
 ## Proposed delivery order and open decisions
 
 1. Agree optional companions versus strict single-binary checks. Keep all
