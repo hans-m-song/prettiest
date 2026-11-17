@@ -347,6 +347,17 @@ func walkGoTagEntries(ctx context.Context, literal string, validateValues bool, 
 
 	body := literal[1 : len(literal)-1]
 	index := 0
+	for index < len(body) && body[index] == ' ' {
+		if index&4095 == 0 {
+			if err := ctx.Err(); err != nil {
+				return false, err
+			}
+		}
+		index++
+	}
+	if index == len(body) {
+		return false, nil
+	}
 	for index < len(body) {
 		if index&4095 == 0 {
 			if err := ctx.Err(); err != nil {
@@ -555,7 +566,9 @@ func measureGoTagGroup(ctx context.Context, group []goTagCandidate) ([]goTagColu
 func goAlignedTagSize(ctx context.Context, literal string, entryCount int, columns []goTagColumn, align bool) (int64, bool, error) {
 	size := int64(2)
 	entryIndex := 0
-	changed := false
+	// Rebuilding omits separator spaces before the first entry, not spaces
+	// inside its quoted value. Whitespace-only tags remain ineligible.
+	changed := len(literal) > 2 && literal[1] == ' '
 	valid, err := walkGoTagEntries(ctx, literal, false, func(key, value string, gap int) error {
 		if entryIndex >= len(columns) {
 			return fmt.Errorf("Go struct-tag entry count changed during alignment")

@@ -1,8 +1,8 @@
 # M07-T11: Align Go struct-tag entries
 
-- Status: R2 trailing-separator cleanup implemented/source-reviewed/manually
-  verified and delivered in bin on 2026-11-17; user acceptance pending.
-  R1 positional alignment worked but preserved existing trailing tag spaces.
+- Status: R3 leading-separator correction implemented/source-reviewed/manually
+  verified on 2026-11-17; bin delivery and user acceptance pending. R2 removed
+  final separator spaces but skipped tags with spaces before their first entry.
 - Priority: P1, directly after the Go formatting candidate.
 - Depends on: M07-T01's existing Go formatting entry point.
 - Outcome: CLI and LSP line up the entries inside conventional struct tags,
@@ -21,9 +21,10 @@ of key names or key order: first entry with first, second with second, and so on
 Each column width measures the complete `key:"quoted value"` spelling. Preserve
 each row's key order and exact quoted values/escapes; never reorder keys. Rows
 may contain different numbers of entries; do not invent entries or pad after a
-row's last entry. Remove existing separator spaces after the final entry before
-the closing backtick, including on standalone eligible rows. Standalone rows
+row's last entry. Remove existing separator spaces before the first entry and
+after the last entry, including on standalone eligible rows. Standalone rows
 otherwise retain their internal gaps; quoted-value spaces remain exact.
+Empty/whitespace-only tags remain ineligible; do not erase arbitrary literals.
 Repeated keys are permitted because alignment does not
 interpret them. Blank lines, standalone comments, tagless fields and
 incompatible layouts separate groups.
@@ -233,3 +234,45 @@ Current [R2 verification guide](../../verification/go-tag-whitespace-2026-11-17.
   The promoted binary's screenshot-example stdout matched expected bytes.
 - Unrelated root `.DS_Store` remains untracked and untouched. Older dist builds
   remain retained; no verified build was produced outside bin in this batch.
+
+## R3 leading-separator correction
+
+The user reports the corresponding extra spaces at the front of tag literals.
+A local recreation with one, two and four ASCII spaces immediately after the
+opening backtick reproduced `unchanged` against the promoted R2 executable;
+the expected no-leading-gap diff failed. The entry parser started at body byte
+zero and rejected such tags before alignment/cleanup.
+
+R3 skips the initial separator run when validating/parsing eligible tags and
+marks leading-only differences for preflight/rebuilding. Rebuilding already
+starts with the first key, so no quoted-value trimming or extra output pass is
+needed. Whitespace-only/invalid tags stay untouched. Existing internal-gap,
+trailing-gap, positional/ragged and resource/cancellation contracts remain.
+
+Production scope: only `internal/format/go_tags.go`. The same
+[whitespace verification guide](../../verification/go-tag-whitespace-2026-11-17.md)
+now covers both ends. Verified delivery remains `./bin/prettiest`; preserve the
+previous executable/package before replacing them. No automated tests until
+the corrected batch is accepted.
+
+### R3 evidence
+
+- Baseline `b6d7da8`; production changes only `internal/format/go_tags.go`.
+  SHA-256: `05a31d303572ef16d05717904da28033e9cc1a08017cb514f5e643f5c11372dd`.
+- Whole-module Go 1.27.1 build/vet, gofmt and whitespace checks passed.
+  Independent source review found no substantiated defects. No tests changed or
+  ran; user acceptance and focused regression protection remain pending.
+- Manual screenshot recreation: promoted R2 says unchanged and expected-layout
+  diff fails. Corrected stdout matches the expected boundary-free entries with
+  read-only exit 1; write reports formatted/0 then unchanged/0.
+- Combined leading/trailing separators, quoted spaces at both ends, standalone
+  three-space internal gaps and zero-gap entries matched exact manual expected
+  output. Whitespace-only and malformed tag contents remained unchanged.
+  Second-pass byte comparisons matched.
+- Unsaved LSP returned an edit stripping outer separators while preserving
+  `"  keep  "` and internal gaps. Applying the edit and formatting again returned
+  `[]`; shutdown returned null and process exit 0.
+- Preview `bin/prettiest-r3-candidate` SHA-256:
+  `8266aca738b2507f23bcb96667fb234b7f69a044045727a6749631c722a55bc0`.
+  Artifact/promotion identities follow after verification; no new performance or
+  resource-limit measurements were made.
