@@ -1,8 +1,8 @@
 # M07-T11: Align Go struct-tag entries
 
 - Status: R3 leading-separator correction implemented/source-reviewed/manually
-  verified on 2026-11-17; bin delivery and user acceptance pending. R2 removed
-  final separator spaces but skipped tags with spaces before their first entry.
+  verified and delivered in bin on 2026-11-17; user acceptance pending.
+  R2 removed final separator spaces but skipped tags before their first entry.
 - Priority: P1, directly after the Go formatting candidate.
 - Depends on: M07-T01's existing Go formatting entry point.
 - Outcome: CLI and LSP line up the entries inside conventional struct tags,
@@ -276,3 +276,23 @@ the corrected batch is accepted.
   `8266aca738b2507f23bcb96667fb234b7f69a044045727a6749631c722a55bc0`.
   Artifact/promotion identities follow after verification; no new performance or
   resource-limit measurements were made.
+
+### R3 artifact
+
+- Clean source/package checkpoint: `547609ae5f951794dd599553206539125ae8ef17`.
+  Build checkout: `/Volumes/Data/tmp/prettiest-r3-delivery-547609a`.
+- Package: `bin/prettiest-darwin-arm64/`; R2 package retained at
+  `bin/.prettiest-darwin-arm64.backup-.prettiest-darwin-arm64.stage-fj3zn03d`.
+- Binary SHA-256: `8266aca738b2507f23bcb96667fb234b7f69a044045727a6749631c722a55bc0`.
+- Archive SHA-256: `c6053676dafb889fbd8915eccb5aea671095a66ffcafc00aa2d7431826e812dc`.
+- 106-file source digest: `8f16f1f9b328561708837af71232505826ec8f12e58c4fc417f186f93ce0f520`.
+- Root package checksums passed and binary matched the manually exercised
+  preview. Canonical `bin/prettiest` promotion follows independent artifact
+  review, with the previous executable preserved by hash.
+- Independent static review passed all 106 source hashes/aggregate, complete
+  20 outer/18 payload checksums, 19 safe matching archive files, guide/helper/
+  licenses and Go 1.27.1 darwin/arm64 CGO0 metadata. No mismatches.
+- Root preserved the previous executable at
+  `bin/archive/prettiest-before-r3-4656ae184620b9106ba74f347c0e17a09a1a1c3d3bc8c617fc62f2d35e244242`
+  and atomically promoted the verified package bytes to `bin/prettiest`.
+  The promoted binary's screenshot-example stdout matched expected bytes.
