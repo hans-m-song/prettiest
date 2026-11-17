@@ -8,6 +8,9 @@ diagnostics for human inspection; a handful of warm-cache samples cannot
 establish broad compatibility or representative release performance. By
 default macOS ``/usr/bin/time -l`` samples process peak RSS. Use ``--no-memory``
 when those process metrics are unavailable.
+
+Read-only format status 1 means changes are needed under the D19 CLI contract;
+status 0 is also accepted for unchanged input and retained older candidates.
 """
 
 from __future__ import annotations
@@ -585,7 +588,7 @@ def run(args) -> tuple[dict, int]:
 
     try:
         command = [str(binary), "format", "--language", "json"]
-        cli = {"command": command, "raw": []}
+        cli = {"command": command, "accepted_exit_codes": [0, 1], "raw": []}
         report["cli_fresh_process_stdin"] = cli
         for sample in range(args.samples):
             code, output_bytes, stderr_bytes, elapsed = capture(command, base)
@@ -598,14 +601,14 @@ def run(args) -> tuple[dict, int]:
             if sample == 0:
                 record["output_text"] = output_bytes.decode("utf-8", errors="replace")
             cli["raw"].append(record)
-            if code != 0:
+            if code not in (0, 1):
                 raise MeasurementFailure(f"CLI format exited with status {code}")
         cli["wall_ms"] = summary([s["wall_ms"] for s in cli["raw"]])
         if not args.no_memory:
             memory_samples = []
             for _ in range(args.samples):
                 code, _, errors, _ = capture(["/usr/bin/time", "-l", *command], base)
-                if code != 0:
+                if code not in (0, 1):
                     raise MeasurementFailure(f"CLI memory sample exited with status {code}")
                 memory_samples.append(rss(errors))
             cli["peak_rss_bytes"] = {"raw": memory_samples, **summary(memory_samples)}

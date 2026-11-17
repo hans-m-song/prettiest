@@ -138,7 +138,7 @@ names or that the new commands are already implemented:
 
 | CLI operation | LSP capability/reference | Delivery state |
 | --- | --- | --- |
-| `prettiest format FILE` | `textDocument/formatting` / `documentFormattingProvider` | Existing engine; D19 report-only exit change pending |
+| `prettiest format FILE` | `textDocument/formatting` / `documentFormattingProvider` | Format-only migration candidate; acceptance pending |
 | `prettiest lint FILE` | Document diagnostics; `textDocument/diagnostic` in pull-capable LSP | Proposed; current LSP only publishes syntax diagnostics |
 | `prettiest lint --workspace DIR` | `workspace/diagnostic` with workspace diagnostic support | Proposed |
 | `prettiest capabilities --language ID` | Capability discovery, analogous to `initialize` negotiation | Proposed CLI inventory; LSP initialize already exists |
@@ -161,7 +161,8 @@ carrying URI and snapshot identity. Preserve the distinction between physical
 byte positions in the parser and UTF-16 positions at the LSP/machine-readable
 diagnostics boundary. D19 below owns the agreed exit semantics. Output schema,
 position rendering and provider contracts still need a bounded source plan.
-Existing binaries retain their earlier behavior until that plan is implemented.
+The new format-only candidate implements D19; retained older binaries preserve
+their earlier behavior. M06-T03 owns exact delivery/acceptance evidence.
 
 Publish only supported capabilities for the relevant language and document or
 workspace context. Formatting support does not imply syntax inspection or
@@ -198,15 +199,15 @@ Never infer permission to change source from the presence of paths or from a
 nonzero exit status. Companion-tool caches/build-info need their own policy;
 "no source modifications" is not a verified zero-filesystem-write guarantee.
 
-These semantics are agreed; no source migration, lint/fix backend or new
-artifact is delivered by this documentation update. Track the migration in
+These semantics are agreed; lint/fix backends are still unimplemented. Track the
+format-only candidate and remaining migration work in
 [M06-T03](../06-release/M06-T03-cli-contract.md).
 
 ### CLI surface for review
 
 This target inventory includes the agreed D18/D19 behavior and proposed input
-syntax. `lint`, `--fix` and `capabilities` are not implemented. Existing
-formatting still uses its earlier exits until the M06-T03 source migration.
+syntax. `lint`, `--fix` and `capabilities` are not implemented. The new format-only
+candidate uses the agreed report exits; older retained artifacts do not.
 
 ```text
 prettiest format [--language ID] [--stdin-filepath PATH] [--force] [PATH...]
@@ -227,10 +228,11 @@ prettiest COMMAND --help
   `--stdin-filepath` supplies filename/language/exclusion context for formatting
   without reading that path. It cannot accompany file operands.
   Inspection stdin requires an explicit language ID.
-- Current stdout formatting accepts one file. The target report-only formatter
-  must support batch/directory reporting without writing; exact stdout/stderr
-  rendering and stdin behavior need a concrete migration plan. `--write` still
-  requires file/directory operands and cannot write stdin back to a file.
+- One explicit file or stdin emits formatted stdout; changed valid text returns
+  1, even in a pipeline. Malformed stdout retains original bytes with 2. Multiple
+  operands or a sole directory report paths needing formatting on stderr with
+  empty stdout and maximum status 0/1/2. `--write` requires file/directory
+  operands and cannot write stdin back to a file.
 - `--force` only bypasses built-in `.git`/`node_modules` exclusions for format
   and does not bypass diagnostics, resource guards or write safety.
 - Proposed `lint FILE...` targets saved files; `lint --workspace DIR` requests

@@ -31,7 +31,7 @@ func main() {
 
 func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if len(args) == 0 || args[0] == "--help" || args[0] == "help" {
-		fmt.Fprintln(stdout, "Usage:\n  prettiest format [--language json|go] [--stdin-filepath PATH] [--force] [FILE]\n  prettiest format --write [--language json|go] [--force] FILE_OR_DIR...\n  prettiest check [--language json|go] [--force] FILE_OR_DIR...\n  prettiest inspect [--language json] [--json] [FILE]\n  prettiest lsp [--stdio]\n\nFormatting uses built-in defaults. Put flags before file operands.")
+		fmt.Fprintln(stdout, "Usage:\n  prettiest format [--language json|go] [--stdin-filepath PATH] [--force] [FILE]\n  prettiest format [--language json|go] [--force] FILE_OR_DIR...\n  prettiest format --write [--language json|go] [--force] FILE_OR_DIR...\n  prettiest inspect [--language json] [--json] [FILE]\n  prettiest lsp [--stdio]\n\nFormatting uses built-in defaults and does not change files unless --write is set. Without --write, stdin or one file prints formatted text; multiple files or a directory report paths needing formatting to stderr.\nExit codes: 0 no formatting changes needed or --write succeeded; 1 report-only formatting changes needed; 2 malformed input, usage, or operational failure. Put flags before file operands.")
 		return 0
 	}
 	switch args[0] {
@@ -56,10 +56,10 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 		return lsp.Run(ctx, stdin, stdout, stderr)
 	case "inspect":
 		return runInspect(ctx, args[1:], stdin, stdout, stderr)
-	case "format", "check":
-		return runFormat(ctx, args[0], args[1:], stdin, stdout, stderr)
+	case "format":
+		return runFormat(ctx, args[1:], stdin, stdout, stderr)
 	default:
-		fmt.Fprintf(stderr, "unknown command %q; supported commands: format, check, inspect, lsp\n", args[0])
+		fmt.Fprintf(stderr, "unknown command %q; supported commands: format, inspect, lsp\n", args[0])
 		return 2
 	}
 }

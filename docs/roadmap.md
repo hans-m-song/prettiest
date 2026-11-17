@@ -85,7 +85,7 @@ pull diagnostics remain proposed; see the [CLI contract](milestones/00-contracts
 
 D19 is agreed: no source modifications without `format --write` or `lint --fix`;
 report-only format returns 1 for would-change and lint returns 1 for findings.
-The target has no separate check command or flag. Existing binaries still use
-the earlier interface. [M06-T03](milestones/06-release/M06-T03-cli-contract.md)
-tracks the migration; concrete output/provider/fix contracts and bounded source
-approval remain next.
+The target has no separate check command or flag. The format-only candidate
+implements that migration; retained older binaries use their earlier interface.
+[M06-T03](milestones/06-release/M06-T03-cli-contract.md) owns its pending acceptance.
+Lint/fix/provider and capability-discovery implementation remain separate work.

@@ -14,15 +14,22 @@ import (
 	"prettiest/internal/parse"
 )
 
-func runFormat(ctx context.Context, command string, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
-	flags := flag.NewFlagSet(command, flag.ContinueOnError)
+func runFormat(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet("format", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	language := flags.String("language", "", "built-in language override")
 	stdinPath := flags.String("stdin-filepath", "", "language/exclusion context for stdin; never read as a file")
 	force := flags.Bool("force", false, "bypass built-in .git and node_modules exclusions")
-	write := false
-	if command == "format" {
-		flags.BoolVar(&write, "write", false, "atomically replace completed valid files")
+	write := flags.Bool("write", false, "atomically replace completed valid files")
+	flags.Usage = func() {
+		fmt.Fprintln(stderr, "Usage:")
+		fmt.Fprintln(stderr, "  prettiest format [--language ID] [--stdin-filepath PATH] [--force] [FILE]")
+		fmt.Fprintln(stderr, "  prettiest format [--language ID] [--force] FILE_OR_DIR...")
+		fmt.Fprintln(stderr, "  prettiest format --write [--language ID] [--force] FILE_OR_DIR...")
+		fmt.Fprintln(stderr, "\nWithout --write, stdin or one file prints formatted text; multiple files or a directory report paths needing formatting to stderr. Files are never changed unless --write is set.")
+		fmt.Fprintln(stderr, "Exit codes: 0 no changes needed or --write succeeded; 1 report-only formatting changes needed; 2 malformed input, usage, or operational failure.")
+		fmt.Fprintln(stderr, "\nFlags:")
+		flags.PrintDefaults()
 	}
 	if err := flags.Parse(args); err != nil {
 		if err == flag.ErrHelp {
@@ -36,7 +43,7 @@ func runFormat(ctx context.Context, command string, args []string, stdin io.Read
 		return 2
 	}
 	if len(operands) == 0 {
-		if write {
+		if *write {
 			fmt.Fprintln(stderr, "--write requires file or directory operands")
 			return 2
 		}
@@ -57,11 +64,9 @@ func runFormat(ctx context.Context, command string, args []string, stdin io.Read
 			if _, err := fmt.Fprintf(stderr, "skipping excluded input %q\n", label); err != nil {
 				return 2
 			}
-			if command == "format" {
-				if err := copyDump(ctx, stdout, strings.NewReader(string(input))); err != nil {
-					fmt.Fprintln(stderr, err)
-					return 2
-				}
+			if err := copyDump(ctx, stdout, strings.NewReader(string(input))); err != nil {
+				fmt.Fprintln(stderr, err)
+				return 2
 			}
 			return 0
 		}
@@ -75,44 +80,38 @@ func runFormat(ctx context.Context, command string, args []string, stdin io.Read
 			fmt.Fprintf(stderr, "%q: %v\n", label, err)
 			return 2
 		}
-		return emitFormatResult(ctx, label, command, result, stdout, stderr)
+		return emitFormatResult(ctx, label, result, stdout, stderr)
 	}
-	if command == "format" && !write {
-		if len(operands) != 1 {
-			fmt.Fprintln(stderr, "stdout formatting requires one file; use --write for multiple files or directories")
-			return 2
-		}
+	if !*write && len(operands) == 1 {
 		path := operands[0]
-		if info, err := os.Stat(path); err == nil && info.IsDir() {
-			fmt.Fprintln(stderr, "stdout formatting requires one file; use --write for directories")
-			return 2
-		}
-		snapshot, err := files.Read(ctx, path, formatting.MaxSourceBytes)
-		if err != nil {
-			fmt.Fprintln(stderr, err)
-			return 2
-		}
-		if !*force && files.Excluded(path) {
-			if _, err := fmt.Fprintf(stderr, "skipping excluded input %q\n", path); err != nil {
-				return 2
-			}
-			if err := copyDump(ctx, stdout, strings.NewReader(snapshot.Source())); err != nil {
+		if info, err := os.Stat(path); err != nil || !info.IsDir() {
+			snapshot, err := files.Read(ctx, path, formatting.MaxSourceBytes)
+			if err != nil {
 				fmt.Fprintln(stderr, err)
 				return 2
 			}
-			return 0
+			if !*force && files.Excluded(path) {
+				if _, err := fmt.Fprintf(stderr, "skipping excluded input %q\n", path); err != nil {
+					return 2
+				}
+				if err := copyDump(ctx, stdout, strings.NewReader(snapshot.Source())); err != nil {
+					fmt.Fprintln(stderr, err)
+					return 2
+				}
+				return 0
+			}
+			name, err := formatLanguage(*language, path)
+			if err != nil {
+				fmt.Fprintln(stderr, err)
+				return 2
+			}
+			result, err := formatting.Format(ctx, name, snapshot.Source())
+			if err != nil {
+				fmt.Fprintf(stderr, "%q: %v\n", path, err)
+				return 2
+			}
+			return emitFormatResult(ctx, path, result, stdout, stderr)
 		}
-		name, err := formatLanguage(*language, path)
-		if err != nil {
-			fmt.Fprintln(stderr, err)
-			return 2
-		}
-		result, err := formatting.Format(ctx, name, snapshot.Source())
-		if err != nil {
-			fmt.Fprintf(stderr, "%q: %v\n", path, err)
-			return 2
-		}
-		return emitFormatResult(ctx, path, command, result, stdout, stderr)
 	}
 	entries, err := files.Expand(ctx, operands, *force)
 	if err != nil {
@@ -161,7 +160,7 @@ func runFormat(ctx context.Context, command string, args []string, stdin io.Read
 			status = 2
 			continue
 		}
-		if command == "check" {
+		if !*write {
 			if result.Changed {
 				if _, err := fmt.Fprintf(stderr, "%q needs formatting\n", entry.Path); err != nil {
 					return 2
@@ -200,16 +199,14 @@ func formatLanguage(override, path string) (string, error) {
 	return "", fmt.Errorf("unsupported input %q; use --language json or go to select a formatter explicitly", path)
 }
 
-func emitFormatResult(ctx context.Context, label, command string, result *formatting.Result, stdout, stderr io.Writer) int {
+func emitFormatResult(ctx context.Context, label string, result *formatting.Result, stdout, stderr io.Writer) int {
 	if err := ctx.Err(); err != nil {
 		fmt.Fprintln(stderr, err)
 		return 2
 	}
-	if command == "format" {
-		if err := copyDump(ctx, stdout, strings.NewReader(result.Text)); err != nil {
-			fmt.Fprintln(stderr, err)
-			return 2
-		}
+	if err := copyDump(ctx, stdout, strings.NewReader(result.Text)); err != nil {
+		fmt.Fprintln(stderr, err)
+		return 2
 	}
 	if err := formatDiagnostics(ctx, label, result.Diagnostics, stderr); err != nil {
 		return 2
@@ -217,10 +214,7 @@ func emitFormatResult(ctx context.Context, label, command string, result *format
 	if len(result.Diagnostics) > 0 {
 		return 2
 	}
-	if command == "check" && result.Changed {
-		if _, err := fmt.Fprintf(stderr, "%q needs formatting\n", label); err != nil {
-			return 2
-		}
+	if result.Changed {
 		return 1
 	}
 	return 0
