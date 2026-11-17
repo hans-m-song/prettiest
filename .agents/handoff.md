@@ -5,7 +5,8 @@ Updated: 2026-11-17.
 
 User reports trailing spaces after Directory's final entry, and explicitly
 requests future verified builds under ./bin. R2 source implemented/reviewed/
-manually checked; checkpoint/isolated package and promotion next.
+manually checked, packaged and promoted to ./bin/prettiest.
+Delivery ready; user acceptance and automated regression protection pending.
 Baseline dd6eaa3; unrelated untracked .DS_Store must remain untouched.
 
 Root recreated screenshot: oldR1 says unchanged; expected no-gap diff failed.
@@ -28,15 +29,10 @@ Resource-limit/performance behavior not newly measured. Acceptance pending.
 
 ## Next
 
-1. Commit source/docs, create clean detached delivery worktree in task tmp.
-   Root .DS_Store preserved untracked; avoid packaging dirty-state ambiguity.
-2. From cleanworktree run packager with output rootworkspace/bin (all artifacts
-   there perD20). Compare package to exercisedpreview, allchecksums and static
-   independent artifactreview. Manifestsourceidentifies exactcommittedsnapshot.
-3. Afterverification preserve existing bin/prettiest in bin/archive byhash and
-   atomicallypromote identical packagebytes to rootbin/prettiest. Do not replace
-   currentlyrunningprocesses. No unverified autopromotion feature added.
-4. Finalrecords/deliver ./bin/prettiest; user acceptance and regressiontests next.
+1. Deliver ./bin/prettiest and await user acceptance of the corrected tag batch.
+2. After acceptance, focused regressions and oldCLI expectation migration.
+3. Lint/fix/capabilities/otherlanguages remain separately planned; no tools
+   installed/executed. Preserve all old artifacts and unrelated .DS_Store.
 
 Guide docs/verification/go-tag-whitespace-2026-11-17.md.
 Task M07-T11 records R2 and historical R1. Package default nowbin;
@@ -62,3 +58,18 @@ Protected/env/credentials offlimits. Preserve untracked .DS_Store, artifacts/
 worktrees. Localtracking; no push/externalmessages/install. Cache
 /Volumes/Data/cache/prettiest-go-build tmp/Volumes/Data/tmp/prettiest-go;
 GOENV/GOWORKoff,GOTOOLCHAINlocal,CGO0. Branch overnight/2026-11-17.
+
+## R2 artifact and promotion
+
+Clean source3e5b364b064b93c0801c093b748cef688023fa5d; retained cleanworktree
+/Volumes/Data/tmp/prettiest-r2-delivery-3e5b364. Allnewverifiedoutputsunderrootbin.
+Packagebin/prettiest-darwin-arm64; currentverifiedcandidate bin/prettiest.
+Binary4656ae184620b9106ba74f347c0e17a09a1a1c3d3bc8c617fc62f2d35e244242.
+Archive56b04b19171450e8be8847404746aa26ad8a6a2aa70f1788cbe41d88f38304e1.
+Source106files63468683e0e7c17ef117687692a21d71a500a5ea82e6b02ea211e93f1afd18b6.
+Independentartifactreview verified106sourcehashes/aggregate,20outer/18payload
+checksums,19safearchivefiles, guide/helper/licenses andGo1.27.1arm64CGO0metadata.
+Rootpackage==exercisedpreview; previousbin/prettiest preserved+verified at
+bin/archive/prettiest-before-r2-43e617f57fedc1c6bd5c34d4d79fe949ac9cb565805319f2b4bf4bca81dfbf87.
+Atomicpromotion==packagebytes; promotedCLI screenshot stdout exactcmp0.
+No processes restarted; useracceptance pending. Unrelated .DS_Store untouched.

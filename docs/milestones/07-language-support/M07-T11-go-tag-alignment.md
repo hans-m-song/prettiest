@@ -1,7 +1,7 @@
 # M07-T11: Align Go struct-tag entries
 
 - Status: R2 trailing-separator cleanup implemented/source-reviewed/manually
-  verified on 2026-11-17; artifact delivery and user acceptance pending.
+  verified and delivered in bin on 2026-11-17; user acceptance pending.
   R1 positional alignment worked but preserved existing trailing tag spaces.
 - Priority: P1, directly after the Go formatting candidate.
 - Depends on: M07-T01's existing Go formatting entry point.
@@ -214,3 +214,22 @@ Current [R2 verification guide](../../verification/go-tag-whitespace-2026-11-17.
 - D20 changes the packager's default output to bin. Python AST/help/static review
   passed. Verified package and promoted `bin/prettiest` identities follow here;
   no candidate is labeled user-accepted merely by promotion.
+
+### R2 verified build
+
+- Clean source/package checkpoint: `3e5b364b064b93c0801c093b748cef688023fa5d`.
+  Build checkout: `/Volumes/Data/tmp/prettiest-r2-delivery-3e5b364` (clean).
+- Current verified candidate: `bin/prettiest`.
+  Package/manifest/checksums: `bin/prettiest-darwin-arm64/`.
+- Binary SHA-256: `4656ae184620b9106ba74f347c0e17a09a1a1c3d3bc8c617fc62f2d35e244242`.
+- Archive SHA-256: `56b04b19171450e8be8847404746aa26ad8a6a2aa70f1788cbe41d88f38304e1`.
+- 106-file source digest: `63468683e0e7c17ef117687692a21d71a500a5ea82e6b02ea211e93f1afd18b6`.
+- Independent static package review confirmed all source hashes/aggregate,
+  guide/helper/licenses, Go 1.27.1 darwin/arm64 CGO0 metadata, complete 20 outer
+  and 18 payload checksums, and 19 safe matching archive files. No mismatches.
+- Packaged executable matches the manually exercised preview. Root preserved
+  the prior `bin/prettiest` in `bin/archive/prettiest-before-r2-43e617f57fedc1c6bd5c34d4d79fe949ac9cb565805319f2b4bf4bca81dfbf87`,
+  verified that backup, and atomically promoted identical package bytes.
+  The promoted binary's screenshot-example stdout matched expected bytes.
+- Unrelated root `.DS_Store` remains untracked and untouched. Older dist builds
+  remain retained; no verified build was produced outside bin in this batch.
