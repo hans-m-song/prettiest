@@ -8,7 +8,7 @@ The output is one atomically installed ``prettiest-darwin-arm64`` directory.
 It contains the binary, source/build manifest, verification guide, license
 notices, deterministic tar.gz archive, inner payload checksums and SHA256SUMS.
 The default output
-directory is ``dist`` at the repository root. Existing output is preserved
+directory is ``bin`` at the repository root. Existing output is preserved
 unless ``--replace`` names a previous package created by this script.
 """
 
@@ -106,7 +106,7 @@ def path_exists(path: Path) -> bool:
 
 
 def resolve_output_dir(value: str | None) -> Path:
-    requested = ROOT / "dist" if value is None else Path(value)
+    requested = ROOT / "bin" if value is None else Path(value)
     if not requested.is_absolute():
         requested = Path.cwd() / requested
     try:
@@ -620,7 +620,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--guide", required=True, help="UTF-8 verification guide copied as VERIFICATION.md"
     )
     parser.add_argument("--helper", help="optional UTF-8 LSP manual client copied as lsp-session.py")
-    parser.add_argument("--output-dir", help="output parent directory (default: repository dist/)")
+    parser.add_argument("--output-dir", help="output parent directory (default: repository bin/)")
     parser.add_argument(
         "--replace", action="store_true", help="replace a prior package created by this script"
     )

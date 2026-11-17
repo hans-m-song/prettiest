@@ -49,6 +49,9 @@ commands remain planned.
 
 The [positional tag-column guide](docs/verification/go-tag-columns-2026-11-17.md)
 covers alignment across differing tag keys and row lengths.
+Use `./bin/prettiest` for verified candidates; the
+[tag whitespace guide](docs/verification/go-tag-whitespace-2026-11-17.md)
+covers removal of trailing separator spaces.
 
 The [Go tag guide](docs/verification/go-tags-2026-11-17.md) and
 [original Go guide](docs/verification/go-format-2026-11-17.md) describe retained

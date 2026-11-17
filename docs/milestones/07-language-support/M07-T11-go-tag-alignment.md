@@ -1,8 +1,8 @@
 # M07-T11: Align Go struct-tag entries
 
-- Status: R1 positional-column correction implemented as a candidate on
-  2026-11-17; user acceptance and protection tests pending. The original matching-
-  key restriction did not meet the user's clarified expectation.
+- Status: R2 trailing-separator cleanup implemented/source-reviewed/manually
+  verified on 2026-11-17; artifact delivery and user acceptance pending.
+  R1 positional alignment worked but preserved existing trailing tag spaces.
 - Priority: P1, directly after the Go formatting candidate.
 - Depends on: M07-T01's existing Go formatting entry point.
 - Outcome: CLI and LSP line up the entries inside conventional struct tags,
@@ -21,7 +21,10 @@ of key names or key order: first entry with first, second with second, and so on
 Each column width measures the complete `key:"quoted value"` spelling. Preserve
 each row's key order and exact quoted values/escapes; never reorder keys. Rows
 may contain different numbers of entries; do not invent entries or pad after a
-row's last entry. Repeated keys are permitted because alignment does not
+row's last entry. Remove existing separator spaces after the final entry before
+the closing backtick, including on standalone eligible rows. Standalone rows
+otherwise retain their internal gaps; quoted-value spaces remain exact.
+Repeated keys are permitted because alignment does not
 interpret them. Blank lines, standalone comments, tagless fields and
 incompatible layouts separate groups.
 
@@ -170,3 +173,44 @@ Current [positional-column verification guide](../../verification/go-tag-columns
   and 18 payload checksums, and 19 safe matching archive files. No mismatches.
 
 [Milestone](README.md) · [Roadmap](../../roadmap.md)
+
+## R2 diagnosis and correction
+
+The user reports a visible trailing gap after Directory's last tag entry.
+A local recreation confirmed the shipped R1 build reports unchanged and retains
+the gap before the closing backtick. The tag parser rejected terminal separator
+spaces, so that row was excluded rather than cleaned. This is different from
+spaces within a quoted value and from whitespace after the closing backtick.
+
+R2 accepts a final run of ASCII separator spaces and excludes it when rebuilding.
+Singleton rows participate in the same preflight cleanup while preserving their
+original internal gaps, including zero gaps. Multi-row positional alignment,
+eligibility boundaries, cached source positions and resource/cancellation guards
+remain intact. Production fix: `internal/format/go_tags.go` only. Package default
+changes to bin per D20; no automated tests until acceptance.
+
+Current [R2 verification guide](../../verification/go-tag-whitespace-2026-11-17.md).
+
+### R2 evidence
+
+- Baseline `dd6eaa3`; production fix only in `internal/format/go_tags.go`.
+  SHA-256: `2b3bb2dafcc6e6036e61239fdceb743eca9f5e187b19f69745a2078ce3818625`.
+- Whole-module Go 1.27.1 build/vet, gofmt and whitespace checks passed.
+  Independent source review found no substantiated defects. No automated tests
+  or test-file changes; user acceptance and regression protection pending.
+- Manual screenshot recreation: old R1 executable retained the final separator
+  run and reported unchanged. Corrected stdout matched the manual expected file
+  exactly with exit 1; explicit write returned 0/formatted, second write returned
+  0/unchanged, and repeated output compared byte-identically.
+- Standalone multi-entry and zero-gap examples removed only terminal separator
+  spaces, retaining two spaces inside `"keep  "`, three internal separator spaces
+  in the first example, and concatenated entries in the second. Exact expected
+  diffs and second-pass byte comparisons matched.
+- Unsaved LSP singleton returned an edit with no terminal separator gap while
+  keeping quoted/internal spaces; applying it and reformatting returned `[]`.
+  Shutdown returned null and process exit 0.
+- Preview `bin/prettiest-r2-candidate` SHA-256:
+  `4656ae184620b9106ba74f347c0e17a09a1a1c3d3bc8c617fc62f2d35e244242`.
+- D20 changes the packager's default output to bin. Python AST/help/static review
+  passed. Verified package and promoted `bin/prettiest` identities follow here;
+  no candidate is labeled user-accepted merely by promotion.

@@ -17,6 +17,16 @@ Apply Q08's selected macOS arm64 release scope; package built-in languages/scann
 
 ## User verification
 
+### Build location update — D20, 2026-11-17
+
+All future verified builds go under repository `bin/`. The packager defaults to
+that directory; explicit versioned package paths should also stay under bin.
+After source/build/static/manual/artifact checks, promote the verified package
+executable byte-identically to `bin/prettiest`. Preserve any prior executable
+under `bin/archive/` before replacement. Do not promote an unchecked build or
+confuse checked candidate delivery with user acceptance. Historical dist paths
+below remain evidence for their original versions and are not relocated.
+
 User installs the release candidate on approved platforms and verifies CLI and generic LSP-stdio workflows. No VS Code extension is required. The applicable CLI/LSP compatibility matrix, measured results, known limits, and all task states match the exact candidate. Release/publishing approval remains separate from building the candidate.
 
 ## Evidence and completion

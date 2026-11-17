@@ -44,13 +44,13 @@ func alignGoStructTags(ctx context.Context, fset *token.FileSet, source string, 
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		err := visitGoTagGroups(ctx, source, fields, func(group []goTagCandidate) error {
+		err := visitGoTagGroups(ctx, source, fields, func(group []goTagCandidate, align bool) error {
 			columns, err := measureGoTagGroup(ctx, group)
 			if err != nil {
 				return err
 			}
 			for _, field := range group {
-				size, changed, err := goAlignedTagSize(ctx, field.tag.Value, field.entryCount, columns)
+				size, changed, err := goAlignedTagSize(ctx, field.tag.Value, field.entryCount, columns, align)
 				if err != nil {
 					return err
 				}
@@ -76,13 +76,13 @@ func alignGoStructTags(ctx context.Context, fset *token.FileSet, source string, 
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		err := visitGoTagGroups(ctx, source, fields, func(group []goTagCandidate) error {
+		err := visitGoTagGroups(ctx, source, fields, func(group []goTagCandidate, align bool) error {
 			columns, err := measureGoTagGroup(ctx, group)
 			if err != nil {
 				return err
 			}
 			for _, field := range group {
-				aligned, changed, err := buildAlignedGoTag(ctx, field.tag.Value, field.entryCount, columns)
+				aligned, changed, err := buildAlignedGoTag(ctx, field.tag.Value, field.entryCount, columns, align)
 				if err != nil {
 					return err
 				}
@@ -416,9 +416,6 @@ func walkGoTagEntries(ctx context.Context, literal string, validateValues bool, 
 				gap++
 				index++
 			}
-			if index == len(body) {
-				return false, nil
-			}
 		}
 		if err := visit(key, quotedValue, gap); err != nil {
 			return false, err
@@ -431,7 +428,7 @@ func isGoTagKeyChar(character byte) bool {
 	return character >= 0x21 && character <= 0x7e && character != ':' && character != '"'
 }
 
-func visitGoTagGroups(ctx context.Context, source string, fields []goTagCandidate, visit func([]goTagCandidate) error) error {
+func visitGoTagGroups(ctx context.Context, source string, fields []goTagCandidate, visit func([]goTagCandidate, bool) error) error {
 	for start := 0; start < len(fields); {
 		if err := ctx.Err(); err != nil {
 			return err
@@ -459,10 +456,8 @@ func visitGoTagGroups(ctx context.Context, source string, fields []goTagCandidat
 			}
 			end++
 		}
-		if end-start >= 2 {
-			if err := visit(fields[start:end]); err != nil {
-				return err
-			}
+		if err := visit(fields[start:end], end-start > 1); err != nil {
+			return err
 		}
 		start = end
 	}
@@ -557,7 +552,7 @@ func measureGoTagGroup(ctx context.Context, group []goTagCandidate) ([]goTagColu
 	return columns, nil
 }
 
-func goAlignedTagSize(ctx context.Context, literal string, entryCount int, columns []goTagColumn) (int64, bool, error) {
+func goAlignedTagSize(ctx context.Context, literal string, entryCount int, columns []goTagColumn, align bool) (int64, bool, error) {
 	size := int64(2)
 	entryIndex := 0
 	changed := false
@@ -567,7 +562,7 @@ func goAlignedTagSize(ctx context.Context, literal string, entryCount int, colum
 		}
 		entryWidth := len(key) + 1 + len(value)
 		size += int64(entryWidth)
-		if entryIndex < entryCount-1 {
+		if entryIndex < entryCount-1 && align {
 			expectedGap := 1 + columns[entryIndex].width - entryWidth
 			if expectedGap < 1 {
 				return fmt.Errorf("invalid Go struct-tag alignment width")
@@ -576,8 +571,10 @@ func goAlignedTagSize(ctx context.Context, literal string, entryCount int, colum
 				changed = true
 			}
 			size += int64(expectedGap)
-		} else if gap != 0 {
-			return fmt.Errorf("unexpected trailing Go struct-tag whitespace")
+		} else if entryIndex < entryCount-1 {
+			size += int64(gap)
+		} else if gap > 0 {
+			changed = true
 		}
 		entryIndex++
 		return nil
@@ -591,8 +588,8 @@ func goAlignedTagSize(ctx context.Context, literal string, entryCount int, colum
 	return size, changed, nil
 }
 
-func buildAlignedGoTag(ctx context.Context, literal string, entryCount int, columns []goTagColumn) (string, bool, error) {
-	size, changed, err := goAlignedTagSize(ctx, literal, entryCount, columns)
+func buildAlignedGoTag(ctx context.Context, literal string, entryCount int, columns []goTagColumn, align bool) (string, bool, error) {
+	size, changed, err := goAlignedTagSize(ctx, literal, entryCount, columns, align)
 	if err != nil || !changed {
 		return "", changed, err
 	}
@@ -607,17 +604,7 @@ func buildAlignedGoTag(ctx context.Context, literal string, entryCount int, colu
 	aligned.Grow(int(size))
 	aligned.WriteByte('`')
 	entryIndex := 0
-	previousEntryWidth := 0
-	valid, err := walkGoTagEntries(ctx, literal, false, func(key, value string, _ int) error {
-		if entryIndex > 0 {
-			gap := 1 + columns[entryIndex-1].width - previousEntryWidth
-			if gap < 1 {
-				return fmt.Errorf("invalid Go struct-tag alignment width")
-			}
-			if err := writeGoTagSpaces(ctx, &aligned, gap); err != nil {
-				return err
-			}
-		}
+	valid, err := walkGoTagEntries(ctx, literal, false, func(key, value string, gap int) error {
 		if err := writeGoTagText(ctx, &aligned, key); err != nil {
 			return err
 		}
@@ -625,7 +612,17 @@ func buildAlignedGoTag(ctx context.Context, literal string, entryCount int, colu
 		if err := writeGoTagText(ctx, &aligned, value); err != nil {
 			return err
 		}
-		previousEntryWidth = len(key) + 1 + len(value)
+		if entryIndex < entryCount-1 {
+			if align {
+				gap = 1 + columns[entryIndex].width - (len(key) + 1 + len(value))
+				if gap < 1 {
+					return fmt.Errorf("invalid Go struct-tag alignment width")
+				}
+			}
+			if err := writeGoTagSpaces(ctx, &aligned, gap); err != nil {
+				return err
+			}
+		}
 		entryIndex++
 		return nil
 	})
