@@ -11,8 +11,10 @@ focused Go tests remain pending. No automated tests run or changed in this batch
 User also requested golangci-lint and tsgo integration investigation, clarified
 as product checks for users' projects, investigate first. The source assessment
 is complete at docs/research/2026-11-17-lint-typecheck-integration.md.
-No tools installed/executed/integrated. Optional companion processes, separate
-read-only CLI lint/typecheck commands on saved explicit roots are proposed.
+No tools installed/executed/integrated. D18 now requires language-neutral CLI
+operations corresponding to LSP capabilities. The earlier lint/typecheck command
+proposal is superseded by one diagnostics operation with different providers.
+Optional companions for saved explicit roots remain proposed.
 Single-binary exceptions, versions/config/discovery/diagnostic/process contracts
 need agreement. Unsaved LSP and autofixes are deferred proposals.
 
@@ -42,8 +44,8 @@ Guide: docs/verification/go-tags-2026-11-17.md.
 
 1. Await enhanced Go acceptance using docs/verification/go-tags-2026-11-17.md
    before adding/running focused Go tests.
-2. Product-tool investigation is delivered; do not implement lint/typecheck
-   without agreement on a bounded source plan. Cache/build-info writes need
+2. Product-tool investigation and D18 capability-oriented contract are delivered;
+   do not implement diagnostics/provider integration without a bounded source plan. Cache/build-info writes need
    explicit policy; noEmit alone does not establish a zero-write process.
 3. Other M07 languages remain proposed and require grammar/reference preflight.
 
@@ -77,3 +79,12 @@ Source106filesSHAf935db87080516938ffbe9e425a9adbb2584fbe2f746f1d7bc56d851f601477
 Root checksum/byte comparison and independent static package review passed
 (20outer/18payloadchecksums, source/toolchain/guide/helper/archive identity).
 Earlier accepted and Go candidate binary hashes rechecked unchanged.
+
+## CLI direction update
+
+D18 records the user requirement: capability-oriented language-neutral CLI.
+Contracts/research/roadmap now map proposed diagnostics FILE/workspace to LSP
+document/workspace diagnostics. Languages/context select providers. Current
+LSP pushes syntax diagnostics; no pull diagnostics/CLI diagnostics/capabilities
+command is implemented. Existing check/inspect remain documented conveniences.
+No source or artifacts changed in this documentation-only update.

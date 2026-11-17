@@ -119,6 +119,56 @@ This deliberately keeps input selection separate from formatting policy. Fixed d
 
 ## CLI contract
 
+### Capability-oriented direction — D18, 2026-11-17
+
+The user requires CLI operations to follow the LSP capability model across
+languages. Use language IDs and file/project context for selection; do not
+introduce language-specific or provider-specific subcommands. Linting and type
+checking are diagnostic providers behind one operation, rather than distinct
+public workflows tied to Go or TypeScript.
+
+LSP defines protocol requests/capabilities, not CLI command syntax. The mapping
+below is our proposed CLI design, not a claim that LSP standardizes these command
+names or that the new commands are already implemented:
+
+| CLI operation | LSP capability/reference | Delivery state |
+| --- | --- | --- |
+| `prettiest format FILE` | `textDocument/formatting` / `documentFormattingProvider` | Existing CLI + LSP path for supported languages |
+| `prettiest diagnostics FILE` | Document diagnostics; `textDocument/diagnostic` in pull-capable LSP | Proposed; current LSP only publishes syntax diagnostics |
+| `prettiest diagnostics --workspace DIR` | `workspace/diagnostic` with workspace diagnostic support | Proposed |
+| `prettiest capabilities --language ID` | Capability discovery, analogous to `initialize` negotiation | Proposed CLI inventory; LSP initialize already exists |
+| `prettiest check FILE_OR_DIR...` | CLI convenience that checks formatting without applying edits | Existing; keep formatting-only meaning |
+| `prettiest inspect FILE` | Project-specific syntax inspection; no standard LSP equivalent | Existing for supported own-CST languages |
+| `prettiest lsp` | Stateful stdio transport/lifecycle | Existing |
+
+Sources: LSP 3.17 [formatting definition](https://github.com/microsoft/language-server-protocol/blob/gh-pages/_specifications/lsp/3.17/language/formatting.md)
+and [document/workspace diagnostics definitions](https://github.com/microsoft/language-server-protocol/blob/gh-pages/_specifications/lsp/3.17/language/pullDiagnostics.md).
+
+Both frontends should invoke shared in-process capability implementations. The
+CLI does not need to start an LSP process or serialize a protocol request merely
+to format a file. Diagnostics providers may still require project-level inputs
+even for a file target; do not invent isolated-file support when a backend needs
+a workspace. Expose provider attribution using diagnostic `source`/`code`, rather
+than changing public commands per provider or language.
+
+Future machine-readable diagnostics should use the LSP diagnostic fields
+(`range`, `severity`, `code`, `source`, `message`) within file/document reports
+carrying URI and snapshot identity. Preserve the distinction between physical
+byte positions in the parser and UTF-16 positions at the LSP/machine-readable
+diagnostics boundary. Exact output/exit/status/position contracts remain part of the new diagnostics
+batch, not implicitly approved here. Existing CLI human diagnostic rendering
+and exit codes remain unchanged.
+
+Publish only supported capabilities for the relevant language and document or
+workspace context. Formatting support does not imply syntax inspection or
+project diagnostics; syntax diagnostics do not imply lint/type-check coverage.
+Lint and type-check providers serve the same diagnostics capability. A common
+capability model does not promise every LSP feature or silently enable missing pull
+diagnostics. Code actions, unsaved checker integration, companion-tool policy
+and new command implementation still need separate scope approval.
+
+### Existing invocation contract
+
 | Invocation | Behavior |
 | --- | --- |
 | `prettiest format FILE...` | Emit one file's formatted content to stdout; multiple files require --write to keep stdout unambiguous |

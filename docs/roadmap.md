@@ -74,6 +74,11 @@ These are explicit deferrals/candidates, not additional approved milestones. Add
 
 The user requested an investigation into golangci-lint and native TypeScript
 checks for users' projects. The [source-backed assessment](research/2026-11-17-lint-typecheck-integration.md)
-proposes separate saved-project CLI diagnostics before unsaved-buffer LSP work.
+proposes a shared diagnostics capability for saved projects before unsaved-buffer LSP work.
 Companion tools, configuration policy and product implementation are not yet
 approved; they are outside the current formatting milestones.
+
+D18 requires capability-oriented CLI operations shared across languages. The
+tooling proposal now exposes one `diagnostics` operation, with Go lint and native
+TypeScript type checking as providers. New command syntax/implementation and LSP
+pull diagnostics remain proposed; see the [CLI contract](milestones/00-contracts/contracts.md#capability-oriented-direction--d18-2026-11-17).

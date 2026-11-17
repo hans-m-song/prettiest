@@ -290,3 +290,9 @@
 
 - Final M07-T11 artifact: production5452813, clean package38c4c3b; dist/go-tags-2026-11-17/prettiest-darwin-arm64. Binarya0722b900d3817fbca74a2822576dbc6adc7badcf9008b4c1f48adabbc9d423d identical to manually checked preview; archive7f16f7747c4cb7eb2b93b8a248d9f44c2af0aad95e748b94c27ddc87cddbcd46; source106filesf935db87080516938ffbe9e425a9adbb2584fbe2f746f1d7bc56d851f601477b. Root + independent static artifact checks passed, all20outer/18payload hashes and archive bytes/paths. Earlier package binaries unchanged.
 - Tool research clarified that proposed read-only means no source autofixes, not proven zero writes: TypeScript incremental can write buildinfo with noEmit, so cache/output policy must be defined and verified in any approved integration slice. User Go acceptance and lint/typecheck source approval remain pending.
+
+## 2026-11-17 — capability-oriented CLI contract
+
+- User requires CLI standardized by LSP capabilities, without language-specific subcommands. D18 records direction; contracts/research/roadmap replace separate lint/typecheck command proposal with one diagnostics capability and providers selected by language/context. Proposed file/workspace mapping follows LSP3.17 textDocument/diagnostic and workspace/diagnostic; formatting remains textDocument/formatting.
+- CLI and LSP should share implementations without spawning LSP for ordinary CLI work. Provider attribution via source/code, supported-only capability reporting; check keeps formatting-only convenience, inspect remains project extension. Exact new syntax/output/exit/providers/process policies still require scoped approval. Current LSP push diagnostics do not imply pull implementation.
+- Documentation-only change. Source/artifacts unchanged; no builds/tests applicable. Git whitespace/local-link checks used.

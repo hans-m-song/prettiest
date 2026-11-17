@@ -4,12 +4,29 @@ Status: source-only investigation complete; product implementation is not
 approved. The user confirmed this concerns checks for users' projects, not
 development checks for this repository. No tools were installed or executed.
 
-## Recommendation
+## Recommendation — updated for D18
 
-Propose separate, read-only CLI diagnostics on explicit, saved project roots,
-using optional companion executables. Keep lint/type-check execution out of
-formatting requests and their LSP worker. Preserve `check` as formatting
-conformance; proposed names are `lint` and `typecheck`.
+Propose one language-neutral `diagnostics` capability for explicit saved files
+or project roots, with optional companion executables behind it. The user's
+subsequent direction (D18) supersedes the earlier separate `lint`/`typecheck`
+command proposal. A Go linter and a TypeScript type checker supply diagnostics
+through the same CLI/LSP contract; neither defines a public subcommand.
+
+Keep diagnostic execution out of formatting requests and their LSP worker.
+Preserve `check` as formatting conformance. Proposed examples, not implemented:
+
+```sh
+prettiest diagnostics file.go
+prettiest diagnostics --workspace ./project
+prettiest diagnostics --language typescript --workspace ./project
+```
+
+See the [capability-oriented CLI contract](../milestones/00-contracts/contracts.md#capability-oriented-direction--d18-2026-11-17).
+Document diagnostics correspond to `textDocument/diagnostic`; workspace
+diagnostics correspond to `workspace/diagnostic`. The current LSP publishes
+syntax diagnostics and does not yet implement these pull requests. CLI and LSP
+should share capability implementations, without requiring CLI-to-LSP process
+communication.
 
 This would extend the current self-contained product direction. The existing
 [decisions](../decisions.md), [contracts](../milestones/00-contracts/contracts.md)
@@ -82,7 +99,7 @@ Sources: [API command](https://github.com/microsoft/TypeScript/blob/68672025cc6f
 [API server](https://github.com/microsoft/TypeScript/blob/68672025cc6f01c845051d9f9b04200b0382942c/tsc/internal/api/server.go),
 [license](https://github.com/microsoft/TypeScript/blob/68672025cc6f01c845051d9f9b04200b0382942c/tsc/LICENSE).
 
-A proposed first `typecheck` adapter would invoke a pinned native compiler on an
+A proposed TypeScript diagnostics provider would invoke a pinned native compiler on an
 explicit saved project with emission disabled. Project configuration, standard
 libraries and module resolution are compiler concerns, distinct from formatting.
 Unsaved-buffer/LSP/API integration requires a later protocol/lifecycle design;
@@ -101,12 +118,14 @@ Sources: [noEmit](https://www.typescriptlang.org/tsconfig/noEmit.html),
 
 1. Agree optional companions versus strict single-binary checks. Keep all
    formatting self-contained regardless of the choice.
-2. Define separate read-only CLI command contracts, tool versions/discovery,
+2. Define one diagnostics CLI/LSP contract, tool versions/discovery,
    project roots/config handling, diagnostic mapping, exit statuses and bounded
    process cancellation/output. Missing tools should produce actionable errors,
    without automatic installation.
 3. Deliver saved-project Go linting, then native TypeScript type checking as
-   independently verifiable slices. Do not add auto-fixes or reuse `check`.
+   independently verifiable providers of the same `diagnostics` operation. Use
+   language ID or input/project context for selection. Do not add language/tool
+   subcommands, auto-fixes or change the meaning of `check`.
 4. Only then design unsaved-buffer LSP integration: separate scheduling and
    diagnostic ownership, exact document versions, overlays, cancellation and
    stale-result suppression. Saved-file output must not be presented as current
