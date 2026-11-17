@@ -296,3 +296,8 @@
 - User requires CLI standardized by LSP capabilities, without language-specific subcommands. D18 records direction; contracts/research/roadmap replace separate lint/typecheck command proposal with one diagnostics capability and providers selected by language/context. Proposed file/workspace mapping follows LSP3.17 textDocument/diagnostic and workspace/diagnostic; formatting remains textDocument/formatting.
 - CLI and LSP should share implementations without spawning LSP for ordinary CLI work. Provider attribution via source/code, supported-only capability reporting; check keeps formatting-only convenience, inspect remains project extension. Exact new syntax/output/exit/providers/process policies still require scoped approval. Current LSP push diagnostics do not imply pull implementation.
 - Documentation-only change. Source/artifacts unchanged; no builds/tests applicable. Git whitespace/local-link checks used.
+
+## 2026-11-17 — public lint naming and CLI inventory
+
+- User approves lint as the developer-facing name; diagnostics remains the shared/LSP capability. Updated D18, contracts, research examples and roadmap so no public diagnostics/typecheck command is proposed.
+- Verified current subcommands/flags against cmd/prettiest/main.go and format.go. Recorded full review inventory for format/check/inspect/lsp plus proposed lint/capabilities, saved-file versus workspace modes, flag placement and proposed lint exits. New flags/output/exit/provider contracts remain source-plan proposals. No source/artifact changes or tests/builds; documentation checks only.

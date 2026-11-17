@@ -13,7 +13,8 @@ as product checks for users' projects, investigate first. The source assessment
 is complete at docs/research/2026-11-17-lint-typecheck-integration.md.
 No tools installed/executed/integrated. D18 now requires language-neutral CLI
 operations corresponding to LSP capabilities. The earlier lint/typecheck command
-proposal is superseded by one diagnostics operation with different providers.
+proposal is superseded by one diagnostics capability with different providers.
+The user subsequently approved lint as its public CLI name (D18).
 Optional companions for saved explicit roots remain proposed.
 Single-binary exceptions, versions/config/discovery/diagnostic/process contracts
 need agreement. Unsaved LSP and autofixes are deferred proposals.
@@ -83,8 +84,15 @@ Earlier accepted and Go candidate binary hashes rechecked unchanged.
 ## CLI direction update
 
 D18 records the user requirement: capability-oriented language-neutral CLI.
-Contracts/research/roadmap now map proposed diagnostics FILE/workspace to LSP
-document/workspace diagnostics. Languages/context select providers. Current
+Contracts/research/roadmap now map proposed lint FILE/workspace to LSP
+document/workspace diagnostics. The public name is lint; diagnostics remains
+the internal/LSP capability name. Languages/context select providers. Current
 LSP pushes syntax diagnostics; no pull diagnostics/CLI diagnostics/capabilities
 command is implemented. Existing check/inspect remain documented conveniences.
 No source or artifacts changed in this documentation-only update.
+
+CLI inventory is recorded for review in contracts.md#cli-surface-for-review.
+Existing format/check/inspect/lsp flags verified against source. Proposed lint
+uses saved FILE... or --workspace DIR, --language ID and --json; capabilities
+uses optional --language ID/--json. No new command implementation. Flag/output/
+exit details remain proposals; user requested overview, not source execution.

@@ -127,6 +127,11 @@ introduce language-specific or provider-specific subcommands. Linting and type
 checking are diagnostic providers behind one operation, rather than distinct
 public workflows tied to Go or TypeScript.
 
+The user subsequently approved `lint` as that operation's public CLI name.
+Retain diagnostics terminology in the shared implementation/LSP, while choosing
+familiar command names for developer experience. There is no separate public
+`diagnostics` or `typecheck` command in the proposed surface.
+
 LSP defines protocol requests/capabilities, not CLI command syntax. The mapping
 below is our proposed CLI design, not a claim that LSP standardizes these command
 names or that the new commands are already implemented:
@@ -134,8 +139,8 @@ names or that the new commands are already implemented:
 | CLI operation | LSP capability/reference | Delivery state |
 | --- | --- | --- |
 | `prettiest format FILE` | `textDocument/formatting` / `documentFormattingProvider` | Existing CLI + LSP path for supported languages |
-| `prettiest diagnostics FILE` | Document diagnostics; `textDocument/diagnostic` in pull-capable LSP | Proposed; current LSP only publishes syntax diagnostics |
-| `prettiest diagnostics --workspace DIR` | `workspace/diagnostic` with workspace diagnostic support | Proposed |
+| `prettiest lint FILE` | Document diagnostics; `textDocument/diagnostic` in pull-capable LSP | Proposed; current LSP only publishes syntax diagnostics |
+| `prettiest lint --workspace DIR` | `workspace/diagnostic` with workspace diagnostic support | Proposed |
 | `prettiest capabilities --language ID` | Capability discovery, analogous to `initialize` negotiation | Proposed CLI inventory; LSP initialize already exists |
 | `prettiest check FILE_OR_DIR...` | CLI convenience that checks formatting without applying edits | Existing; keep formatting-only meaning |
 | `prettiest inspect FILE` | Project-specific syntax inspection; no standard LSP equivalent | Existing for supported own-CST languages |
@@ -166,6 +171,59 @@ Lint and type-check providers serve the same diagnostics capability. A common
 capability model does not promise every LSP feature or silently enable missing pull
 diagnostics. Code actions, unsaved checker integration, companion-tool policy
 and new command implementation still need separate scope approval.
+
+### CLI surface for review
+
+This inventory combines implemented commands with proposed `lint` and
+`capabilities`. New flags/output/exit semantics below remain proposals for a
+bounded implementation plan; listing them does not add executable behavior.
+
+```text
+prettiest format [--language ID] [--stdin-filepath PATH] [--force] [FILE]
+prettiest format --write [--language ID] [--force] PATH...
+prettiest check [--language ID] [--stdin-filepath PATH] [--force] [PATH...]
+prettiest lint [--language ID] [--json] (FILE... | --workspace DIR)
+prettiest capabilities [--language ID] [--json]
+prettiest inspect [--language ID] [--json | --summary] [--incremental] [--previous PATH]... [FILE]
+prettiest lsp [--stdio]
+prettiest --help
+prettiest COMMAND --help
+```
+
+- Put flags before path operands, matching the current Go flag parser.
+- `--language ID` explicitly selects a language; otherwise supported filename
+  inference applies. Future lint workspace selection needs its own context and
+  provider contract; do not imply every checker can process an isolated file.
+- `format`, `check` and `inspect` read stdin when no file/path is supplied.
+  `--stdin-filepath` supplies filename/language/exclusion context for formatting
+  and checking, without reading that path. It cannot accompany file operands.
+  Inspection stdin requires an explicit language ID.
+- Stdout formatting accepts one file. Batch/directory formatting requires
+  `--write`; it is unavailable on stdin and never accompanies `check`.
+- `--force` only bypasses built-in `.git`/`node_modules` exclusions for format
+  and check; it does not bypass diagnostics, resource guards or write safety.
+- Proposed `lint FILE...` targets saved files; `lint --workspace DIR` requests
+  whole-project diagnostics. Keep these modes mutually exclusive initially.
+  Stdin/unsaved linting is later overlay/LSP work, not an implied initial flag.
+- Human-readable output is the default. `--json` is implemented on inspection
+  and proposed for lint/capability output; it is not a global formatting flag.
+- `inspect` defaults to a tree; `--summary` and `--json` are mutually exclusive.
+  `--incremental` captures fresh parser counters. Repeated `--previous PATH`
+  accepts up to 16 prior snapshots, oldest first, and selects incremental reuse.
+  Current inspection/reuse supports JSON only, independently of Go formatting.
+- `lsp` accepts no file operands; stdio is the only supported transport and is
+  already the default. Advertise implemented capabilities only.
+- No style/config flags, generic auto-fix switch or language/tool subcommands
+  are introduced. Lint provider configuration/discovery remains a separate
+  decision from deferred formatter settings.
+
+Existing format/check exits remain: 0 success, 1 only for formatting differences
+under check, 2 for invalid input/operational failure. Proposed lint exits are
+0 for no findings, 1 for findings (including syntax/type errors), 2 for usage or
+operational failure, including an unavailable required provider. Severity
+thresholds, partial-provider runs, JSON schema and precise workspace selection
+still belong in its approved source contract. Inspection can emit a recovered
+tree, but currently exits 2 when syntax diagnostics are present.
 
 ### Existing invocation contract
 

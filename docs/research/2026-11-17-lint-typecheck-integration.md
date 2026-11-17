@@ -9,16 +9,18 @@ development checks for this repository. No tools were installed or executed.
 Propose one language-neutral `diagnostics` capability for explicit saved files
 or project roots, with optional companion executables behind it. The user's
 subsequent direction (D18) supersedes the earlier separate `lint`/`typecheck`
-command proposal. A Go linter and a TypeScript type checker supply diagnostics
-through the same CLI/LSP contract; neither defines a public subcommand.
+command proposal. The user approved `lint` as the public name for the shared
+diagnostics capability. A Go linter and a TypeScript type checker supply
+diagnostics through the same CLI/LSP contract; neither defines a language- or
+provider-specific subcommand.
 
 Keep diagnostic execution out of formatting requests and their LSP worker.
 Preserve `check` as formatting conformance. Proposed examples, not implemented:
 
 ```sh
-prettiest diagnostics file.go
-prettiest diagnostics --workspace ./project
-prettiest diagnostics --language typescript --workspace ./project
+prettiest lint file.go
+prettiest lint --workspace ./project
+prettiest lint --language typescript --workspace ./project
 ```
 
 See the [capability-oriented CLI contract](../milestones/00-contracts/contracts.md#capability-oriented-direction--d18-2026-11-17).
@@ -123,7 +125,7 @@ Sources: [noEmit](https://www.typescriptlang.org/tsconfig/noEmit.html),
    process cancellation/output. Missing tools should produce actionable errors,
    without automatic installation.
 3. Deliver saved-project Go linting, then native TypeScript type checking as
-   independently verifiable providers of the same `diagnostics` operation. Use
+   independently verifiable providers of the same public `lint` operation. Use
    language ID or input/project context for selection. Do not add language/tool
    subcommands, auto-fixes or change the meaning of `check`.
 4. Only then design unsaved-buffer LSP integration: separate scheduling and

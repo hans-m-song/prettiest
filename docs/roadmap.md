@@ -79,6 +79,6 @@ Companion tools, configuration policy and product implementation are not yet
 approved; they are outside the current formatting milestones.
 
 D18 requires capability-oriented CLI operations shared across languages. The
-tooling proposal now exposes one `diagnostics` operation, with Go lint and native
-TypeScript type checking as providers. New command syntax/implementation and LSP
+tooling proposal now exposes the diagnostics capability as one public `lint`
+operation, with Go lint and native TypeScript type checking as providers. New flag/output contracts, implementation and LSP
 pull diagnostics remain proposed; see the [CLI contract](milestones/00-contracts/contracts.md#capability-oriented-direction--d18-2026-11-17).
