@@ -1,38 +1,54 @@
 # Current handoff
-Updated:2026-11-17.
+Updated: 2026-11-17.
 
-User accepted the available source6c616f0 overnight slices, not unfinished parent
-milestones, and requests TOML,YAML,Go,Swift,Markdown(codeblocks),JSX,HTML,CSS.
-No new deadline specified. Accepted protection now passes:17new test functions
-in5files; full go test ./...; all99acceptedsourceinputs unchanged. No production
-defects found. Source+tests checkpoint being committed before new Go changes.
+## Active scope
 
-User explicitly approved Go formatting first after architecture recommendation.
-M07-T01 is the approved next source batch; other languages tracked in M07 folder.
-Use project-workflow/delegated-implementation skills (read); codebase-design
-also read. Only root edits .agents. Protected/env paths remain offlimits.
+The user accepted the available overnight source 6c616f0 and requested TOML,
+YAML, Go, Swift, Markdown with codeblocks, JSX, HTML and CSS. No new deadline.
+The user explicitly approved Go formatting first. M07-T01 implementation and
+controlled manual verification are complete; source checkpoint f443e41 is committed; packaging is next.
+User acceptance of Go and its focused protection tests remain pending.
 
-Go source contract: closed languages.ResolveFormatting(languageID,path) helper,
-ownCST languages.Lookup unchanged; JSON path unchanged, native Go private AST/
-canonical gofmt policy. No Go inspect/incremental yet; FormatSnapshot Go nilcache.
-CLI files/stdin/check/write/directory andLSP unsaved buffers. Completefiles accepted
-by selectedstdlibparser, nottypechecking/fullspecvalidation/fragments/goimports.
-Nativecalls noctx interrupt; no detached goroutines. Source8MiB/AST250knodes/depth256/
-output128MiB guards. ParseFile with supplied source SkipObjectResolution/comments;
-canonicalformat.Node boundedwriter. Diagnosephysicalbyteoffsets, ignoreadjusted
-//line positions. Preservewholeinvalidinput/noedits/writes. FixedGo policy,
-actualbuildtoolchainrecorded. Sourcebatchtests notpermitteduntilGoaccepted;
-build/vet/manual/source reviewallowed. Commit acceptedprotectionfirst.
+## Accepted protection
 
-Artifacts for acceptedJSON6c remain in dist/overnight-2026-11-17 unchanged.
-Accepted baseline/source/hash details are in delivery andacceptance records.
-Taskfiles own status. Currentbranchovernight/2026-11-17; master48d93b9accepted.
-Remaining broaderM03TS/GLR/scanner/printer andM04scannertreework unfinished;
-M06broadrelease unfinished; M02 accepted/protected complete for scopedJSON.
+Commit a4fd87c adds 17 test functions in five files for the accepted parser,
+compiler and LSP slices. Full go test ./... passed before Go production changes.
+All 99 accepted manifest source inputs were unchanged at that checkpoint.
+M02 scoped JSON is accepted/protected; unfinished M03/M04/M06 parent work is open.
 
-Next: implement approvedGo slice; reviewer; newpreview+manualguide foruser.
-Then awaitacceptance beforeGo tests. Othernative languages require pinned
-grammar preflight and scoped implementation, not guessedwhitespaceprinters.
-Allworkerprotectionassignments done; M07scribe done. Root owns integration/docs.
-Go cache /Volumes/Data/cache/prettiest-go-build tmp /Volumes/Data/tmp/prettiest-go;
-GOENVoff,GOWORKoff,GOTOOLCHAINlocal,CGO0. No externalmessages/push/install.
+## Go candidate
+
+Closed languages.ResolveFormatting selection feeds CLI and LSP; Lookup remains
+JSON-only CST. Go uses a private native AST and canonical Go 1.27.1 formatting,
+no subprocess, type check, goimports, fragments, inspection or parse cache.
+Malformed input is preserved; CLI writes/LSP edits are blocked.
+Source 8 MiB, postparse AST 250k nodes/depth 256, final output 128 MiB.
+Native calls are not preemptible; native allocations can precede our guards,
+including lexer errors and format.Node grouped-import buffer/reparse.
+Do not claim a hard heap/cancellation bound.
+Physical diagnostic positions ignore //line adjustments. Conversion caps 256
+errors and uses a context-checked single scan after an independent review fix.
+
+Whole-module build/vet and manual CLI/LSP walkthrough passed; independent
+source review closed with no remaining findings. Source is frozen.
+No automated tests run or changed on unaccepted Go source.
+Guide: docs/verification/go-format-2026-11-17.md.
+Task: docs/milestones/07-language-support/M07-T01-go-format.md.
+Preview binary: bin/prettiest-go. Preserve the accepted overnight package.
+
+## Next actions
+
+1. Produce a separate M07 package from clean committed source f443e41 (plus documentation checkpoint).
+2. Present Go candidate + direct verification guide for user acceptance.
+3. After acceptance, add focused Go tests; do not run tests before it.
+4. Other language tasks remain proposed; pinned grammar/reference feasibility
+   audits precede bounded implementation plans. Do not fake whitespace support.
+
+## Working rules
+
+Only root edits .agents. Use project-workflow and delegated-implementation skills.
+Do not read protected/env/credential paths. Keep tracking local.
+Go cache /Volumes/Data/cache/prettiest-go-build, tmp /Volumes/Data/tmp/prettiest-go;
+GOENV/GOWORK off, GOTOOLCHAIN local, CGO 0.
+Branch overnight/2026-11-17; accepted master remains 48d93b9.
+No push, external messages or install authorized.

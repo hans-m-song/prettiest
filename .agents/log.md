@@ -259,3 +259,12 @@
 - User explicitly accepts available6c616f0 slices while continuing real-world checks. This permits focused tests; no unfinished parent milestone is deemed complete. Added17focusedtestfunctions in5newfiles; full go test ./... passed. All99acceptedmanifestinputs hash-identical; no productionchanges.
 - User requests TOML,YAML,Go,Swift,Markdownwithcodeblocks,JSX,HTML,CSS. M07localtaskfolder tracksall8 plusfences andownGoCSTseparately. UserasksGoarchitecturalfit; sourceaudit confirmsFormat result+optionalparsecache supports aclosedbackend. UserexplicitlyapprovesGo formatting first usingstdlibcanonicalgofmt, noexternalprocess; ownCSTinspection/incrementallater.
 - FirstGo sourcebatch nowapproved: sharedformatresult/selection, nativeprivateGoAST, CLI+LSP, erroridentity/noedit, fixedgofmtpolicy. Selection helper languages.ResolveFormatting centralizesnames/extensions whileLookupretainsonlyownCSTtables, keepingfiles.Expandinterfaceunchanged. No plugin/generalcacheframework. Nativecallsnotpreemptible; finiteinput/AST/outputguards, physicaloffsetsfor//line, contextchecks; noorphanworkgoroutines. NewGosourcewillusebuild/vet/manual/source-reviewonly, noautomatedtests untilaccepted.
+
+## 2026-11-17 — Go formatting candidate
+
+- Approved M07-T01 implemented through the native Go 1.27.1 parser/formatter with a closed formatting selector. CLI and LSP share results; own CST Lookup remains JSON-only and Go snapshots return no cache.
+- Independent source review closed a diagnostic amplification issue: retain at most 256 errors before conversion, check context, and map physical positions in one source scan. Native parse/formatter allocations and cancellation remain explicitly limited guarantees.
+- Root build, gofmt, whitespace and controlled manual CLI/LSP sessions passed. Mixed JSON/Go check/write/check, same-toolchain gofmt comparison, malformed byte preservation, physical //line positions, unsupported IDs/inspection and unsaved LSP malformed no-edit/shutdown were observed. No automated tests run or changed for unaccepted Go.
+- Guide and M07 task carry evidence and pending acceptance. Worker build/vet result, source checkpoint and separate package are next; accepted overnight artifacts are preserved.
+
+- Freeze confirmation: whole-module go build ./... and go vet ./... passed; strict JSON table SHA e328ffbe3497262a4161589df39bcd0922df803abaef48b8988fe9efe53eec1d unchanged. No test-file diff from a4fd87c.
