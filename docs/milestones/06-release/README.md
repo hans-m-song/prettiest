@@ -12,6 +12,7 @@ Package and validate the standalone CLI/LSP binary. VS Code extension delivery i
 
 - [M06-T01: Measure and tune representative workloads](M06-T01-performance.md)
 - [M06-T02: Package and review the release candidate](M06-T02-packaging-and-review.md)
+- [M06-T03: Deliver the agreed CLI operation contract](M06-T03-cli-contract.md)
 
 Apply the [batch gates](../../roadmap.md#ordering-and-gates). Task files own detailed status and evidence.
 

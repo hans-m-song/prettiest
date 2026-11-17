@@ -15,7 +15,11 @@ diagnostics through the same CLI/LSP contract; neither defines a language- or
 provider-specific subcommand.
 
 Keep diagnostic execution out of formatting requests and their LSP worker.
-Preserve `check` as formatting conformance. Proposed examples, not implemented:
+D19 supersedes the separate check command: report-only format itself returns 1
+when changes would be made. Lint reports findings without source changes unless
+`--fix` is explicitly supplied. Fix delivery needs its own provider/write-safety
+contract; the first provider slice can remain reporting-only.
+Proposed examples, not implemented:
 
 ```sh
 prettiest lint file.go
@@ -121,13 +125,15 @@ Sources: [noEmit](https://www.typescriptlang.org/tsconfig/noEmit.html),
 1. Agree optional companions versus strict single-binary checks. Keep all
    formatting self-contained regardless of the choice.
 2. Define one diagnostics CLI/LSP contract, tool versions/discovery,
-   project roots/config handling, diagnostic mapping, exit statuses and bounded
+   project roots/config handling, diagnostic mapping, the agreed D19 exit statuses and bounded
    process cancellation/output. Missing tools should produce actionable errors,
    without automatic installation.
 3. Deliver saved-project Go linting, then native TypeScript type checking as
    independently verifiable providers of the same public `lint` operation. Use
    language ID or input/project context for selection. Do not add language/tool
-   subcommands, auto-fixes or change the meaning of `check`.
+   subcommands or apply fixes implicitly. D19's future `--fix` mode requires a
+   separately scoped implementation after fix eligibility and write safety are
+   defined; its interface approval does not install/execute upstream fix tools.
 4. Only then design unsaved-buffer LSP integration: separate scheduling and
    diagnostic ownership, exact document versions, overlays, cancellation and
    stale-result suppression. Saved-file output must not be presented as current

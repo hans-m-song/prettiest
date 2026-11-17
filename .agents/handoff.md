@@ -88,7 +88,8 @@ Contracts/research/roadmap now map proposed lint FILE/workspace to LSP
 document/workspace diagnostics. The public name is lint; diagnostics remains
 the internal/LSP capability name. Languages/context select providers. Current
 LSP pushes syntax diagnostics; no pull diagnostics/CLI diagnostics/capabilities
-command is implemented. Existing check/inspect remain documented conveniences.
+command is implemented. Inspect remains a project-specific tool. D19 now
+removes check from the target, while existing binaries still implement it.
 No source or artifacts changed in this documentation-only update.
 
 CLI inventory is recorded for review in contracts.md#cli-surface-for-review.
@@ -96,3 +97,15 @@ Existing format/check/inspect/lsp flags verified against source. Proposed lint
 uses saved FILE... or --workspace DIR, --language ID and --json; capabilities
 uses optional --language ID/--json. No new command implementation. Flag/output/
 exit details remain proposals; user requested overview, not source execution.
+
+## Agreed CLI operation policy — D19
+
+User explicitly selected report-only defaults with meaningful exits; source
+changes require format --write or lint --fix. Format without write returns1
+for would-change, write returns0 on success; lint returns1 for findings; fix
+returns1 if findings remain afterward. Usage/operational errors2; malformed
+formatting preserves input with2. No separate check command/flag in target.
+D18/D19 contracts/research/roadmap reconciled; M06-T03 tracks migration.
+This turn records the design, not source edits, lint tool installation or fix
+execution. Format output/batch/stdin and provider/fix contracts still need a
+bounded source plan. Existing check-based guides describe retained artifacts.

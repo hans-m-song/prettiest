@@ -301,3 +301,9 @@
 
 - User approves lint as the developer-facing name; diagnostics remains the shared/LSP capability. Updated D18, contracts, research examples and roadmap so no public diagnostics/typecheck command is proposed.
 - Verified current subcommands/flags against cmd/prettiest/main.go and format.go. Recorded full review inventory for format/check/inspect/lsp plus proposed lint/capabilities, saved-file versus workspace modes, flag placement and proposed lint exits. New flags/output/exit/provider contracts remain source-plan proposals. No source/artifact changes or tests/builds; documentation checks only.
+
+## 2026-11-17 — agreed report-only exits and explicit modifications
+
+- User approves D19: format without write reports would-change with1, explicit --write permits formatting writes and returns0 on success. Lint reports findings with1, explicit --fix permits supported fixes and returns1 when findings remain. Usage/operational failure2, malformed formatting unchanged with2. Separate check command/flag redundant in target; previous default-write and check-wrapper alternatives not selected.
+- Canonical decisions/contracts/research/roadmap updated. New M06-T03 tracks future CLI migration, separating agreed behavior from concrete stdout/batch/stdin/provider/fix design and source authorization. Existing binaries/artifacts/README quickstart retain previous interface; no source, tests or binaries changed.
+- Only documentation whitespace/relative-link checks apply. EnhancedGo acceptance and toolintegration approval remain pending.

@@ -82,3 +82,10 @@ D18 requires capability-oriented CLI operations shared across languages. The
 tooling proposal now exposes the diagnostics capability as one public `lint`
 operation, with Go lint and native TypeScript type checking as providers. New flag/output contracts, implementation and LSP
 pull diagnostics remain proposed; see the [CLI contract](milestones/00-contracts/contracts.md#capability-oriented-direction--d18-2026-11-17).
+
+D19 is agreed: no source modifications without `format --write` or `lint --fix`;
+report-only format returns 1 for would-change and lint returns 1 for findings.
+The target has no separate check command or flag. Existing binaries still use
+the earlier interface. [M06-T03](milestones/06-release/M06-T03-cli-contract.md)
+tracks the migration; concrete output/provider/fix contracts and bounded source
+approval remain next.

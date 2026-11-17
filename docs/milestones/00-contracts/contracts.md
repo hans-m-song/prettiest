@@ -138,11 +138,10 @@ names or that the new commands are already implemented:
 
 | CLI operation | LSP capability/reference | Delivery state |
 | --- | --- | --- |
-| `prettiest format FILE` | `textDocument/formatting` / `documentFormattingProvider` | Existing CLI + LSP path for supported languages |
+| `prettiest format FILE` | `textDocument/formatting` / `documentFormattingProvider` | Existing engine; D19 report-only exit change pending |
 | `prettiest lint FILE` | Document diagnostics; `textDocument/diagnostic` in pull-capable LSP | Proposed; current LSP only publishes syntax diagnostics |
 | `prettiest lint --workspace DIR` | `workspace/diagnostic` with workspace diagnostic support | Proposed |
 | `prettiest capabilities --language ID` | Capability discovery, analogous to `initialize` negotiation | Proposed CLI inventory; LSP initialize already exists |
-| `prettiest check FILE_OR_DIR...` | CLI convenience that checks formatting without applying edits | Existing; keep formatting-only meaning |
 | `prettiest inspect FILE` | Project-specific syntax inspection; no standard LSP equivalent | Existing for supported own-CST languages |
 | `prettiest lsp` | Stateful stdio transport/lifecycle | Existing |
 
@@ -160,9 +159,9 @@ Future machine-readable diagnostics should use the LSP diagnostic fields
 (`range`, `severity`, `code`, `source`, `message`) within file/document reports
 carrying URI and snapshot identity. Preserve the distinction between physical
 byte positions in the parser and UTF-16 positions at the LSP/machine-readable
-diagnostics boundary. Exact output/exit/status/position contracts remain part of the new diagnostics
-batch, not implicitly approved here. Existing CLI human diagnostic rendering
-and exit codes remain unchanged.
+diagnostics boundary. D19 below owns the agreed exit semantics. Output schema,
+position rendering and provider contracts still need a bounded source plan.
+Existing binaries retain their earlier behavior until that plan is implemented.
 
 Publish only supported capabilities for the relevant language and document or
 workspace context. Formatting support does not imply syntax inspection or
@@ -172,17 +171,47 @@ capability model does not promise every LSP feature or silently enable missing p
 diagnostics. Code actions, unsaved checker integration, companion-tool policy
 and new command implementation still need separate scope approval.
 
+### Explicit modifications and exit semantics — D19, 2026-11-17
+
+The user approved this behavior after comparing CLI patterns:
+
+| Operation | Source-file modifications | Exit semantics |
+| --- | --- | --- |
+| `format PATH...` | None | 0 if already formatted, 1 if formatting would change |
+| `format --write PATH...` | Apply completed valid formatting results | 0 on success, including when files change |
+| `lint PATH...` / workspace mode | None | 0 with no findings, 1 with findings |
+| `lint --fix PATH...` / workspace mode | Apply supported fixes | 0 if no findings remain, 1 if findings remain after fixes |
+
+Usage/operational failures return 2; malformed input prevents formatting and
+returns 2. Syntax/type findings under lint are findings (1), independently of
+the formatter's inability to produce a valid result (2). An operational failure
+takes precedence over findings in a mixed run.
+
+No separate public `check` command, `--check` flag or nested `check` mode is
+needed in the target interface. Report-only formatting already supplies its
+useful exit status. `--write` and `--fix` are explicit permission to change
+source files for their respective operations; they do not enable each other.
+Formatting and linting remain distinct operations.
+
+The default-write formatter discussed as an alternative was not selected.
+Never infer permission to change source from the presence of paths or from a
+nonzero exit status. Companion-tool caches/build-info need their own policy;
+"no source modifications" is not a verified zero-filesystem-write guarantee.
+
+These semantics are agreed; no source migration, lint/fix backend or new
+artifact is delivered by this documentation update. Track the migration in
+[M06-T03](../06-release/M06-T03-cli-contract.md).
+
 ### CLI surface for review
 
-This inventory combines implemented commands with proposed `lint` and
-`capabilities`. New flags/output/exit semantics below remain proposals for a
-bounded implementation plan; listing them does not add executable behavior.
+This target inventory includes the agreed D18/D19 behavior and proposed input
+syntax. `lint`, `--fix` and `capabilities` are not implemented. Existing
+formatting still uses its earlier exits until the M06-T03 source migration.
 
 ```text
-prettiest format [--language ID] [--stdin-filepath PATH] [--force] [FILE]
+prettiest format [--language ID] [--stdin-filepath PATH] [--force] [PATH...]
 prettiest format --write [--language ID] [--force] PATH...
-prettiest check [--language ID] [--stdin-filepath PATH] [--force] [PATH...]
-prettiest lint [--language ID] [--json] (FILE... | --workspace DIR)
+prettiest lint [--fix] [--language ID] [--json] (FILE... | --workspace DIR)
 prettiest capabilities [--language ID] [--json]
 prettiest inspect [--language ID] [--json | --summary] [--incremental] [--previous PATH]... [FILE]
 prettiest lsp [--stdio]
@@ -194,14 +223,16 @@ prettiest COMMAND --help
 - `--language ID` explicitly selects a language; otherwise supported filename
   inference applies. Future lint workspace selection needs its own context and
   provider contract; do not imply every checker can process an isolated file.
-- `format`, `check` and `inspect` read stdin when no file/path is supplied.
+- Current `format` and `inspect` read stdin when no file/path is supplied.
   `--stdin-filepath` supplies filename/language/exclusion context for formatting
-  and checking, without reading that path. It cannot accompany file operands.
+  without reading that path. It cannot accompany file operands.
   Inspection stdin requires an explicit language ID.
-- Stdout formatting accepts one file. Batch/directory formatting requires
-  `--write`; it is unavailable on stdin and never accompanies `check`.
+- Current stdout formatting accepts one file. The target report-only formatter
+  must support batch/directory reporting without writing; exact stdout/stderr
+  rendering and stdin behavior need a concrete migration plan. `--write` still
+  requires file/directory operands and cannot write stdin back to a file.
 - `--force` only bypasses built-in `.git`/`node_modules` exclusions for format
-  and check; it does not bypass diagnostics, resource guards or write safety.
+  and does not bypass diagnostics, resource guards or write safety.
 - Proposed `lint FILE...` targets saved files; `lint --workspace DIR` requests
   whole-project diagnostics. Keep these modes mutually exclusive initially.
   Stdin/unsaved linting is later overlay/LSP work, not an implied initial flag.
@@ -213,19 +244,21 @@ prettiest COMMAND --help
   Current inspection/reuse supports JSON only, independently of Go formatting.
 - `lsp` accepts no file operands; stdio is the only supported transport and is
   already the default. Advertise implemented capabilities only.
-- No style/config flags, generic auto-fix switch or language/tool subcommands
-  are introduced. Lint provider configuration/discovery remains a separate
-  decision from deferred formatter settings.
+- No style/config flags or language/tool subcommands are introduced. `--fix`
+  belongs only to lint; provider fix eligibility, verification and write safety
+  require a dedicated implementation contract. Lint provider configuration and
+  discovery remain separate from deferred formatter settings.
 
-Existing format/check exits remain: 0 success, 1 only for formatting differences
-under check, 2 for invalid input/operational failure. Proposed lint exits are
-0 for no findings, 1 for findings (including syntax/type errors), 2 for usage or
-operational failure, including an unavailable required provider. Severity
-thresholds, partial-provider runs, JSON schema and precise workspace selection
-still belong in its approved source contract. Inspection can emit a recovered
-tree, but currently exits 2 when syntax diagnostics are present.
+D19 owns the target exits. Severity selection, partial-provider runs, JSON
+schema, precise workspace selection and fix/write behavior still need their
+source contracts. Inspection can emit a recovered tree, but currently exits 2
+when syntax diagnostics are present.
 
-### Existing invocation contract
+### Delivered-candidate invocation contract — migration pending
+
+The following describes existing binaries and retained verification artifacts.
+D19 supersedes their separate check command and report-only format exit status
+for future implementation; do not treat this historical behavior as the target.
 
 | Invocation | Behavior |
 | --- | --- |
