@@ -1,7 +1,7 @@
 # M07-T11: Align Go struct-tag entries
 
-- Status: R3 leading-separator correction implemented/source-reviewed/manually
-  verified and delivered in bin on 2026-11-17; user acceptance pending.
+- Status: complete for the scoped positional columns and boundary cleanup;
+  accepted and protected on 2026-11-17.
   R2 removed final separator spaces but skipped tags before their first entry.
 - Priority: P1, directly after the Go formatting candidate.
 - Depends on: M07-T01's existing Go formatting entry point.
@@ -232,6 +232,7 @@ Current [R2 verification guide](../../verification/go-tag-whitespace-2026-11-17.
   the prior `bin/prettiest` in `bin/archive/prettiest-before-r2-43e617f57fedc1c6bd5c34d4d79fe949ac9cb565805319f2b4bf4bca81dfbf87`,
   verified that backup, and atomically promoted identical package bytes.
   The promoted binary's screenshot-example stdout matched expected bytes.
+
 - Unrelated root `.DS_Store` remains untracked and untouched. Older dist builds
   remain retained; no verified build was produced outside bin in this batch.
 
@@ -296,3 +297,20 @@ the corrected batch is accepted.
   `bin/archive/prettiest-before-r3-4656ae184620b9106ba74f347c0e17a09a1a1c3d3bc8c617fc62f2d35e244242`
   and atomically promoted the verified package bytes to `bin/prettiest`.
   The promoted binary's screenshot-example stdout matched expected bytes.
+
+## Acceptance and focused protection — 2026-11-17
+
+The user accepted the current R3 build with "looks good". The
+[acceptance record](../../verification/acceptance-2026-11-17.md) identifies
+source `547609a` and the accepted executable. Historical R1/R2/R3 source-phase
+records above retain their original pending-acceptance statements.
+
+New tests through shared `Format`/`FormatSnapshot` and the existing in-process
+LSP harness assert exact positional columns with differing/repeated keys and
+ragged rows; leading/trailing separator removal; quoted values/escapes and
+singleton internal/zero gaps; conservative ineligible tags and group boundaries;
+and repeat-formatting stability. CLI tests protect report-only selection,
+safe writes and error status independently of the tag printer.
+
+The targeted packages and full `go test ./...` passed. Production code and
+`bin/prettiest` are unchanged; no new build or performance result is implied.

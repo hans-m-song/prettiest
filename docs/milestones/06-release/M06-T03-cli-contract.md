@@ -1,8 +1,8 @@
 # M06-T03: Deliver the agreed CLI operation contract
 
 - Priority: P1.
-- Status: format-only source migration implemented as a candidate on 2026-11-17;
-  user acceptance pending. Lint/fix/capability-discovery source remains unapproved.
+- Status: format-only migration complete, accepted and protected on 2026-11-17.
+  The task remains partial: lint/fix/capability-discovery source is unapproved.
 - Dependencies: existing shared format/file-selection/write engine (M01/M02).
   Does not require unfinished TypeScript or incremental parser work to plan the
   format-only migration. Lint/provider/fix delivery has separate prerequisites.
@@ -107,3 +107,22 @@ their original executables; a new guide owns the migrated candidate.
   checksums and 19 matching safe archive files with no links. No mismatches.
 
 [Milestone](README.md) · [Roadmap](../../roadmap.md)
+
+## Format-only acceptance and protection — 2026-11-17
+
+The user accepted the current combined CLI/Go/tag build with "looks good";
+see the [acceptance record](../../verification/acceptance-2026-11-17.md) for
+the exact runtime source and executable. The historical source-phase records
+above describe the checks and acceptance state at their respective versions.
+
+Migrated CLI tests now assert changed stdout exit 1, unchanged exit 0, safe
+write round trips/modes, and report-only malformed/changed status precedence.
+A new two-case test checks JSON and Go directory/multiple-file reports with
+empty stdout and unchanged source bytes. Removed `check`/`--check` are rejected;
+the stderr-writer failure test now exercises real format reporting rather than
+passing because `check` is unknown. Existing exclusion and malformed-write
+protections remain in the suite.
+
+`go test ./cmd/prettiest` and full `go test ./...` passed. No production code or
+accepted binary changed. Lint providers, fixes and capability discovery remain
+separate source batches; this does not complete M06-T03 or M06 as a whole.

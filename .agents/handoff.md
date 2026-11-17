@@ -1,70 +1,72 @@
 # Current handoff
+
 Updated: 2026-11-17.
 
-## Active M07-T11 R3 leading tag separators
+## Completed phase: accepted CLI and Go formatter protection
 
-User reports extra spaces at front of rawtag. Authorized correction source
-implemented/reviewed/built/manually checked, packaged and promoted to
-./bin/prettiest. User acceptance/regression protection next.
-Baselineb6d7da8. Production file only internal/format/go_tags.go
-SHA05a31d303572ef16d05717904da28033e9cc1a08017cb514f5e643f5c11372dd.
-Unrelated untracked .DS_Store preserved, never read or added.
+The user accepted the current verified `./bin/prettiest` with "looks good".
+Accepted runtime source: `547609ae5f951794dd599553206539125ae8ef17`.
+Binary SHA-256:
+`8266aca738b2507f23bcb96667fb234b7f69a044045727a6749631c722a55bc0`.
 
-Manualrepro promotedR2 saysunchanged for1/2/4space prefixes; expecteddiff fails.
-Parser rejected leadingseparators. R3 skips initialASCIIspaces, rejectsallspace/
-empty/malformedtags, marksleading-only changed, rebuildomits prefix. Quoted
-valuecontent/singletoninternal gaps/R2suffixtrim/ordinalwidths/ragged/repeats/
-ctx/cachedpositions/128MiBpreflight unchanged. No extra parse or output pass.
-Source independentreview clean. WholemoduleGo1.27.1build/vet/gofmt/diff pass.
-No automatedtests or testfilechanges; useracceptance pending.
+- M07-T01: scoped native Go complete-file formatting accepted and protected.
+- M07-T11: positional tag columns and both boundary-space corrections accepted
+  and protected.
+- M06-T03: format-only CLI migration accepted and protected. The whole task
+  remains partial; lint/fix/capability-discovery source is not approved.
 
-Preview bin/prettiest-r3-candidate SHA
-8266aca738b2507f23bcb96667fb234b7f69a044045727a6749631c722a55bc0.
-Manualscreenshot expectedcmp0, readonly1, writeformatted0->unchanged0.
-Combinedprefix/suffix, quotedleading/trailingspaces, internal3spaces/zerogaps
-exactexpected0 and secondbytes0; whitespaceonly/malformedtags unchanged.
-UnsavedLSP stripsoutergaps, quoted/internal retained; apply->[], shutdownnull0.
+This does not complete the broader M03/M04/M06/M07 milestones, Go CST or
+incremental parsing, other languages, lint providers or full LSP parity.
+Task files own status; see `docs/verification/acceptance-2026-11-17.md`.
 
-## Next
+## Completed checklist and evidence
 
-1. Deliver ./bin/prettiest and await user acceptance of corrected boundary spaces.
-2. After acceptance, focused tag regressions/oldCLI expectation migration.
-3. Lint/fix/capabilities/otherlanguages remain separately planned. No tools
-   installed/executed. Preserve .DS_Store, all old artifacts/worktrees.
+- [x] Migrated obsolete CLI expectations for changed exit 1 and removed check.
+- [x] Added nine test functions: one CLI, six formatter, two LSP; existing
+  in-process seams only. Exact outputs and idempotence, malformed preservation/
+  physical positions, nil Go cache, cancellation/source cap, batches and writes.
+- [x] Targeted CLI, formatter and LSP packages passed with Go 1.27.1, CGO disabled.
+- [x] Full `go test ./...` passed after integration.
+- [x] Independent read-only review closed with no remaining substantiated
+  findings. Tightened each CLI path's exact report assertion.
+- [x] Gofmt and diff whitespace checks passed.
+- [x] All 91 original non-test manifest inputs and accepted binary hash unchanged.
+  No production defects, production edits, rebuild or binary promotion.
+- [x] Reconciled acceptance, scoped task status, roadmap and README.
 
-Task docs/milestones/07-language-support/M07-T11-go-tag-alignment.md.
-Guide docs/verification/go-tag-whitespace-2026-11-17.md updatedforbothends.
-Source reviewer finished; root owns source/docs/manual/build/promotion.
+The first baseline run had five stale CLI failures; these were test-contract
+migrations, not production fixes. Root took over the new formatter test file
+after fixture syntax/expected indentation needed repair. All expectations remain
+hardcoded; none are generated from the formatter under test.
 
-## Prior candidate
+## Next work
 
-R2 source3e5b364 cleanworktree /Volumes/Data/tmp/prettiest-r2-delivery-3e5b364.
-CurrentpromotedR2 bin/prettiest SHA4656ae184620b9106ba74f347c0e17a09a1a1c3d3bc8c617fc62f2d35e244242.
-Packagebin/prettiest-darwin-arm64 withsource106files63468683e0e7c17ef117687692a21d71a500a5ea82e6b02ea211e93f1afd18b6.
-Archive56b04b19171450e8be8847404746aa26ad8a6a2aa70f1788cbe41d88f38304e1.
-Prior rootbinary inbin/archive/prettiest-before-r2-43e617f57fedc1c6bd5c34d4d79fe949ac9cb565805319f2b4bf4bca81dfbf87.
-Historicaldist R1/CLI/nativeGo/acceptedovernight builds retained. Do not delete.
-Accepted6c616f0 protecteda4fd87c tests passed BEFORE laterGo/tag/CLI. NewCLI/tag
-acceptance/oldtestmigration pending. BroaderM03/M04/M06 andM07 incomplete.
+No new source batch is active. Remaining language work is tracked under M07;
+the proposed next language is TOML, subject to its shared compiler/runtime
+preflight and a bounded approved plan. Lint/type-check integration has its own
+research and unresolved provider/project/lifecycle contracts in M06-T03.
+Do not start either path merely because this protection checkpoint is complete.
 
-## Rules
+Future source batches use build/static checks before user verification, then
+focused automated tests after explicit acceptance. A behavior-changing defect
+fix reopens acceptance for its affected task.
 
-Onlyroot edits.agents. Skills diagnosing/project-workflow/delegated read.
-Sourcephase build/static/manual only. Protected/env/credentials offlimits.
-Localtracking, no push/externalmessages/install. Cache/Volumes/Data/cache/prettiest-go-build,
-tmp/Volumes/Data/tmp/prettiest-go; GOENV/GOWORKoff,GOTOOLCHAINlocal,CGO0.
-Branch overnight/2026-11-17. Preserveuntracked.DS_Store/artifacts/worktrees.
+## Preserved artifacts
 
-## R3 verified artifact/promotion
+Current package: `bin/prettiest-darwin-arm64/`; manifest source is clean
+`547609a`, 106 files. Original artifact identities and retained R1/R2/R3 backups
+are recorded in M07-T11. Do not repackage solely for test/documentation changes.
+Retained clean source checkout:
+`/Volumes/Data/tmp/prettiest-r3-delivery-547609a`.
+All older dist packages and bin archives remain preserved.
+Unrelated root `.DS_Store` remains untracked and untouched.
 
-Clean source547609ae5f951794dd599553206539125ae8ef17 from retained cleanclone
-/Volumes/Data/tmp/prettiest-r3-delivery-547609a. Packagebin/prettiest-darwin-arm64.
-Binary/currentbin/prettiest SHA8266aca738b2507f23bcb96667fb234b7f69a044045727a6749631c722a55bc0.
-Archivec6053676dafb889fbd8915eccb5aea671095a66ffcafc00aa2d7431826e812dc.
-Source106files8f16f1f9b328561708837af71232505826ec8f12e58c4fc417f186f93ce0f520.
-Independent source/artifact review verified106hashes,20outer/18payloadchecksums,
-19safearchivefiles, guide/helper/licenses/Go1.27.1arm64CGO0metadata.
-Package==manuallyexercisedpreview. OldR2package retainedbin/.prettiest-darwin-arm64.backup-.prettiest-darwin-arm64.stage-fj3zn03d.
-Oldexecutable preservedbin/archive/prettiest-before-r3-4656ae184620b9106ba74f347c0e17a09a1a1c3d3bc8c617fc62f2d35e244242.
-Rootatomicpromotion bytes verified; promotedCLIscreenshot expectedcmp0.
-No processes restarted, no automatedtests; useracceptance pending.
+## Execution conventions
+
+Branch: `overnight/2026-11-17`. Only root edits this handoff and log.
+Project-workflow/delegated-implementation skills were read for this phase.
+No protected/env/credential reads, external messages, pushes or installs.
+Go commands use:
+`env -u GOROOT GOENV=off GOWORK=off GOTOOLCHAIN=local GOFLAGS= GOEXPERIMENT= GOCACHEPROG= CGO_ENABLED=0 GOCACHE=/Volumes/Data/cache/prettiest-go-build GOTMPDIR=/Volumes/Data/tmp/prettiest-go`.
+All future verified build outputs go under `./bin`; preserve previous executables
+before promotion. A successful check is not new user acceptance.

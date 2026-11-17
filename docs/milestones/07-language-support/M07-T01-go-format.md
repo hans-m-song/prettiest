@@ -1,6 +1,6 @@
 # M07-T01: Format Go source
 
-- Status: implemented candidate on 2026-11-17; user acceptance and Go protection tests pending.
+- Status: complete for the scoped native formatter; accepted and protected on 2026-11-17.
 - Outcome: format complete Go files through the shared CLI and LSP engine using the pinned Go toolchain formatter.
 - Dependencies: accepted M02 shared entry points; this task does not depend on M07-T10.
 - Source reference: Go 1.27.1, matching `go.mod` and the candidate build toolchain; standard-library `src/go/{parser,scanner,ast,format,printer}`. No translated native parser or printer source is introduced.
@@ -17,9 +17,9 @@ The Go formatter's canonical output is the pinned toolchain's `gofmt` formatting
 
 Verify complete files containing declarations, comments, imports, composite literals, and malformed syntax through CLI and LSP; repeated formatting should be stable. Confirm malformed input remains byte-for-byte intact and causes no write/edit. Record exact commands, source/toolchain identity, build/static checks, and observed limits before requesting acceptance.
 
-Implementation is authorized; candidate verification is complete for the examples below. Use the
-[manual guide](../../verification/go-format-2026-11-17.md). After explicit
-acceptance, add and run focused protection tests under the project gates.
+The original candidate examples and artifact are retained below. Use the
+[manual guide](../../verification/go-format-2026-11-17.md) for that version;
+current acceptance and protection are recorded at the end of this task.
 
 [Milestone](README.md) · [Roadmap](../../roadmap.md)
 
@@ -73,3 +73,24 @@ the standard printer with an approximation.
   paths/bytes; no material mismatches found.
 - Previous accepted overnight package is preserved. This artifact is a candidate,
   not an accepted release.
+
+## Acceptance and focused protection — 2026-11-17
+
+The user accepted the combined current CLI/Go/tag batch with "looks good".
+Accepted runtime source is `547609ae5f951794dd599553206539125ae8ef17`; the
+[acceptance record](../../verification/acceptance-2026-11-17.md) identifies the
+unchanged `bin/prettiest` executable and the limits of that acceptance.
+
+Six new shared-formatter tests cover complete-file printing/imports/comments,
+positional tags and whitespace, ineligible tags/group boundaries, idempotence,
+malformed-byte preservation and physical diagnostic positions, nil Go snapshot
+cache, entry cancellation and the source-size guard. Two new existing-harness
+LSP tests cover an unsaved Go edit, replacement/reformatting stability, explicit
+language selection and malformed physical UTF-16 diagnostics with no edits.
+CLI protection also exercises Go alongside JSON in report-only batches.
+
+Targeted formatter, CLI and LSP package tests and full `go test ./...` passed
+with Go 1.27.1, CGO disabled. These additions change no production behavior;
+all 91 original non-test manifest inputs and the accepted executable remain
+hash-identical. Go CST/incremental parsing, broad corpus/editor validation and
+performance claims remain outside this task.

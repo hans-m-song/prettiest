@@ -14,7 +14,7 @@ A formatter and fault-tolerant parsing engine being built in Go, following Prett
 - Malformed formatting preserves the input with diagnostics.
 - JSON LSP over stdio: unsaved buffers, formatting, diagnostics and UTF-16 synchronization.
 - Conservative JSON subtree reuse and parser-work inspection.
-- Go CLI/LSP formatting using Go's printer, with struct-tag alignment (candidate).
+- Go CLI/LSP formatting using Go's printer, with positional struct-tag alignment.
 
 **Planned:**
 
@@ -42,7 +42,7 @@ Invalid input or operational errors exit 2. Invalid files are never rewritten.
 Use `inspect file.json` for a syntax tree. No configuration files are read.
 See the [roadmap](docs/roadmap.md) and [B03 verification steps](docs/milestones/01-json-cli/M01-T03-formatting-cli.md).
 
-For the Go candidate, use `format file.go` or `format --language go` on stdin.
+For Go, use `format file.go` or `format --language go` on stdin.
 The [current CLI verification guide](docs/verification/cli-contract-2026-11-17.md)
 covers the new exits and removal of `check`. Lint/fix and capability-discovery
 commands remain planned.
@@ -51,7 +51,7 @@ The [positional tag-column guide](docs/verification/go-tag-columns-2026-11-17.md
 covers alignment across differing tag keys and row lengths.
 Use `./bin/prettiest` for verified candidates; the
 [tag whitespace guide](docs/verification/go-tag-whitespace-2026-11-17.md)
-covers removal of trailing separator spaces.
+covers removal of leading and trailing separator spaces.
 
 The [Go tag guide](docs/verification/go-tags-2026-11-17.md) and
 [original Go guide](docs/verification/go-format-2026-11-17.md) describe retained

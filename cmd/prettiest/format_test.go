@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -15,7 +16,7 @@ func TestFormatStdinUsesVirtualFilepathWithoutReadingIt(t *testing.T) {
 	input := []byte(`{"from":"stdin"}`)
 
 	code, stdout, stderr := formatTestRun([]string{"format", "--stdin-filepath", virtualPath}, input)
-	if code != 0 || !bytes.Equal(stdout, []byte("{ \"from\": \"stdin\" }\n")) || len(stderr) != 0 {
+	if code != 1 || !bytes.Equal(stdout, []byte("{ \"from\": \"stdin\" }\n")) || len(stderr) != 0 {
 		t.Fatalf("exit=%d stdout=%q stderr=%q", code, stdout, stderr)
 	}
 	if _, err := os.Stat(virtualPath); !errors.Is(err, os.ErrNotExist) {
@@ -38,25 +39,39 @@ func TestFormatFileToStdoutLeavesFileUnchanged(t *testing.T) {
 	formatTestWriteFile(t, path, input, 0o640)
 
 	code, stdout, stderr := formatTestRun([]string{"format", path}, nil)
-	if code != 0 || !bytes.Equal(stdout, []byte("{ \"a\": 1 }\n")) || len(stderr) != 0 {
+	if code != 1 || !bytes.Equal(stdout, []byte("{ \"a\": 1 }\n")) || len(stderr) != 0 {
 		t.Fatalf("exit=%d stdout=%q stderr=%q", code, stdout, stderr)
 	}
 	if got := formatTestReadFile(t, path); !bytes.Equal(got, input) {
 		t.Fatalf("stdout formatting changed file bytes: got %q, want %q", got, input)
 	}
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := info.Mode().Perm(); got != 0o640 {
+		t.Fatalf("stdout formatting changed file mode: got %#o, want %#o", got, 0o640)
+	}
 }
 
-func TestCheckWriteCheckPreservesMode(t *testing.T) {
+func TestFormatWriteRoundTripPreservesMode(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "input.json")
 	input := []byte(`{"a":1}`)
 	formatTestWriteFile(t, path, input, 0o640)
 
-	code, stdout, stderr := formatTestRun([]string{"check", path}, nil)
-	if code != 1 || len(stdout) != 0 || !bytes.Contains(stderr, []byte("needs formatting")) {
-		t.Fatalf("initial check: exit=%d stdout=%q stderr=%q", code, stdout, stderr)
+	code, stdout, stderr := formatTestRun([]string{"format", path}, nil)
+	if code != 1 || !bytes.Equal(stdout, []byte("{ \"a\": 1 }\n")) || len(stderr) != 0 {
+		t.Fatalf("initial report-only format: exit=%d stdout=%q stderr=%q", code, stdout, stderr)
 	}
 	if got := formatTestReadFile(t, path); !bytes.Equal(got, input) {
-		t.Fatalf("check changed file bytes: got %q, want %q", got, input)
+		t.Fatalf("report-only format changed file bytes: got %q, want %q", got, input)
+	}
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := info.Mode().Perm(); got != 0o640 {
+		t.Fatalf("report-only format changed file mode: got %#o, want %#o", got, 0o640)
 	}
 
 	code, stdout, stderr = formatTestRun([]string{"format", "--write", path}, nil)
@@ -67,7 +82,7 @@ func TestCheckWriteCheckPreservesMode(t *testing.T) {
 	if got := formatTestReadFile(t, path); string(got) != want {
 		t.Fatalf("written bytes=%q, want %q", got, want)
 	}
-	info, err := os.Stat(path)
+	info, err = os.Stat(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -75,9 +90,9 @@ func TestCheckWriteCheckPreservesMode(t *testing.T) {
 		t.Fatalf("written mode=%#o, want %#o", got, 0o640)
 	}
 
-	code, stdout, stderr = formatTestRun([]string{"check", path}, nil)
-	if code != 0 || len(stdout) != 0 || bytes.Contains(stderr, []byte("needs formatting")) {
-		t.Fatalf("check after write: exit=%d stdout=%q stderr=%q", code, stdout, stderr)
+	code, stdout, stderr = formatTestRun([]string{"format", path}, nil)
+	if code != 0 || !bytes.Equal(stdout, []byte(want)) || len(stderr) != 0 {
+		t.Fatalf("report-only format after write: exit=%d stdout=%q stderr=%q", code, stdout, stderr)
 	}
 }
 
@@ -116,15 +131,15 @@ func TestFormatBatchContinuesAndReturnsHighestStatus(t *testing.T) {
 	formatTestWriteFile(t, malformedPath, malformed, 0o600)
 	formatTestWriteFile(t, needsFormatPath, needsFormat, 0o600)
 
-	code, stdout, stderr := formatTestRun([]string{"check", malformedPath, needsFormatPath}, nil)
-	if code != 2 || len(stdout) != 0 || !bytes.Contains(stderr, []byte("missing-syntax")) || !bytes.Contains(stderr, []byte("needs formatting")) {
-		t.Fatalf("batch check: exit=%d stdout=%q stderr=%q", code, stdout, stderr)
+	code, stdout, stderr := formatTestRun([]string{"format", malformedPath, needsFormatPath}, nil)
+	if code != 2 || len(stdout) != 0 || !bytes.Contains(stderr, []byte(malformedPath)) || !bytes.Contains(stderr, []byte("missing-syntax")) || !bytes.Contains(stderr, []byte(needsFormatPath)) || !bytes.Contains(stderr, []byte("needs formatting")) {
+		t.Fatalf("report-only batch: exit=%d stdout=%q stderr=%q", code, stdout, stderr)
 	}
 	if got := formatTestReadFile(t, malformedPath); !bytes.Equal(got, malformed) {
-		t.Fatalf("check changed malformed file: got %q, want %q", got, malformed)
+		t.Fatalf("report-only batch changed malformed file: got %q, want %q", got, malformed)
 	}
 	if got := formatTestReadFile(t, needsFormatPath); !bytes.Equal(got, needsFormat) {
-		t.Fatalf("check changed unformatted file: got %q, want %q", got, needsFormat)
+		t.Fatalf("report-only batch changed unformatted file: got %q, want %q", got, needsFormat)
 	}
 
 	code, stdout, stderr = formatTestRun([]string{"format", "--write", malformedPath, needsFormatPath}, nil)
@@ -166,6 +181,49 @@ func TestFormatBuiltInExclusionsCanBeForced(t *testing.T) {
 			}
 			if got, want := string(formatTestReadFile(t, path)), "{ \"a\": 1 }\n"; got != want {
 				t.Fatalf("forced file bytes=%q, want %q", got, want)
+			}
+		})
+	}
+}
+
+func TestFormatReportOnlyBatchesJSONAndGoWithoutWriting(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		args func(directory, jsonPath, goPath string) []string
+	}{
+		{
+			name: "directory",
+			args: func(directory, _, _ string) []string { return []string{"format", directory} },
+		},
+		{
+			name: "multiple files",
+			args: func(_, jsonPath, goPath string) []string { return []string{"format", jsonPath, goPath} },
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			directory := t.TempDir()
+			jsonPath := filepath.Join(directory, "input.json")
+			goPath := filepath.Join(directory, "input.go")
+			jsonSource := []byte(`{"json":1}`)
+			goSource := []byte("package example\nfunc Value()int{return 1}\n")
+			formatTestWriteFile(t, jsonPath, jsonSource, 0o640)
+			formatTestWriteFile(t, goPath, goSource, 0o600)
+
+			code, stdout, stderr := formatTestRun(test.args(directory, jsonPath, goPath), nil)
+			if code != 1 || len(stdout) != 0 {
+				t.Fatalf("exit=%d stdout=%q stderr=%q, want status 1 and empty stdout", code, stdout, stderr)
+			}
+			for _, path := range []string{jsonPath, goPath} {
+				wantReport := []byte(fmt.Sprintf("%q needs formatting\n", path))
+				if !bytes.Contains(stderr, wantReport) {
+					t.Errorf("stderr=%q, want report %q", stderr, wantReport)
+				}
+			}
+			if got := formatTestReadFile(t, jsonPath); !bytes.Equal(got, jsonSource) {
+				t.Errorf("JSON source changed: got %q, want %q", got, jsonSource)
+			}
+			if got := formatTestReadFile(t, goPath); !bytes.Equal(got, goSource) {
+				t.Errorf("Go source changed: got %q, want %q", got, goSource)
 			}
 		})
 	}
@@ -239,7 +297,8 @@ func TestFormatUnsupportedAndUsageErrorsReturnTwo(t *testing.T) {
 		{name: "unsupported language", args: []string{"format", "--language", "yaml"}, want: "unsupported formatting language"},
 		{name: "unsupported extension", args: []string{"format", unsupportedPath}, want: "unsupported input"},
 		{name: "write without operands", args: []string{"format", "--write"}, want: "requires file or directory operands"},
-		{name: "multiple stdout operands", args: []string{"format", "first.json", "second.json"}, want: "requires one file"},
+		{name: "removed check command", args: []string{"check"}, want: "unknown command"},
+		{name: "removed check flag", args: []string{"format", "--check"}, want: "flag provided but not defined"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			code, stdout, stderr := formatTestRun(test.args, nil)
@@ -264,8 +323,11 @@ func TestFormatOutputWriterFailuresReturnTwo(t *testing.T) {
 	})
 
 	t.Run("stderr", func(t *testing.T) {
+		directory := t.TempDir()
+		path := filepath.Join(directory, "input.json")
+		formatTestWriteFile(t, path, []byte(`{"a":1}`), 0o600)
 		var stdout bytes.Buffer
-		code := run(context.Background(), []string{"check", "--language", "json"}, bytes.NewReader([]byte(`{"a":1}`)), &stdout, formatTestErrorWriter{})
+		code := run(context.Background(), []string{"format", directory}, bytes.NewReader(nil), &stdout, formatTestErrorWriter{})
 		if code != 2 || stdout.Len() != 0 {
 			t.Fatalf("exit=%d stdout=%q", code, stdout.String())
 		}

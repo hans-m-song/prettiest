@@ -4,7 +4,8 @@ R3 removes existing separator spaces after the opening backtick as well as
 after the last complete entry before the closing backtick. It preserves spaces
 inside quoted values and standalone rows' internal gaps. Multi-row positional
 columns, ragged/repeated-key behavior and CLI/LSP sharing remain. Empty or
-whitespace-only tags remain untouched. User acceptance remains pending.
+whitespace-only tags remain untouched. Acceptance/protection status is recorded
+in [M07-T11](../milestones/07-language-support/M07-T11-go-tag-alignment.md).
 
 The current verified candidate is `./bin/prettiest`. Its package/manifest,
 checksum lists and archive are under `./bin/prettiest-darwin-arm64/`.

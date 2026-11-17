@@ -4,7 +4,7 @@ Add the requested built-in formatters while retaining the accepted parser, CLI, 
 
 - Priority: P1 (requested language expansion; release-order relative to M04/M06 remains unresolved).
 - Proposed order: after accepted shared compiler/runtime preflight; individual dependencies below govern execution.
-- Status: Go formatting first is approved for implementation; remaining language batches require grammar/reference audits and bounded plans.
+- Status: scoped Go formatting and tag alignment are accepted and protected; remaining language batches require grammar/reference audits and bounded plans.
 - Shared constraints: retain M00's own Go CST direction, no Tree-sitter runtime embedding, plugins, dynamic grammar execution, or configuration discovery. Preserve CLI/LSP shared built-in policy, and preserve malformed documents in full with diagnostics and no writes/edits. Do not infer formatter support from grammar compilation or partial frontend coverage.
 - Completion: each scoped task is implemented, manually verified, user accepted, and protected after acceptance under the project's batch gates. No complete TypeScript or TSX support is implied.
 
@@ -12,8 +12,8 @@ Add the requested built-in formatters while retaining the accepted parser, CLI, 
 
 | Order | Task | Dependency | Status |
 | --- | --- | --- | --- |
-| 1 | [T01 Go formatting](M07-T01-go-format.md) | M02 | Candidate; acceptance pending |
-| 1a | [T11 Go struct-tag alignment](M07-T11-go-tag-alignment.md) | T01 | R3 boundary-space cleanup candidate; acceptance pending |
+| 1 | [T01 Go formatting](M07-T01-go-format.md) | M02 | Complete for scoped formatter |
+| 1a | [T11 Go struct-tag alignment](M07-T11-go-tag-alignment.md) | T01 | Complete for scoped columns/cleanup |
 | 2 | [T02 TOML](M07-T02-toml.md) | Shared compiler/runtime preflight | Proposed |
 | 3 | [T03 CSS](M07-T03-css.md) | Shared compiler/runtime preflight | Proposed |
 | 4 | [T04 HTML](M07-T04-html.md) | Shared compiler/runtime preflight | Proposed |
