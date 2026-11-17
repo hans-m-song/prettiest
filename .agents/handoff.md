@@ -3,12 +3,12 @@ Updated: 2026-11-17.
 
 ## Active batch: M06-T03 format CLI migration
 
-User explicitly requested implementation after agreeing D19. Source phase:
-no automated tests may be added/changed/run until user acceptance.
+User explicitly requested implementation after agreeing D19. Candidate source/artifact complete, awaiting user acceptance. No automated
+tests may be added/changed/run until acceptance.
 Baseline a219688; branch overnight/2026-11-17. Existing work inspected clean.
-cli_format_migration owns cmd/prettiest/format.go and main.go. Root owns docs,
-manual verification, packaging and session records. cli_migration_review is
-read-only independent reviewer. Preserve other agents' changes.
+Executor finished cmd/prettiest/format.go and main.go; root adapted dependent
+performance driver and owns docs/manual/artifact/session records. Independent
+source and artifact reviews closed with no mismatches.
 
 Concrete output plan announced: ONE explicit file or stdin preserves formatted
 stdout (malformed original bytes), but valid changed output exits1. Multiple
@@ -22,9 +22,12 @@ while rejecting2/signals; static AST/review passed, no measurement run.
 
 Task docs/milestones/06-release/M06-T03-cli-contract.md.
 Guide docs/verification/cli-contract-2026-11-17.md.
-Source frozen, independent source review closed, whole-module build/vet and
-controlled manual checks passed. Next: source checkpoint and separate package
-at dist/cli-contract-2026-11-17, checksum/identity proof, user acceptance.
+Source924f361 committed and separate package produced at
+dist/cli-contract-2026-11-17. Independent source review, whole-module build/vet,
+manual examples and root checksums/exactpreviewbytecomparison passed.
+Independent artifact review verified106sourcehashes,20outer/18payloadchecksums,
+19safe matchingarchivefiles, Go1.27.1darwinarm64CGO0 and guide/helper.
+Next: user acceptance, then oldCLI expectation migration/focused tests.
 Old test expectations require acceptance-phase migration; do not run them now.
 No need to re-ask approval for the authorized bounded format implementation.
 
@@ -69,3 +72,13 @@ mixedinvalidthenchanged2; check/--checkrejected2. Excludedstdinidentity0/force1.
 Global/format help explain output/exits. No automatedtests or testfile edits.
 Wholemodulebuild/vet/gofmt/diff and driverAST pass. Source review closed incl
 lateformathelp and performance-driver status adaptation. JSON table unchanged.
+
+## CLI artifact
+
+Clean source924f361cff7a6386cdcdf78c6896bd81177a0716.
+Path dist/cli-contract-2026-11-17/prettiest-darwin-arm64/.
+Binary682c11539138f0fab8f2b669f7dd7df09251ef178b2394f0d6687246f16e7568
+exactly matches manually exercised preview.
+Archive3abbae64329793706e1b8088a4bbcd01cfede08732e75c1b97cb89c42276d617.
+Source106files96e272b5f1c33b93d14d468fc18b0d21d70c78aac1dd11fbaa67e85885f7ba21.
+Root20checksums passed; oldovernight/nativeGo/tag binaries rehashed unchanged.

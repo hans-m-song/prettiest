@@ -92,4 +92,18 @@ their original executables; a new guide owns the migrated candidate.
   Broad corpus/editor acceptance, post-acceptance test migration and remaining
   lint/fix/capability discovery work are not completed by this slice.
 
+## Preserved format-only artifact
+
+- Clean source/package checkpoint: `924f361cff7a6386cdcdf78c6896bd81177a0716`.
+- Package: `dist/cli-contract-2026-11-17/prettiest-darwin-arm64/`.
+- Binary SHA-256: `682c11539138f0fab8f2b669f7dd7df09251ef178b2394f0d6687246f16e7568`.
+- Archive SHA-256: `3abbae64329793706e1b8088a4bbcd01cfede08732e75c1b97cb89c42276d617`.
+- 106-file source digest: `96e272b5f1c33b93d14d468fc18b0d21d70c78aac1dd11fbaa67e85885f7ba21`.
+- Root checksum validation passed; packaged executable is byte-identical to
+  the manually exercised final preview. Older accepted/Go/tag executables were
+  rehashed and remain unchanged.
+- Independent static artifact review confirmed clean source/toolchain identity,
+  all 106 source hashes and aggregate, guide/helper bytes, 20 outer/18 payload
+  checksums and 19 matching safe archive files with no links. No mismatches.
+
 [Milestone](README.md) · [Roadmap](../../roadmap.md)
