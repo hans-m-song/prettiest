@@ -1,11 +1,11 @@
 # M02-T01: Serve JSON formatting and diagnostics over LSP
 
-- Status: implementation candidate ready; source-reviewed and manually exercised (B04).
+- Status: complete for the accepted JSON scope; focused protection passed.
 - Priority: P0.
 - Dependencies: M01-T03; also subject to the milestone gates.
 - Implementation approval: user authorized M02 on 2026-11-17 with "Go ahead" after M01 completion; [B04 contract](first-source-batch.md).
-- User acceptance: pending.
-- Automated test phase: pending user acceptance of the approved batch.
+- User acceptance: implemented overnight scope accepted on 2026-11-17 at `6c616f0`; unfinished parent scope remains open.
+- Protection: focused tests for accepted parser/LSP/compiler behavior pass; see [acceptance record](../../verification/acceptance-2026-11-17.md).
 
 ## Outcome
 

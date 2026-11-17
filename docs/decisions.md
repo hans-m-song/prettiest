@@ -1,6 +1,6 @@
 # Canonical project decisions
 
-Updated: 2026-11-16. This file owns agreed product and architectural direction. Task files own delivery status; [open questions](open-questions.md) owns unresolved contracts. These decisions authorize planning, not unapproved source implementation or acceptance of an implementation.
+Updated: 2026-11-17. This file owns agreed product and architectural direction. Task files own delivery status; [open questions](open-questions.md) owns unresolved contracts. These decisions authorize planning, not unapproved source implementation or acceptance of an implementation.
 
 ## Agreed direction
 
@@ -20,6 +20,9 @@ Updated: 2026-11-16. This file owns agreed product and architectural direction. 
 | D12 | Preserve the user's delivery gates | Agree bounded implementation batches; use build/static checks during implementation. User verifies each batch before focused automated tests are added or run. Agent review does not establish user acceptance. |
 | D13 | Preserve the implementation principles in project instructions | [Root AGENTS.md](../AGENTS.md#implementation-principles) owns the guidance for translating upstream behavior idiomatically in Go, recording deliberate differences, verifying correctness before optimization, and explicitly scoping project extensions. Implementation tasks link there rather than duplicate the rules. |
 | D14 | Resolve remaining policy choices by recommendation or upstream behavior | The user delegated open choices on 2026-11-16. Use RFC 8259 JSON validity diagnostics over the tolerant tree; defer query-language/public API compatibility outside the CLI/LSP release gate; measure baselines before choosing numerical performance targets; target macOS arm64 initially. Other platforms and VS Code distribution are later scope. These policy choices do not authorize source implementation or establish artifact/behavior acceptance. |
+
+| D15 | Add the requested language coverage | TOML, YAML, Go, Swift, Markdown including fenced code, JSX, HTML and CSS are requested. M07 tracks bounded delivery; JSX does not imply TSX. |
+| D16 | Native Go formatting first | User approved an in-process Go standard-library formatter using canonical gofmt policy. It shares CLI/LSP results and guards; its private AST does not replace our own CST/parser direction. Go inspection and incremental syntax remain separate tasks. Release builds identify the actual pinned toolchain because formatter behavior can change. |
 
 ## Interpretation and unresolved details
 

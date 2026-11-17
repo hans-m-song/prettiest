@@ -1,6 +1,6 @@
 # Roadmap
 
-Design baseline — 2026-11-16; delivery updated 2026-11-17. M00 and M01 are complete. The JSON CLI is accepted/protected with its initial performance baseline recorded. M02 has an implementation candidate; M03, M04 and M06 have partial candidates. This roadmap documents the delivery sequence; it does not itself authorize source implementation or establish user acceptance.
+Design baseline — 2026-11-16; delivery updated 2026-11-17. M00 and M01 are complete. The JSON CLI is accepted/protected with its initial performance baseline recorded. M02 is accepted/protected; implemented portions of M03, M04 and M06 are accepted/protected. M07 tracks requested language expansion; Go formatting first is approved. This roadmap documents the delivery sequence; it does not itself authorize source implementation or establish user acceptance.
 
 All project planning and tracking are local Markdown. This file is the milestone index; each task file owns its detailed scope, dependencies, status, and acceptance evidence. No external tracker is used.
 
@@ -22,7 +22,10 @@ Priority: **P0** establishes the first useful JSON product; **P1** completes the
 | 4 | [M03: Deliver TypeScript parsing and formatting](milestones/03-typescript/README.md) | Prove the engine beyond JSON using a pinned TypeScript syntax target. | P1 | M02 |
 | 5 | [M04: Deliver incremental syntax functionality](milestones/04-incremental-syntax/README.md) | Reuse unaffected syntax after edits; general query support is deferred. | P1 | M03 |
 | 6 | [M06: Validate performance and package a CLI/LSP release](milestones/06-release/README.md) | Package and validate the standalone binary without requiring a VS Code extension. | P1 | M04 |
+| Parallel after M02 | [M07: Expand built-in language support](milestones/07-language-support/README.md) | Go, TOML, CSS, HTML, Markdown/code blocks, YAML, JSX and Swift; parser capabilities remain explicit. | P1 | M02 and per-language grammar prerequisites |
 | 7 (deferred) | [M05: Deliver VS Code integration and parity](milestones/05-editor-parity/README.md) | Add the extension and close gaps against the prettier-vscode baseline after CLI/LSP delivery. | P2 | M06 |
+
+The new [M07 language-expansion plan](milestones/07-language-support/README.md) starts with Go formatting after M02, alongside remaining shared-parser work. Its other requested languages are tracked individually; technical prerequisites govern their order.
 
 ## Ordering and gates
 

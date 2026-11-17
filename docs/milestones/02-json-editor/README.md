@@ -5,7 +5,7 @@ Expose the JSON engine to generic LSP clients over stdio, including unsaved docu
 - Priority: P0.
 - Proposed order: 3.
 - Milestone dependencies: M01.
-- Status: B04 implementation and source review complete; user verification/protection pending. User authorized M02 on2026-11-17 and then an unsupervised run through M03/M04/M06; this authorizes source progression without claiming acceptance.
+- Status: accepted on 2026-11-17 at source `6c616f0`; focused protection passed. Broader real-world verification continues.
 - Completion: all included tasks user accepted, focused protection tests completed, and any deferrals explicitly reconciled.
 
 ## Tasks

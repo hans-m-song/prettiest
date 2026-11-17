@@ -4,8 +4,8 @@
 - Priority: P1.
 - Dependencies: M04-T01, M03-T03; also subject to the milestone gates.
 - Implementation approval: user authorized unsupervised M06 work on2026-11-17, bounded to04:00Brisbane.
-- User acceptance: pending.
-- Automated test phase: pending user acceptance of the approved batch.
+- User acceptance: implemented overnight scope accepted on 2026-11-17 at `6c616f0`; unfinished parent scope remains open.
+- Protection: focused tests for accepted parser/LSP/compiler behavior pass; see [acceptance record](../../verification/acceptance-2026-11-17.md).
 
 ## Outcome
 
