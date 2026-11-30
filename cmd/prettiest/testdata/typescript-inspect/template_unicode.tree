@@ -1,0 +1,16 @@
+program [0:0-2:0] bytes=0:36
+  comment (extra) [0:0-0:5] bytes=0:5 "// α"
+  lexical_declaration [1:0-1:29] bytes=6:35
+    kind: "const" [1:0-1:5] bytes=6:11 "const"
+    variable_declarator [1:6-1:28] bytes=12:34
+      name: identifier [1:6-1:11] bytes=12:17 "label"
+      "=" [1:12-1:13] bytes=18:19 "="
+      value: template_string [1:14-1:28] bytes=20:34
+        "`" [1:14-1:15] bytes=20:21 "`"
+        string_fragment [1:15-1:20] bytes=21:26 "😀 "
+        template_substitution [1:20-1:27] bytes=26:33
+          "${" [1:20-1:22] bytes=26:28 "${"
+          identifier [1:22-1:26] bytes=28:32 "name"
+          "}" [1:26-1:27] bytes=32:33 "}"
+        "`" [1:27-1:28] bytes=33:34 "`"
+    ";" [1:28-1:29] bytes=34:35 ";"

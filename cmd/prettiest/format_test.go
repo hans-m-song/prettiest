@@ -294,7 +294,7 @@ func TestFormatUnsupportedAndUsageErrorsReturnTwo(t *testing.T) {
 		want string
 	}{
 		{name: "unknown command", args: []string{"unknown"}, want: "unknown command"},
-		{name: "unsupported language", args: []string{"format", "--language", "yaml"}, want: "unsupported formatting language"},
+		{name: "unsupported language", args: []string{"format", "--language", "unsupported"}, want: "unsupported formatting language"},
 		{name: "unsupported extension", args: []string{"format", unsupportedPath}, want: "unsupported input"},
 		{name: "write without operands", args: []string{"format", "--write"}, want: "requires file or directory operands"},
 		{name: "removed check command", args: []string{"check"}, want: "unknown command"},
@@ -368,4 +368,26 @@ func formatTestReadFile(t *testing.T, path string) []byte {
 		t.Fatal(err)
 	}
 	return contents
+}
+
+func TestMalformedLanguageWritesPreserveOriginalBytes(t *testing.T) {
+	for _, tt := range []struct{ path, source string }{
+		{"main.ts", "const n: number = ;\n"},
+		{"main.toml", "port = 1\nport = 2\n"},
+		{"main.py", "def broken():\n"},
+		{"main.swift", "let x: = 1\n"},
+	} {
+		t.Run(tt.path, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), tt.path)
+			source := []byte(tt.source)
+			formatTestWriteFile(t, path, source, 0o640)
+			code, stdout, stderr := formatTestRun([]string{"format", "--write", path}, nil)
+			if code != 2 || len(stdout) != 0 || len(stderr) == 0 {
+				t.Fatalf("format --write exit=%d stdout=%q stderr=%q", code, stdout, stderr)
+			}
+			if got := formatTestReadFile(t, path); !bytes.Equal(got, source) {
+				t.Fatalf("got %q, want original %q", got, source)
+			}
+		})
+	}
 }

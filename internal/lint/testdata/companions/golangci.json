@@ -1,0 +1,52 @@
+{
+  "Issues": [
+    {
+      "FromLinter": "govet",
+      "Text": "printf: fmt.Printf format %d has arg \"test\" of wrong type string",
+      "Severity": "",
+      "SourceLines": [
+        "\tfmt.Printf(\"%d\", \"test\")"
+      ],
+      "Pos": {
+        "Filename": "check.go",
+        "Offset": 63,
+        "Line": 6,
+        "Column": 14
+      },
+      "ExpectNoLint": false,
+      "ExpectedNoLintLinter": ""
+    },
+    {
+      "FromLinter": "staticcheck",
+      "Text": "SA5009: Printf format %d has arg #1 of wrong type string",
+      "Severity": "",
+      "SourceLines": [
+        "\tfmt.Printf(\"%d\", \"test\")"
+      ],
+      "Pos": {
+        "Filename": "check.go",
+        "Offset": 62,
+        "Line": 6,
+        "Column": 13
+      },
+      "ExpectNoLint": false,
+      "ExpectedNoLintLinter": ""
+    },
+    {
+      "FromLinter": "unused",
+      "Text": "func printName is unused",
+      "Severity": "",
+      "SourceLines": [
+        "func printName() {"
+      ],
+      "Pos": {
+        "Filename": "check.go",
+        "Offset": 36,
+        "Line": 5,
+        "Column": 6
+      },
+      "ExpectNoLint": false,
+      "ExpectedNoLintLinter": ""
+    }
+  ]
+}

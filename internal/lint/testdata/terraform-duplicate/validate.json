@@ -1,0 +1,60 @@
+{
+  "format_version": "1.0",
+  "valid": false,
+  "error_count": 2,
+  "warning_count": 0,
+  "diagnostics": [
+    {
+      "severity": "error",
+      "summary": "Duplicate variable declaration",
+      "detail": "A variable named \"region\" was already declared at a.tf:1,1-18. Variable names must be unique within a module.",
+      "range": {
+        "filename": "b.tf",
+        "start": {
+          "line": 1,
+          "column": 1,
+          "byte": 0
+        },
+        "end": {
+          "line": 1,
+          "column": 18,
+          "byte": 17
+        }
+      },
+      "snippet": {
+        "context": null,
+        "code": "variable \"region\" { default = \"test\" }",
+        "start_line": 1,
+        "highlight_start_offset": 0,
+        "highlight_end_offset": 17,
+        "values": []
+      }
+    },
+    {
+      "severity": "error",
+      "summary": "Duplicate output definition",
+      "detail": "An output named \"region\" was already defined at a.tf:2,1-16. Output names must be unique within a module.",
+      "range": {
+        "filename": "b.tf",
+        "start": {
+          "line": 2,
+          "column": 1,
+          "byte": 39
+        },
+        "end": {
+          "line": 2,
+          "column": 16,
+          "byte": 54
+        }
+      },
+      "snippet": {
+        "context": null,
+        "code": "output \"region\" { value = \"test\" }",
+        "start_line": 2,
+        "highlight_start_offset": 0,
+        "highlight_end_offset": 15,
+        "values": []
+      }
+    }
+  ]
+}

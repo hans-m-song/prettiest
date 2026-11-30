@@ -1,0 +1,25 @@
+[
+  {
+    "filePath": "sample.js",
+    "messages": [
+      {
+        "ruleId": "no-debugger",
+        "severity": 2,
+        "message": "Unexpected 'debugger' statement.",
+        "line": 2,
+        "column": 3,
+        "messageId": "unexpected",
+        "endLine": 2,
+        "endColumn": 12
+      }
+    ],
+    "suppressedMessages": [],
+    "errorCount": 1,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "source": "function test(value) {\n  debugger;\n  return value;\n}\n",
+    "usedDeprecatedRules": []
+  }
+]

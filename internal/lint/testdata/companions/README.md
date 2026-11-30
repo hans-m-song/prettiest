@@ -1,0 +1,3 @@
+These diagnostic reports were captured with ESLint 10.15.0 and golangci-lint 2.15.0 (Go 1.27.1). The adapter tests exercise report normalization, including rule, message, location and column units.
+
+For ESLint, run `eslint -f json sample.js` with a flat config exporting `[{rules: {"no-debugger":"error"}}]`. The recorded file path was made relative. For golangci-lint, copy `check.go.txt` to `check.go` in an empty Go 1.27 module and run `golangci-lint run --no-config --output.json.path=stdout --output.text.path=stderr --uniq-by-line=false --show-stats=false .`. The golden retains the `Issues` array consumed by the adapter. Both tools exit 1 for these fixtures.

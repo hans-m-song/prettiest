@@ -1,0 +1,24 @@
+upstream_typescript_5_9_3_parser.ts.txt
+  Source: microsoft/TypeScript v5.9.3, src/compiler/parser.ts
+  URL: https://github.com/microsoft/TypeScript/blob/v5.9.3/src/compiler/parser.ts
+  Size: 539,588 bytes
+  SHA-256: dcddb577aa14f455193ca98c7c069217a0c523466fc777b985a7aefbd8dafc8e
+  License: Apache-2.0; see LICENSE-APACHE-2.0 and the upstream LICENSE.txt.
+  The summary is independently recorded in M03-T02's accepted parser fixture
+  evidence and the retained Tree-sitter comparison; it is not produced from
+  this test run.
+
+typed_value.ts.txt and template_unicode.ts.txt are compact, hand-derived contract
+fixtures. Their expected tree text uses UTF-8 byte offsets and the accepted
+inspection labels/field names. The template case includes an astral Unicode
+character before an interpolation so byte spans differ from rune counts.
+
+The small summary and tree snapshots are static; tests do not invoke upstream
+tools, download sources, or generate expected output at runtime.
+The `.txt` suffix keeps every TypeScript source fixture out of recursive `.ts`
+input selection during unrelated formatter checks.
+
+`BenchmarkInspectTypeScriptShippedFixtures` measures fresh parse, inspection
+indexing, and tree release in-process. It excludes process startup, file reads,
+and output rendering. The existing optional external-fixture benchmark remains
+available separately.

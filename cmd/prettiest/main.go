@@ -18,6 +18,7 @@ import (
 	"prettiest/internal/lsp"
 	"prettiest/internal/parse"
 	"prettiest/internal/syntax"
+	tslang "prettiest/internal/typescript"
 )
 
 const maxSourceBytes = 64 << 20
@@ -25,16 +26,55 @@ const maxOutputBytes = 128 << 20
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
-	defer stop()
-	os.Exit(run(ctx, os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
+	status := runCommandLine(ctx, os.Args[1:], os.Stdin, os.Stdout, os.Stderr)
+	stop()
+	os.Exit(status)
 }
+
+// A failed operation still exits 2 if the diagnostic writer has also failed.
+func fail(stderr io.Writer, message any) int {
+	_, _ = fmt.Fprintln(stderr, message)
+	return 2
+}
+
+const usage = `Usage:
+  prettiest [--gc-percent PERCENT] [--memory-limit SIZE] COMMAND [ARGS...]
+  prettiest format [--language ansible|css|go|html|javascriptreact|json|markdown|python|swift|terraform|toml|typescript|yaml] [--stdin-filepath PATH] [--force] [FILE]
+  prettiest format --stream [--language json] [--stdin-filepath PATH] [--force] [FILE]
+  prettiest format [--write] [--language ansible|css|go|html|javascriptreact|json|markdown|python|swift|terraform|toml|typescript|yaml] [--force] FILE_OR_DIR...
+  prettiest lint [--language ID] [--provider NAME] [--json] (FILE... | --workspace DIR)
+  prettiest capabilities [--language ID] [--json]
+  prettiest inspect [--language go|gotemplate|json|swift|typescript] [--json | --summary] [--incremental] [--previous PATH]... [FILE]
+  prettiest lsp [--stdio]
+
+Without --write, format prints stdin or one formatted file. With multiple files or a
+directory it reports paths needing formatting to stderr. Lint checks saved files
+and projects with built-in JSON and Terraform diagnostics or external tools.
+Run a command with --help for its options.
+Ansible, CSS, HTML, JSX, Markdown, Swift, Terraform, TOML, TypeScript and YAML formatting accepts explicit files and stdin.
+Stream mode accepts supported JSON objects from one file or stdin.
+Inspection snapshot options apply to JSON.
+
+Exit codes: 0 success, 1 formatting changes needed or lint findings,
+2 malformed format input, invalid usage or operational failure.
+Put flags before file operands.
+Put runtime flags before the command. --gc-percent sets the Go GC target.
+--memory-limit sets a soft Go runtime memory budget, e.g. 512MiB.
+Both accept off. Omitted flags use the Go runtime defaults or environment.
+`
 
 func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if len(args) == 0 || args[0] == "--help" || args[0] == "help" {
-		fmt.Fprintln(stdout, "Usage:\n  prettiest format [--language json|go] [--stdin-filepath PATH] [--force] [FILE]\n  prettiest format [--language json|go] [--force] FILE_OR_DIR...\n  prettiest format --write [--language json|go] [--force] FILE_OR_DIR...\n  prettiest inspect [--language json] [--json] [FILE]\n  prettiest lsp [--stdio]\n\nFormatting uses built-in defaults and does not change files unless --write is set. Without --write, stdin or one file prints formatted text; multiple files or a directory report paths needing formatting to stderr.\nExit codes: 0 no formatting changes needed or --write succeeded; 1 report-only formatting changes needed; 2 malformed input, usage, or operational failure. Put flags before file operands.")
+		if _, err := io.WriteString(stdout, usage); err != nil {
+			return fail(stderr, err)
+		}
 		return 0
 	}
 	switch args[0] {
+	case "lint":
+		return runLint(ctx, args[1:], stdout, stderr)
+	case "capabilities":
+		return runCapabilities(args[1:], stdout, stderr)
 	case "lsp":
 		flags := flag.NewFlagSet("lsp", flag.ContinueOnError)
 		flags.SetOutput(stderr)
@@ -46,12 +86,10 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 			return 2
 		}
 		if flags.NArg() != 0 {
-			fmt.Fprintln(stderr, "lsp accepts no file operands")
-			return 2
+			return fail(stderr, "lsp accepts no file operands")
 		}
 		if !*stdio {
-			fmt.Fprintln(stderr, "lsp supports only stdio")
-			return 2
+			return fail(stderr, "lsp supports only stdio")
 		}
 		return lsp.Run(ctx, stdin, stdout, stderr)
 	case "inspect":
@@ -59,8 +97,7 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 	case "format":
 		return runFormat(ctx, args[1:], stdin, stdout, stderr)
 	default:
-		fmt.Fprintf(stderr, "unknown command %q; supported commands: format, inspect, lsp\n", args[0])
-		return 2
+		return fail(stderr, fmt.Sprintf("unknown command %q; supported commands: format, lint, capabilities, inspect, lsp", args[0]))
 	}
 }
 
@@ -70,7 +107,7 @@ func runInspect(ctx context.Context, args []string, stdin io.Reader, stdout, std
 	languageName := flags.String("language", "", "built-in language; required for stdin")
 	asJSON := flags.Bool("json", false, "print a source-backed JSON tree dump")
 	var previous []string
-	flags.Func("previous", "previous JSON snapshot, oldest first; repeat up to 16 times", func(value string) error {
+	flags.Func("previous", "previous JSON or TypeScript snapshot, oldest first; repeat up to 16 times", func(value string) error {
 		if value == "" {
 			return fmt.Errorf("previous snapshot path must not be empty")
 		}
@@ -80,8 +117,8 @@ func runInspect(ctx context.Context, args []string, stdin io.Reader, stdout, std
 		previous = append(previous, value)
 		return nil
 	})
-	incremental := flags.Bool("incremental", false, "capture fresh incremental-parser counters")
-	summary := flags.Bool("summary", false, "print a short tree and parser-work summary")
+	incremental := flags.Bool("incremental", false, "capture fresh JSON or TypeScript parser counters")
+	summary := flags.Bool("summary", false, "print a short tree summary and available parser-work counters")
 	if err := flags.Parse(args); err != nil {
 		if err == flag.ErrHelp {
 			return 0
@@ -89,106 +126,163 @@ func runInspect(ctx context.Context, args []string, stdin io.Reader, stdout, std
 		return 2
 	}
 	if flags.NArg() > 1 {
-		fmt.Fprintln(stderr, "inspect accepts at most one input file")
-		return 2
+		return fail(stderr, "inspect accepts at most one input file")
 	}
 	if *summary && *asJSON {
-		fmt.Fprintln(stderr, "choose --summary or --json")
-		return 2
+		return fail(stderr, "choose --summary or --json")
 	}
 	if *languageName == "" && flags.NArg() == 1 {
-		*languageName, _ = languages.ResolveFormatting("", flags.Arg(0))
+		*languageName = languages.InspectionLanguage(flags.Arg(0))
 	}
 	if *languageName == "" {
-		fmt.Fprintln(stderr, "specify --language json for stdin or an unrecognized filename")
-		return 2
+		return fail(stderr, "specify --language go, gotemplate, json, swift, or typescript for stdin or an unrecognized filename")
 	}
-	language, ok := languages.Lookup(*languageName)
-	if !ok {
-		fmt.Fprintf(stderr, "unsupported inspection language %q\n", *languageName)
-		return 2
+	if !languages.SupportsInspection(*languageName) {
+		return fail(stderr, fmt.Sprintf("unsupported inspection language %q", *languageName))
 	}
-	input := stdin
-	var file *os.File
+	var source string
 	if flags.NArg() == 1 {
-		var err error
-		file, err = os.Open(flags.Arg(0))
+		file, err := files.Read(ctx, flags.Arg(0), maxSourceBytes)
 		if err != nil {
-			fmt.Fprintln(stderr, err)
-			return 2
+			return fail(stderr, err)
 		}
-		defer file.Close()
-		input = file
+		source = file.Source()
+	} else {
+		input, err := readSource(ctx, stdin, maxSourceBytes)
+		if err != nil {
+			return fail(stderr, err)
+		}
+		source = input
 	}
-	data, err := readSource(ctx, input)
-	if err != nil {
-		fmt.Fprintln(stderr, err)
-		return 2
+	if *languageName == "gotemplate" {
+		if *incremental || len(previous) != 0 {
+			return fail(stderr, "template inspection requires a fresh parse")
+		}
+		result, err := inspectGoTemplate(ctx, source)
+		if err != nil {
+			return fail(stderr, err)
+		}
+		return writeInspection(ctx, stdout, stderr, result, *summary, *asJSON)
 	}
-	if len(data) > maxSourceBytes {
-		fmt.Fprintln(stderr, "input exceeds 64 MiB source limit")
-		return 2
+	if *languageName == "go" || *languageName == "swift" {
+		if *incremental || len(previous) != 0 {
+			return fail(stderr, "Go and Swift inspection require a fresh parse")
+		}
+		return writeNativeInspection(ctx, stdout, stderr, *languageName, source, *summary, *asJSON)
 	}
+	if *languageName == "typescript" {
+		if *incremental || len(previous) != 0 {
+			var snapshot *tslang.Snapshot
+			for _, path := range previous {
+				old, readErr := files.Read(ctx, path, maxSourceBytes)
+				if readErr != nil {
+					if snapshot != nil {
+						snapshot.Release()
+					}
+					return fail(stderr, readErr)
+				}
+				next, _, reparseErr := tslang.Reparse(ctx, snapshot, []byte(old.Source()))
+				if snapshot != nil {
+					snapshot.Release()
+				}
+				if reparseErr != nil {
+					return fail(stderr, reparseErr)
+				}
+				snapshot = next
+			}
+			tree, diagnostics, reuse, reparseErr := inspectTypeScriptReparse(ctx, source, snapshot)
+			if snapshot != nil {
+				snapshot.Release()
+			}
+			if reparseErr != nil {
+				return fail(stderr, reparseErr)
+			}
+			defer tree.Release()
+			return writeInspection(ctx, stdout, stderr, inspectionResult{tree: tree, diagnostics: diagnostics, typescriptReuse: reuse}, *summary, *asJSON)
+		}
+		tree, diagnostics, err := inspectTypeScript(ctx, source)
+		if err != nil {
+			return fail(stderr, err)
+		}
+		defer tree.Release()
+		return writeInspection(ctx, stdout, stderr, inspectionResult{tree: tree, diagnostics: diagnostics}, *summary, *asJSON)
+	}
+	language, _ := languages.Lookup(*languageName)
+	var err error
 	var result *parse.Result
 	if len(previous) != 0 {
 		var snapshot *parse.Result
 		for _, path := range previous {
 			old, readErr := files.Read(ctx, path, maxSourceBytes)
 			if readErr != nil {
-				fmt.Fprintln(stderr, readErr)
-				return 2
+				return fail(stderr, readErr)
 			}
 			snapshot, err = parse.Reparse(ctx, language, snapshot, old.Source())
 			if err != nil {
-				fmt.Fprintln(stderr, err)
-				return 2
+				return fail(stderr, err)
 			}
 		}
-		result, err = parse.Reparse(ctx, language, snapshot, string(data))
+		result, err = parse.Reparse(ctx, language, snapshot, source)
 	} else if *incremental {
-		result, err = parse.Reparse(ctx, language, nil, string(data))
+		result, err = parse.Reparse(ctx, language, nil, source)
 	} else {
-		result, err = parse.Recover(ctx, language, string(data))
+		result, err = parse.Recover(ctx, language, source)
 	}
 	if err != nil {
-		fmt.Fprintln(stderr, err)
-		return 2
+		return fail(stderr, err)
 	}
 	if result == nil || !result.Complete || result.Tree == nil {
-		fmt.Fprintln(stderr, "inspection did not produce a complete parse result")
-		return 2
+		return fail(stderr, "inspection did not produce a complete parse result")
 	}
+	return writeInspection(ctx, stdout, stderr, inspectionResult{
+		tree: result.Tree, diagnostics: result.Diagnostics, recovery: &result.Statistics, reuse: result.Reuse,
+	}, *summary, *asJSON)
+}
+
+type inspectionTree interface {
+	Source() string
+	Root() int
+	Len() int
+	Node(int) (syntax.Node, bool)
+}
+
+type inspectionResult struct {
+	tree            inspectionTree
+	diagnostics     []parse.Diagnostic
+	recovery        *parse.RecoveryStats
+	reuse           *parse.ReuseStats
+	typescriptReuse *tslang.Reuse
+}
+
+func writeInspection(ctx context.Context, stdout, stderr io.Writer, result inspectionResult, summary, asJSON bool) int {
 	var buf bytes.Buffer
 	output := &limitedWriter{ctx: ctx, dst: &buf, remaining: maxOutputBytes}
-	if *summary {
+	var err error
+	if summary {
 		err = printSummary(ctx, output, result)
-	} else if *asJSON {
+	} else if asJSON {
 		err = printJSON(ctx, output, result)
 	} else {
-		err = printTree(ctx, output, result.Tree)
+		err = printTree(ctx, output, result.tree)
 	}
 	if err != nil {
-		fmt.Fprintln(stderr, err)
-		return 2
+		return fail(stderr, err)
 	}
 	if err := ctx.Err(); err != nil {
-		fmt.Fprintln(stderr, err)
-		return 2
+		return fail(stderr, err)
 	}
 	if err := copyDump(ctx, stdout, &buf); err != nil {
-		fmt.Fprintln(stderr, err)
-		return 2
+		return fail(stderr, err)
 	}
-	for _, diagnostic := range result.Diagnostics {
+	for _, diagnostic := range result.diagnostics {
 		if ctx.Err() != nil {
-			fmt.Fprintln(stderr, ctx.Err())
-			return 2
+			return fail(stderr, ctx.Err())
 		}
 		if _, err := fmt.Fprintf(stderr, "%s at row %d, byte column %d (bytes %d:%d): %s\n", diagnostic.Code, diagnostic.StartPoint.Row, diagnostic.StartPoint.Column, diagnostic.StartByte, diagnostic.EndByte, diagnostic.Message); err != nil {
 			return 2
 		}
 	}
-	if len(result.Diagnostics) > 0 {
+	if len(result.diagnostics) > 0 {
 		return 2
 	}
 	return 0
@@ -212,24 +306,30 @@ func copyDump(ctx context.Context, output io.Writer, dump io.Reader) error {
 
 // Stdin can block indefinitely. Let the command finish on cancellation even
 // when its reader cannot be interrupted; main then terminates the process.
-func readSource(ctx context.Context, input io.Reader) ([]byte, error) {
+func readSource(ctx context.Context, input io.Reader, limit int) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
 	type result struct {
 		data []byte
 		err  error
 	}
 	ready := make(chan result, 1)
 	go func() {
-		data, err := io.ReadAll(io.LimitReader(input, maxSourceBytes+1))
+		data, err := io.ReadAll(io.LimitReader(input, int64(limit)+1))
 		ready <- result{data: data, err: err}
 	}()
 	select {
 	case <-ctx.Done():
-		return nil, ctx.Err()
+		return "", ctx.Err()
 	case r := <-ready:
 		if err := ctx.Err(); err != nil {
-			return nil, err
+			return "", err
 		}
-		return r.data, r.err
+		if len(r.data) > limit {
+			return "", fmt.Errorf("input exceeds %d MiB source limit", limit>>20)
+		}
+		return string(r.data), r.err
 	}
 }
 
@@ -252,8 +352,8 @@ func (w *limitedWriter) Write(p []byte) (int, error) {
 }
 
 // Encode one record at a time rather than first marshaling the entire tree.
-func printJSON(ctx context.Context, w io.Writer, result *parse.Result) error {
-	tree := result.Tree
+func printJSON(ctx context.Context, w io.Writer, result inspectionResult) error {
+	tree := result.tree
 	encoder := json.NewEncoder(w)
 	encoder.SetEscapeHTML(false)
 	if _, err := io.WriteString(w, "{\"source\":"); err != nil {
@@ -295,20 +395,30 @@ func printJSON(ctx context.Context, w io.Writer, result *parse.Result) error {
 	if _, err := io.WriteString(w, "],\"complete\":true,\"diagnostics\":"); err != nil {
 		return err
 	}
-	if err := encoder.Encode(result.Diagnostics); err != nil {
+	if err := encoder.Encode(result.diagnostics); err != nil {
 		return err
 	}
-	if _, err := io.WriteString(w, ",\"recovery\":"); err != nil {
-		return err
+	if result.recovery != nil {
+		if _, err := io.WriteString(w, ",\"recovery\":"); err != nil {
+			return err
+		}
+		if err := encoder.Encode(result.recovery); err != nil {
+			return err
+		}
 	}
-	if err := encoder.Encode(result.Statistics); err != nil {
-		return err
-	}
-	if result.Reuse != nil {
+	if result.reuse != nil {
 		if _, err := io.WriteString(w, ",\"reuse\":"); err != nil {
 			return err
 		}
-		if err := encoder.Encode(result.Reuse); err != nil {
+		if err := encoder.Encode(result.reuse); err != nil {
+			return err
+		}
+	}
+	if result.typescriptReuse != nil {
+		if _, err := io.WriteString(w, ",\"typescriptIncremental\":"); err != nil {
+			return err
+		}
+		if err := encoder.Encode(result.typescriptReuse); err != nil {
 			return err
 		}
 	}
@@ -316,21 +426,25 @@ func printJSON(ctx context.Context, w io.Writer, result *parse.Result) error {
 	return err
 }
 
-func printSummary(ctx context.Context, w io.Writer, result *parse.Result) error {
+func printSummary(ctx context.Context, w io.Writer, result inspectionResult) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	if _, err := fmt.Fprintf(w, "complete: %t; source: %d bytes; nodes: %d; syntax diagnostics: %d\n", result.Complete, len(result.Tree.Source()), result.Tree.Len(), len(result.Diagnostics)); err != nil {
+	if _, err := fmt.Fprintf(w, "complete: true; source: %d bytes; nodes: %d; syntax diagnostics: %d\n", len(result.tree.Source()), result.tree.Len(), len(result.diagnostics)); err != nil {
 		return err
 	}
-	if r := result.Reuse; r != nil {
+	if r := result.reuse; r != nil {
 		_, err := fmt.Fprintf(w, "incremental: reused %d subtrees / %d bytes; cloned %d nodes\nlexer scanned: %d bytes; parser dispatches: %d\nchanged bytes: %d:%d -> %d:%d; fallback: %s\n", r.ReusedSubtrees, r.ReusedBytes, r.ClonedNodes, r.LexedBytes, r.ParserSteps, r.ChangedStartByte, r.OldEndByte, r.ChangedStartByte, r.NewEndByte, r.FallbackReason)
+		return err
+	}
+	if r := result.typescriptReuse; r != nil {
+		_, err := fmt.Fprintf(w, "TypeScript incremental: old-tree route %t; compact reuse %d subtrees / %d bytes; fallback: %s\n", r.OldTreeRoute, r.Subtrees, r.Bytes, r.Fallback)
 		return err
 	}
 	return nil
 }
 
-func printTree(ctx context.Context, w io.Writer, tree *syntax.Tree) error {
+func printTree(ctx context.Context, w io.Writer, tree inspectionTree) error {
 	type entry struct {
 		id    int
 		depth int
