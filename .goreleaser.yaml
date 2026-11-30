@@ -1,0 +1,47 @@
+version: 2
+project_name: prettiest
+
+builds:
+  - id: prettiest
+    main: ./cmd/prettiest
+    binary: prettiest
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - darwin
+      - linux
+    goarch:
+      - amd64
+      - arm64
+    ignore:
+      - goos: darwin
+        goarch: amd64
+    tags:
+      - grammar_subset
+      - grammar_subset_css
+      - grammar_subset_go
+      - grammar_subset_html
+      - grammar_subset_javascript
+      - grammar_subset_swift
+      - grammar_subset_python
+      - grammar_subset_typescript
+      - grammar_subset_yaml
+
+archives:
+  - id: prettiest
+    ids:
+      - prettiest
+    formats:
+      - tar.gz
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - README.md
+      - LICENSE
+      - third_party/NOTICES.md
+      - "third_party/**/*LICENSE*"
+      - "third_party/**/NOTICE"
+      - "third_party/**/PATENTS"
+
+checksum:
+  name_template: "{{ .ProjectName }}_{{ .Version }}_checksums.txt"
+  algorithm: sha256

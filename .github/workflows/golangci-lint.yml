@@ -1,0 +1,34 @@
+name: golangci-lint
+
+on:
+  workflow_call:
+  push:
+    branches:
+      - "**"
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  golangci:
+    name: golangci-lint
+    runs-on: ubuntu-latest
+    env:
+      GRAMMAR_TAGS: grammar_subset,grammar_subset_css,grammar_subset_go,grammar_subset_html,grammar_subset_javascript,grammar_subset_swift,grammar_subset_python,grammar_subset_typescript,grammar_subset_yaml
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+
+      - name: Run Go tests and offline upstream comparisons
+        run: go test -mod=readonly -tags="$GRAMMAR_TAGS" ./...
+
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          version: v2.15.0
+          args: --build-tags=${{ env.GRAMMAR_TAGS }} --max-same-issues=0 --max-issues-per-linter=0
