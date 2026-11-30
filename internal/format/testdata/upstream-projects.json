@@ -1,0 +1,4 @@
+[
+  {"id":"go-net-url","language":"go","tool":"gofmt","input":"go-fixtures/upstream-net-url.input.go.txt","expected":"go-fixtures/upstream-net-url.want.go.txt"},
+  {"id":"npm-cli-lock","language":"json","tool":"prettier","input":"json-fixtures/npm-cli-lock/input.json.txt","expected":"json-fixtures/npm-cli-lock/want.json.txt"}
+]

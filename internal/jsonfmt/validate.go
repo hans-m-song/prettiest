@@ -12,14 +12,31 @@ import (
 // Validate applies the selected RFC 8259 syntax policy to source-backed tree
 // spans. It does not decode values, merge object members or repair source.
 func Validate(tree *syntax.Tree, budget *work.Budget) ([]parse.Diagnostic, error) {
-	if tree == nil {
-		return nil, fmt.Errorf("JSON validation requires a tree")
+	diagnostics, _, err := validate(tree, budget, -1)
+	return diagnostics, err
+}
+
+// ValidateLimited applies Validate's policy while retaining at most limit
+// diagnostics. limited is true only when another diagnostic exceeded the cap.
+func ValidateLimited(tree *syntax.Tree, budget *work.Budget, limit int) ([]parse.Diagnostic, bool, error) {
+	if limit < 0 {
+		return nil, false, fmt.Errorf("JSON diagnostic limit must not be negative")
 	}
-	v := validation{source: tree.Source(), budget: budget, lines: []int{0}}
+	return validate(tree, budget, limit)
+}
+
+func validate(tree *syntax.Tree, budget *work.Budget, limit int) ([]parse.Diagnostic, bool, error) {
+	if tree == nil {
+		return nil, false, fmt.Errorf("JSON validation requires a tree")
+	}
+	if budget == nil {
+		return nil, false, fmt.Errorf("JSON validation requires a work budget")
+	}
+	v := validation{source: tree.Source(), budget: budget, lines: []int{0}, diagnosticLimit: limit}
 	invalidEncoding := -1
 	for at := 0; at < len(v.source); {
 		if err := budget.Use(1); err != nil {
-			return nil, err
+			return nil, false, err
 		}
 		r, size := utf8.DecodeRuneInString(v.source[at:])
 		if r == utf8.RuneError && size == 1 && invalidEncoding < 0 {
@@ -32,37 +49,43 @@ func Validate(tree *syntax.Tree, budget *work.Budget) ([]parse.Diagnostic, error
 	}
 	if invalidEncoding >= 0 {
 		if err := v.diagnostic("json-encoding", "input is not valid UTF-8", invalidEncoding, invalidEncoding+1); err != nil {
-			return nil, err
+			return nil, false, err
+		}
+		if v.limited {
+			return v.diagnostics, true, nil
 		}
 	}
 	if len(v.source) >= 3 && v.source[:3] == "\xef\xbb\xbf" {
 		if err := v.diagnostic("json-encoding", "leading UTF-8 BOM is not supported", 0, 3); err != nil {
-			return nil, err
+			return nil, false, err
+		}
+		if v.limited {
+			return v.diagnostics, true, nil
 		}
 	}
 	if len(v.diagnostics) > 0 {
-		return v.diagnostics, nil
+		return v.diagnostics, false, nil
 	}
 	root, ok := tree.Node(tree.Root())
 	if !ok {
-		return nil, fmt.Errorf("JSON tree has an invalid root")
+		return nil, false, fmt.Errorf("JSON tree has an invalid root")
 	}
 	// Recovered syntax already has parser diagnostics. Independent encoding
 	// checks above still apply; avoid pretending recovery nodes form valid JSON.
 	if root.HasError {
-		return nil, nil
+		return nil, false, nil
 	}
 	if root.Type != "document" {
-		return nil, fmt.Errorf("unsupported JSON root %q", root.Type)
+		return nil, false, fmt.Errorf("unsupported JSON root %q", root.Type)
 	}
 	values, secondStart, lastEnd := 0, 0, 0
 	for _, child := range root.Children {
 		if err := budget.Use(1); err != nil {
-			return nil, err
+			return nil, false, err
 		}
 		n, ok := tree.Node(child.Node)
 		if !ok {
-			return nil, fmt.Errorf("JSON document has an invalid child")
+			return nil, false, fmt.Errorf("JSON document has an invalid child")
 		}
 		if n.Type != "comment" {
 			values++
@@ -74,86 +97,100 @@ func Validate(tree *syntax.Tree, budget *work.Budget) ([]parse.Diagnostic, error
 	}
 	if values == 0 {
 		if err := v.diagnostic("json-value", "expected one JSON value", len(v.source), len(v.source)); err != nil {
-			return nil, err
+			return nil, false, err
 		}
 	} else if values > 1 {
 		if err := v.diagnostic("json-value", "multiple JSON values are not supported", secondStart, lastEnd); err != nil {
-			return nil, err
+			return nil, false, err
 		}
+	}
+	if v.limited {
+		return v.diagnostics, true, nil
 	}
 	stack := []int{tree.Root()}
 	covered := 0
 	for len(stack) > 0 {
 		if err := budget.Use(1); err != nil {
-			return nil, err
+			return nil, false, err
 		}
 		id := stack[len(stack)-1]
 		stack = stack[:len(stack)-1]
 		n, ok := tree.Node(id)
 		if !ok || n.StartByte < 0 || n.EndByte < n.StartByte || n.EndByte > len(v.source) {
-			return nil, fmt.Errorf("JSON validation encountered an invalid source span")
+			return nil, false, fmt.Errorf("JSON validation encountered an invalid source span")
 		}
 		if n.Type == "document" || n.Type == "object" || n.Type == "array" || n.Type == "pair" {
 			for i := len(n.Children) - 1; i >= 0; i-- {
 				if err := budget.Use(1); err != nil {
-					return nil, err
+					return nil, false, err
 				}
 				stack = append(stack, n.Children[i].Node)
 			}
 			continue
 		}
 		if n.StartByte < covered {
-			return nil, fmt.Errorf("JSON validation encountered overlapping token spans")
+			return nil, false, fmt.Errorf("JSON validation encountered overlapping token spans")
 		}
 		if err := v.whitespace(covered, n.StartByte); err != nil {
-			return nil, err
+			return nil, false, err
+		}
+		if v.limited {
+			return v.diagnostics, true, nil
 		}
 		raw := v.source[n.StartByte:n.EndByte]
 		switch n.Type {
 		case "comment":
 			if err := v.diagnostic("json-comment", "comments are not supported in JSON", n.StartByte, n.EndByte); err != nil {
-				return nil, err
+				return nil, false, err
 			}
 		case "number":
 			valid, err := validateNumber(raw, budget)
 			if err != nil {
-				return nil, err
+				return nil, false, err
 			}
 			if !valid {
 				if err := v.diagnostic("json-number", "invalid JSON number", n.StartByte, n.EndByte); err != nil {
-					return nil, err
+					return nil, false, err
 				}
 			}
 		case "string":
 			bad, err := validateString(raw, budget)
 			if err != nil {
-				return nil, err
+				return nil, false, err
 			}
 			if bad >= 0 {
 				if err := v.diagnostic("json-string", "invalid JSON string escape or raw control character", n.StartByte+bad, n.StartByte+bad+1); err != nil {
-					return nil, err
+					return nil, false, err
 				}
 			}
 		case "true", "false", "null", "{", "}", "[", "]", ",", ":":
 			if raw != n.Type {
-				return nil, fmt.Errorf("JSON token %q does not match its source", n.Type)
+				return nil, false, fmt.Errorf("JSON token %q does not match its source", n.Type)
 			}
 		default:
-			return nil, fmt.Errorf("unsupported JSON validation node %q", n.Type)
+			return nil, false, fmt.Errorf("unsupported JSON validation node %q", n.Type)
+		}
+		if v.limited {
+			return v.diagnostics, true, nil
 		}
 		covered = n.EndByte
 	}
 	if err := v.whitespace(covered, len(v.source)); err != nil {
-		return nil, err
+		return nil, false, err
 	}
-	return v.diagnostics, nil
+	if v.limited {
+		return v.diagnostics, true, nil
+	}
+	return v.diagnostics, false, nil
 }
 
 type validation struct {
-	source      string
-	budget      *work.Budget
-	lines       []int
-	diagnostics []parse.Diagnostic
+	source          string
+	budget          *work.Budget
+	lines           []int
+	diagnostics     []parse.Diagnostic
+	diagnosticLimit int
+	limited         bool
 }
 
 func (v *validation) point(at int) (syntax.Point, error) {
@@ -174,6 +211,10 @@ func (v *validation) point(at int) (syntax.Point, error) {
 }
 
 func (v *validation) diagnostic(code, message string, start, end int) error {
+	if v.diagnosticLimit >= 0 && len(v.diagnostics) >= v.diagnosticLimit {
+		v.limited = true
+		return nil
+	}
 	if start < 0 || end < start || end > len(v.source) {
 		return fmt.Errorf("invalid JSON diagnostic range")
 	}
@@ -285,7 +326,7 @@ func validateString(raw string, budget *work.Budget) (int, error) {
 			for i := 0; i < 4; i++ {
 				at++
 				b := raw[at]
-				if !((b >= '0' && b <= '9') || (b >= 'a' && b <= 'f') || (b >= 'A' && b <= 'F')) {
+				if (b < '0' || b > '9') && (b < 'a' || b > 'f') && (b < 'A' || b > 'F') {
 					return at, nil
 				}
 			}

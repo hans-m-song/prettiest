@@ -1,0 +1,101 @@
+[
+  {
+    "language": "json",
+    "input": "json.input",
+    "expected": "json.expected",
+    "tool": "prettier"
+  },
+  {
+    "language": "typescript",
+    "input": "typescript.input",
+    "expected": "typescript.expected",
+    "tool": "prettier"
+  },
+  {
+    "language": "css",
+    "input": "css.input",
+    "expected": "css.expected",
+    "tool": "prettier"
+  },
+  {
+    "language": "markdown",
+    "input": "markdown.input",
+    "expected": "markdown.expected",
+    "tool": "prettier"
+  },
+  {
+    "language": "html",
+    "input": "html.input",
+    "expected": "html.expected",
+    "tool": "prettier"
+  },
+  {
+    "language": "javascriptreact",
+    "input": "javascriptreact.input",
+    "expected": "javascriptreact.expected",
+    "tool": "prettier"
+  },
+  {
+    "language": "yaml",
+    "input": "yaml.input",
+    "expected": "yaml.expected",
+    "tool": "prettier"
+  },
+  {
+    "language": "ansible",
+    "input": "ansible.input",
+    "expected": "ansible.expected",
+    "tool": "prettier"
+  },
+  {
+    "language": "python",
+    "input": "python.input",
+    "expected": "python.expected",
+    "tool": "ruff"
+  },
+  {
+    "language": "terraform",
+    "input": "terraform.input",
+    "expected": "terraform.expected",
+    "tool": "terraform"
+  },
+  {
+    "language": "go",
+    "input": "go.input",
+    "expected": "go.expected",
+    "tool": "gofmt"
+  },
+  {
+    "language": "swift",
+    "input": "swift.input",
+    "expected": "swift.expected",
+    "tool": "swift-format"
+  },
+  {
+    "language": "python",
+    "input": "httpx-0.28.1/input.py",
+    "expected": "httpx-0.28.1/expected.py",
+    "tool": "ruff",
+    "id": "httpx-0.28.1-_api.py"
+  },
+  {
+    "language": "python",
+    "input": "httpx-0.28.1/input-spaced.py",
+    "expected": "httpx-0.28.1/expected.py",
+    "tool": "ruff",
+    "id": "httpx-0.28.1-_api.py-spacing"
+  },
+  {
+    "language": "toml",
+    "input": "toml.input",
+    "expected": "toml.expected",
+    "tool": "taplo"
+  },
+  {
+    "id": "python-annotations",
+    "language": "python",
+    "input": "python-annotations.input",
+    "expected": "python-annotations.expected",
+    "tool": "ruff"
+  }
+]

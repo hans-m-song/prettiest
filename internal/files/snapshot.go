@@ -18,7 +18,6 @@ type Snapshot struct {
 	path        string
 	displayPath string
 	source      string
-	linkInfo    os.FileInfo
 	fileInfo    os.FileInfo
 	symlink     bool
 }
@@ -64,7 +63,7 @@ func Read(ctx context.Context, path string, maxBytes int) (*Snapshot, error) {
 	if err != nil {
 		return nil, pathError(path, "open input", err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 
 	openedInfo, err := file.Stat()
 	if err != nil {
@@ -110,7 +109,6 @@ func Read(ctx context.Context, path string, maxBytes int) (*Snapshot, error) {
 		path:        absPath,
 		displayPath: path,
 		source:      string(contents),
-		linkInfo:    currentLink,
 		fileInfo:    readInfo,
 		symlink:     symlink,
 	}, nil
@@ -136,11 +134,8 @@ func Write(ctx context.Context, snapshot *Snapshot, formatted string) error {
 	if snapshot.path == "" || snapshot.fileInfo == nil {
 		return fmt.Errorf("%q: invalid source snapshot", snapshot.displayPath)
 	}
-	if err := rejectSymlinkTarget(snapshot); err != nil {
-		return err
-	}
 	if formatted == snapshot.source {
-		return nil
+		return verifyUnchanged(ctx, snapshot)
 	}
 
 	directory := filepath.Dir(snapshot.path)
@@ -160,7 +155,7 @@ func Write(ctx context.Context, snapshot *Snapshot, formatted string) error {
 		}
 	}()
 
-	if err := writeAll(ctx, temporary, []byte(formatted), snapshot.displayPath); err != nil {
+	if err := writeAll(ctx, temporary, formatted, snapshot.displayPath); err != nil {
 		return err
 	}
 	if err := temporary.Chmod(chmodMode(snapshot.fileInfo.Mode())); err != nil {
@@ -276,7 +271,7 @@ func verifyUnchanged(ctx context.Context, snapshot *Snapshot) error {
 	if err != nil {
 		return pathError(snapshot.displayPath, "reopen input for change check", err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	openedInfo, err := file.Stat()
 	if err != nil {
 		return pathError(snapshot.displayPath, "inspect input for change check", err)
@@ -287,12 +282,21 @@ func verifyUnchanged(ctx context.Context, snapshot *Snapshot) error {
 	if !stableMetadata(targetInfo, openedInfo) {
 		return replacementChanged(snapshot.displayPath, "file metadata changed during the change check")
 	}
-	contents, err := readContents(ctx, file, len(snapshot.source), snapshot.displayPath)
-	if err != nil {
-		return err
-	}
-	if string(contents) != snapshot.source {
-		return replacementChanged(snapshot.displayPath, "file content changed since it was read")
+	// Check against the retained snapshot a chunk at a time. The metadata
+	// checks on both sides also catch truncation or growth during this read.
+	var buffer [fileReadChunkBytes]byte
+	for offset := 0; offset < len(snapshot.source); {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		size := min(len(buffer), len(snapshot.source)-offset)
+		if _, err := io.ReadFull(file, buffer[:size]); err != nil {
+			return pathError(snapshot.displayPath, "compare input with snapshot", err)
+		}
+		if string(buffer[:size]) != snapshot.source[offset:offset+size] {
+			return replacementChanged(snapshot.displayPath, "file content changed since it was read")
+		}
+		offset += size
 	}
 	readInfo, err := file.Stat()
 	if err != nil {
@@ -317,26 +321,12 @@ func verifyUnchanged(ctx context.Context, snapshot *Snapshot) error {
 	return ctx.Err()
 }
 
-func rejectSymlinkTarget(snapshot *Snapshot) error {
-	info, err := os.Lstat(snapshot.path)
-	if err != nil {
-		return pathError(snapshot.displayPath, "inspect target before write", err)
-	}
-	if info.Mode()&os.ModeSymlink != 0 {
-		return fmt.Errorf("%q: refusing to write through a symbolic link", snapshot.displayPath)
-	}
-	if !info.Mode().IsRegular() {
-		return notRegularFile(snapshot.displayPath, info.Mode())
-	}
-	return nil
-}
-
-func writeAll(ctx context.Context, file *os.File, contents []byte, path string) error {
+func writeAll(ctx context.Context, file *os.File, contents string, path string) error {
 	for len(contents) > 0 {
 		if err := ctx.Err(); err != nil {
 			return pathError(path, "write temporary file", err)
 		}
-		n, err := file.Write(contents)
+		n, err := file.WriteString(contents)
 		if n > 0 {
 			contents = contents[n:]
 		}
@@ -360,8 +350,8 @@ func chmodMode(mode os.FileMode) os.FileMode {
 
 func sourceTooLarge(path string, maxBytes int) error {
 	limit := fmt.Sprintf("%d-byte source limit", maxBytes)
-	if maxBytes == maximumSourceBytes {
-		limit = "64 MiB source limit"
+	if maxBytes > 0 && maxBytes%(1<<20) == 0 {
+		limit = fmt.Sprintf("%d MiB source limit", maxBytes>>20)
 	}
 	return fmt.Errorf("%q: input exceeds %s", path, limit)
 }

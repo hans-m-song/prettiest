@@ -47,6 +47,13 @@ func Print(tree *syntax.Tree, budget *work.Budget) (*doc.Doc, error) {
 	return p.printConcat(value, finalLine)
 }
 
+// PrintSelection builds the layout for a node in a validated JSON tree.
+func PrintSelection(tree *syntax.Tree, node syntax.Node, budget *work.Budget) (*doc.Doc, error) {
+	p := printPrinter{tree: tree, source: tree.Source(), budget: budget}
+	layout, _, err := p.printNode(node)
+	return layout, err
+}
+
 type printPrinter struct {
 	tree   *syntax.Tree
 	source string
@@ -308,6 +315,9 @@ func (p *printPrinter) printArray(node syntax.Node) (*doc.Doc, int, error) {
 						return nil, 0, err
 					}
 					whitespace, err = p.printConcat(firstLine, secondLine)
+					if err != nil {
+						return nil, 0, err
+					}
 				} else {
 					whitespace, err = p.printLine()
 				}

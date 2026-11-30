@@ -195,7 +195,7 @@ func TestFormatGoCancellationAndSourceLimit(t *testing.T) {
 	t.Run("source limit", func(t *testing.T) {
 		source := strings.Repeat("x", (8<<20)+1)
 		result, err := Format(context.Background(), "go", source)
-		if result != nil || err == nil || !strings.Contains(err.Error(), "8 MiB source limit") {
+		if result != nil || err == nil || !strings.Contains(err.Error(), "8 MiB") || !strings.Contains(err.Error(), "source") {
 			t.Fatalf("got result=%v err=%v; want 8 MiB source-limit error", result, err)
 		}
 	})

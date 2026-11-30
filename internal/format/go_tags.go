@@ -32,17 +32,17 @@ type goTagColumn struct {
 }
 
 // alignGoStructTags aligns conventional printable-ASCII tags before printing.
-// Candidate positions are cached before any BasicLit.Value is changed.
-func alignGoStructTags(ctx context.Context, fset *token.FileSet, source string, structs []*ast.StructType) error {
+// It reports whether any literal changed. Positions are captured before edits.
+func alignGoStructTags(ctx context.Context, fset *token.FileSet, source string, structs []*ast.StructType) (bool, error) {
 	candidates, err := collectGoTagCandidates(ctx, fset, source, structs)
 	if err != nil {
-		return err
+		return false, err
 	}
 
 	var rewriteBytes int64
 	for _, fields := range candidates {
 		if err := ctx.Err(); err != nil {
-			return err
+			return false, err
 		}
 		err := visitGoTagGroups(ctx, source, fields, func(group []goTagCandidate, align bool) error {
 			columns, err := measureGoTagGroup(ctx, group)
@@ -58,23 +58,23 @@ func alignGoStructTags(ctx context.Context, fset *token.FileSet, source string, 
 					continue
 				}
 				if size > int64(maxGoTagRewriteBytes)-rewriteBytes {
-					return fmt.Errorf("Go struct-tag rewrites exceed %d MiB byte limit", maxGoTagRewriteBytes>>20)
+					return fmt.Errorf("struct-tag rewrite budget exceeds %d MiB", maxGoTagRewriteBytes>>20)
 				}
 				rewriteBytes += size
 			}
 			return nil
 		})
 		if err != nil {
-			return err
+			return false, err
 		}
 	}
 	if rewriteBytes == 0 {
-		return nil
+		return false, nil
 	}
 
 	for _, fields := range candidates {
 		if err := ctx.Err(); err != nil {
-			return err
+			return false, err
 		}
 		err := visitGoTagGroups(ctx, source, fields, func(group []goTagCandidate, align bool) error {
 			columns, err := measureGoTagGroup(ctx, group)
@@ -93,10 +93,10 @@ func alignGoStructTags(ctx context.Context, fset *token.FileSet, source string, 
 			return nil
 		})
 		if err != nil {
-			return err
+			return false, err
 		}
 	}
-	return nil
+	return true, nil
 }
 
 func collectGoTagCandidates(ctx context.Context, fset *token.FileSet, source string, structs []*ast.StructType) ([][]goTagCandidate, error) {
@@ -543,7 +543,7 @@ func measureGoTagGroup(ctx context.Context, group []goTagCandidate) ([]goTagColu
 		entryIndex := 0
 		valid, err := walkGoTagEntries(ctx, field.tag.Value, false, func(key, value string, _ int) error {
 			if entryIndex >= len(columns) {
-				return fmt.Errorf("Go struct-tag entry count changed during alignment")
+				return fmt.Errorf("entry count changed during Go struct-tag alignment")
 			}
 			column := &columns[entryIndex]
 			width := len(key) + 1 + len(value)
@@ -557,7 +557,7 @@ func measureGoTagGroup(ctx context.Context, group []goTagCandidate) ([]goTagColu
 			return nil, err
 		}
 		if !valid || entryIndex != field.entryCount {
-			return nil, fmt.Errorf("Go struct tag changed during alignment")
+			return nil, fmt.Errorf("raw Go struct tag changed during alignment")
 		}
 	}
 	return columns, nil
@@ -571,7 +571,7 @@ func goAlignedTagSize(ctx context.Context, literal string, entryCount int, colum
 	changed := len(literal) > 2 && literal[1] == ' '
 	valid, err := walkGoTagEntries(ctx, literal, false, func(key, value string, gap int) error {
 		if entryIndex >= len(columns) {
-			return fmt.Errorf("Go struct-tag entry count changed during alignment")
+			return fmt.Errorf("entry count changed during Go struct-tag alignment")
 		}
 		entryWidth := len(key) + 1 + len(value)
 		size += int64(entryWidth)
@@ -596,7 +596,7 @@ func goAlignedTagSize(ctx context.Context, literal string, entryCount int, colum
 		return 0, false, err
 	}
 	if !valid || entryIndex != entryCount {
-		return 0, false, fmt.Errorf("Go struct tag changed during alignment")
+		return 0, false, fmt.Errorf("raw Go struct tag changed during alignment")
 	}
 	return size, changed, nil
 }
@@ -607,7 +607,7 @@ func buildAlignedGoTag(ctx context.Context, literal string, entryCount int, colu
 		return "", changed, err
 	}
 	if size > int64(maxGoTagRewriteBytes) {
-		return "", false, fmt.Errorf("Go struct-tag rewrite exceeds %d MiB byte limit", maxGoTagRewriteBytes>>20)
+		return "", false, fmt.Errorf("rewritten Go struct-tag data exceeds %d MiB", maxGoTagRewriteBytes>>20)
 	}
 	if err := ctx.Err(); err != nil {
 		return "", false, err
@@ -643,11 +643,11 @@ func buildAlignedGoTag(ctx context.Context, literal string, entryCount int, colu
 		return "", false, err
 	}
 	if !valid || entryIndex != entryCount {
-		return "", false, fmt.Errorf("Go struct tag changed during rewrite")
+		return "", false, fmt.Errorf("raw Go struct tag changed during rewrite")
 	}
 	aligned.WriteByte('`')
 	if int64(aligned.Len()) != size {
-		return "", false, fmt.Errorf("Go struct-tag alignment size changed during rewrite")
+		return "", false, fmt.Errorf("aligned Go struct-tag size changed during rewrite")
 	}
 	return aligned.String(), true, nil
 }

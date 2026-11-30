@@ -1,0 +1,3 @@
+def port(n: int = 3) -> int:
+    value: int = n
+    return value

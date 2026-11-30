@@ -1,0 +1,15 @@
+// Package sample formats complete files.
+package sample
+import(
+"strings"
+"fmt"
+)
+// Config holds example values.
+type Config struct{
+Service string `json:"name" xml:"long-name"`
+LogLevel string `xml:"short" json:"level"`
+Directory string `yaml:"dir"`
+Repeated string `yaml:"x" json:"same" json:"again"`
+}
+// ready reports whether the config has a service.
+func ready(c Config)bool{return strings.TrimSpace(c.Service)!=""&&fmt.Sprint(c.LogLevel)!=""}

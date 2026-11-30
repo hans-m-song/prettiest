@@ -11,7 +11,10 @@ import (
 
 const MaximumBytes = 128 << 20
 
-type Options struct{ Width, Indent, MaxBytes int }
+type Options struct {
+	Width, Indent, MaxBytes      int
+	InitialColumn, InitialIndent int
+}
 
 type mode uint8
 
@@ -49,6 +52,9 @@ func Render(ctx context.Context, root *Doc, options Options, budget *work.Budget
 	}
 	if options.Width <= 0 || options.Indent < 0 || options.MaxBytes <= 0 || options.MaxBytes > MaximumBytes || options.Indent > options.MaxBytes {
 		return "", fmt.Errorf("invalid render options: positive width, nonnegative indent and output limit in 1..%d required", MaximumBytes)
+	}
+	if options.InitialIndent < 0 || options.InitialIndent > options.MaxBytes || options.InitialColumn < options.InitialIndent || options.InitialColumn > MaximumBytes {
+		return "", fmt.Errorf("invalid initial render column or indentation")
 	}
 	if budget == nil {
 		budget = work.New(ctx)
@@ -263,8 +269,8 @@ func (r *renderer) fits(next command, rest []command, remaining int, mustBeFlat 
 }
 
 func (r *renderer) print(root *Doc) error {
-	stack := []command{{doc: root, mode: breakMode}}
-	position := 0
+	stack := []command{{doc: root, mode: breakMode, indent: r.options.InitialIndent}}
+	position := r.options.InitialColumn
 	shouldRemeasure := false
 	for len(stack) > 0 {
 		if err := r.use(1); err != nil {

@@ -3,6 +3,7 @@ package files
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -29,127 +30,149 @@ func Excluded(path string) bool {
 		clean = absolute
 	}
 	for _, segment := range strings.Split(filepath.ToSlash(clean), "/") {
-		if segment == ".git" || segment == "node_modules" {
+		if excludedName(segment) {
 			return true
 		}
 	}
 	return false
 }
 
-// Expand resolves file and directory operands. Explicit files are retained
-// regardless of extension; directory traversal selects built-in formatter inputs and
-// follows filepath.WalkDir's lexical order. Errors for one operand or path are
-// returned on its Entry so independent inputs can continue.
+func excludedName(name string) bool {
+	return name == ".git" || name == "node_modules"
+}
+
+// Expand resolves inputs into a slice, preserving operand order and lexical
+// directory order. Explicit files are retained regardless of extension.
 func Expand(ctx context.Context, operands []string, force bool) ([]Entry, error) {
+	entries := make([]Entry, 0, len(operands))
+	err := Walk(ctx, operands, force, "", func(entry Entry) bool {
+		entries = append(entries, entry)
+		return true
+	})
+	return entries, err
+}
+
+// Walk streams selected inputs in operand order and lexical directory order.
+// language filters files discovered under directories; explicit files remain
+// selected regardless of extension. Returning false stops without an error.
+func Walk(ctx context.Context, operands []string, force bool, language string, visit func(Entry) bool) error {
 	if ctx == nil {
-		return nil, fmt.Errorf("expand inputs: nil context")
+		return fmt.Errorf("expand inputs: nil context")
+	}
+	if visit == nil {
+		return fmt.Errorf("expand inputs: missing input visitor")
+	}
+	if language != "" {
+		if _, ok := languages.ResolveDiscoveredFormatting(language, ""); !ok {
+			return fmt.Errorf("unsupported input language %q", language)
+		}
 	}
 
-	entries := make([]Entry, 0, len(operands))
-	seen := make(map[string]struct{})
-	add := func(entry Entry) {
+	// WalkDir visits every lexical path once. A single operand needs no
+	// path history, including when a JSON workspace contains many files.
+	var seen map[string]struct{}
+	if len(operands) > 1 {
+		seen = make(map[string]struct{})
+	}
+	add := func(entry Entry) error {
 		key, err := cleanAbs(entry.Path)
-		if err != nil {
-			if entry.Err == nil {
-				entry.Err = fmt.Errorf("resolve path %q: %w", entry.Path, err)
-			}
-		} else {
-			if _, ok := seen[key]; ok {
-				return
+		if err != nil && entry.Err == nil {
+			entry.Err = fmt.Errorf("resolve path %q: %w", entry.Path, err)
+		}
+		if err == nil && seen != nil {
+			if _, duplicate := seen[key]; duplicate {
+				return nil
 			}
 			seen[key] = struct{}{}
 		}
-		entries = append(entries, entry)
+		if !visit(entry) {
+			return errStopWalk
+		}
+		return nil
 	}
 
 	for _, operand := range operands {
 		if err := ctx.Err(); err != nil {
-			return entries, err
+			return err
 		}
-		if !force && Excluded(operand) {
-			add(Entry{Path: operand, Excluded: true})
-			continue
-		}
-
-		info, err := os.Lstat(operand)
-		if canceled := ctx.Err(); canceled != nil {
-			return entries, canceled
+		err := walkOperand(ctx, operand, force, language, add)
+		if errors.Is(err, errStopWalk) {
+			return ctx.Err()
 		}
 		if err != nil {
-			add(Entry{Path: operand, Err: pathError(operand, "inspect input", err)})
-			continue
-		}
-
-		if info.Mode()&os.ModeSymlink != 0 {
-			target, statErr := os.Stat(operand)
-			if canceled := ctx.Err(); canceled != nil {
-				return entries, canceled
-			}
-			if statErr == nil && target.IsDir() {
-				add(Entry{Path: operand, Err: fmt.Errorf("%q: refusing to traverse symbolic-link directory", operand)})
-				continue
-			}
-			add(Entry{Path: operand})
-			continue
-		}
-
-		if !info.IsDir() {
-			add(Entry{Path: operand})
-			continue
-		}
-
-		if err := expandDirectory(ctx, operand, force, add); err != nil {
-			return entries, err
+			return err
 		}
 	}
-
-	if err := ctx.Err(); err != nil {
-		return entries, err
-	}
-	return entries, nil
+	return ctx.Err()
 }
 
-func expandDirectory(ctx context.Context, root string, force bool, add func(Entry)) error {
-	err := filepath.WalkDir(filepath.Clean(root), func(path string, item fs.DirEntry, walkErr error) error {
+var errStopWalk = errors.New("stop walking selected inputs")
+
+func walkOperand(ctx context.Context, path string, force bool, language string, add func(Entry) error) error {
+	if !force && Excluded(path) {
+		return add(Entry{Path: path, Excluded: true})
+	}
+	info, err := os.Lstat(path)
+	if canceled := ctx.Err(); canceled != nil {
+		return canceled
+	}
+	if err != nil {
+		return add(Entry{Path: path, Err: pathError(path, "inspect input", err)})
+	}
+	if info.Mode()&os.ModeSymlink != 0 {
+		target, err := os.Stat(path)
+		if canceled := ctx.Err(); canceled != nil {
+			return canceled
+		}
+		if err == nil && target.IsDir() {
+			return add(Entry{Path: path, Err: fmt.Errorf("%q: refusing to traverse symbolic-link directory", path)})
+		}
+	}
+	if !info.IsDir() {
+		return add(Entry{Path: path})
+	}
+	root := filepath.Clean(path)
+	return filepath.WalkDir(root, func(path string, item fs.DirEntry, walkErr error) error {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		if !force && Excluded(path) {
+		if !force && path != root && excludedName(filepath.Base(path)) {
 			if item != nil && item.IsDir() {
 				return filepath.SkipDir
 			}
 			return nil
 		}
 		if walkErr != nil {
-			add(Entry{Path: path, Err: pathError(path, "scan input", walkErr)})
+			return add(Entry{Path: path, Err: pathError(path, "scan input", walkErr)})
+		}
+		if item.IsDir() {
+			if !force && (language == "" || language == "python") && pythonEnvironmentDir(path, item.Name()) {
+				return filepath.SkipDir
+			}
 			return nil
 		}
-		if item == nil || item.IsDir() {
+		selected, supported := languages.ResolveDiscoveredFormatting("", path)
+		if !supported || (language != "" && selected != language) {
 			return nil
 		}
-		if _, supported := languages.ResolveFormatting("", path); !supported {
-			return nil
-		}
-
-		// WalkDir does not follow links. A source-named link to a directory is
-		// not a file input, so keep it out of the selected file list.
+		// WalkDir does not descend through links, even with a source suffix.
 		if item.Type()&os.ModeSymlink != 0 {
 			target, err := os.Stat(path)
 			if err == nil && target.IsDir() {
-				add(Entry{Path: path, Err: fmt.Errorf("%q: refusing to traverse symbolic-link directory", path)})
-				return nil
+				return add(Entry{Path: path, Err: fmt.Errorf("%q: refusing to traverse symbolic-link directory", path)})
 			}
 		}
-		add(Entry{Path: path})
-		return nil
+		return add(Entry{Path: path})
 	})
-	if err := ctx.Err(); err != nil {
-		return err
+}
+
+// Directory discovery skips interpreter installations unless forced.
+func pythonEnvironmentDir(path, name string) bool {
+	if name == ".venv" || name == "__pycache__" {
+		return true
 	}
-	if err != nil {
-		add(Entry{Path: root, Err: pathError(root, "scan input", err)})
-	}
-	return nil
+	marker, err := os.Lstat(filepath.Join(path, "pyvenv.cfg"))
+	return err == nil && marker.Mode().IsRegular()
 }
 
 func cleanAbs(path string) (string, error) {

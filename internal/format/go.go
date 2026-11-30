@@ -1,20 +1,21 @@
 package format
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"fmt"
 	"go/ast"
 	gofmt "go/format"
 	"go/parser"
+	"go/printer"
 	"go/scanner"
 	"go/token"
+	"io"
+	"runtime"
 	"sort"
 	"unicode/utf8"
 
 	"prettiest/internal/parse"
-	"prettiest/internal/syntax"
 )
 
 const (
@@ -26,13 +27,13 @@ const (
 
 func formatGo(ctx context.Context, source string) (*Result, error) {
 	if ctx == nil {
-		return nil, fmt.Errorf("Go formatter requires a context")
+		return nil, fmt.Errorf("formatting Go source requires a context")
 	}
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 	if len(source) > maxGoSourceBytes {
-		return nil, fmt.Errorf("Go input exceeds 8 MiB source limit")
+		return nil, fmt.Errorf("formatting Go source exceeds the 8 MiB limit")
 	}
 
 	fset := token.NewFileSet()
@@ -51,7 +52,7 @@ func formatGo(ctx context.Context, source string) (*Result, error) {
 		return &Result{Text: source, Diagnostics: diagnostics}, nil
 	}
 	if file == nil {
-		return nil, fmt.Errorf("Go parser returned no file and no error")
+		return nil, fmt.Errorf("parser returned neither a file nor an error for Go source")
 	}
 	structs, err := inspectGoAST(ctx, file)
 	if err != nil {
@@ -60,7 +61,8 @@ func formatGo(ctx context.Context, source string) (*Result, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	if err := alignGoStructTags(ctx, fset, source, structs); err != nil {
+	tagsChanged, err := alignGoStructTags(ctx, fset, source, structs)
+	if err != nil {
 		return nil, fmt.Errorf("align Go struct tags: %w", err)
 	}
 	if err := ctx.Err(); err != nil {
@@ -71,8 +73,8 @@ func formatGo(ctx context.Context, source string) (*Result, error) {
 		return nil, err
 	}
 
-	writer := &goOutputWriter{ctx: ctx}
-	if err := gofmt.Node(writer, fset, file); err != nil {
+	writer := &formatOutputWriter{ctx: ctx}
+	if err := printGoFile(writer, fset, file, tagsChanged); err != nil {
 		return nil, fmt.Errorf("format Go source: %w", err)
 	}
 	if err := ctx.Err(); err != nil {
@@ -84,6 +86,20 @@ func formatGo(ctx context.Context, source string) (*Result, error) {
 		return nil, err
 	}
 	return &Result{Text: formatted, Changed: formatted != source}, nil
+}
+
+func printGoFile(dst io.Writer, fset *token.FileSet, file *ast.File, tagsChanged bool) error {
+	// Rewritten literals can extend beyond their original token positions.
+	// Retain the accepted format.Node path for those files and for toolchains
+	// whose internal number-normalization mode we have not verified.
+	if tagsChanged || runtime.Version() != "go1.27.1" {
+		return gofmt.Node(dst, fset, file)
+	}
+	// Go 1.27.1 cmd/gofmt/gofmt.go uses this configuration after SortImports.
+	// The file belongs to us, so a grouped import needs no defensive AST copy.
+	const normalizeNumbers printer.Mode = 1 << 30
+	cfg := printer.Config{Mode: printer.UseSpaces | printer.TabIndent | normalizeNumbers, Tabwidth: 8}
+	return cfg.Fprint(dst, fset, file)
 }
 
 func goParseDiagnostics(ctx context.Context, source string, parseErr error) ([]parse.Diagnostic, error) {
@@ -120,7 +136,7 @@ func goParseDiagnostics(ctx context.Context, source string, parseErr error) ([]p
 			sort.SliceStable(diagnostics, func(left, right int) bool {
 				return diagnostics[left].StartByte < diagnostics[right].StartByte
 			})
-			if err := goPhysicalPoints(ctx, source, diagnostics); err != nil {
+			if err := physicalDiagnosticPoints(ctx, source, diagnostics); err != nil {
 				return nil, err
 			}
 			return diagnostics, nil
@@ -131,57 +147,10 @@ func goParseDiagnostics(ctx context.Context, source string, parseErr error) ([]p
 		return nil, err
 	}
 	diagnostics := []parse.Diagnostic{{Code: "go-syntax", Message: parseErr.Error()}}
-	if err := goPhysicalPoints(ctx, source, diagnostics); err != nil {
+	if err := physicalDiagnosticPoints(ctx, source, diagnostics); err != nil {
 		return nil, err
 	}
 	return diagnostics, nil
-}
-
-type goDiagnosticEndpoint struct {
-	offset     int
-	diagnostic int
-	isEnd      bool
-}
-
-func goPhysicalPoints(ctx context.Context, source string, diagnostics []parse.Diagnostic) error {
-	endpoints := make([]goDiagnosticEndpoint, 0, len(diagnostics)*2)
-	for index := range diagnostics {
-		endpoints = append(endpoints,
-			goDiagnosticEndpoint{offset: diagnostics[index].StartByte, diagnostic: index},
-			goDiagnosticEndpoint{offset: diagnostics[index].EndByte, diagnostic: index, isEnd: true},
-		)
-	}
-	sort.SliceStable(endpoints, func(left, right int) bool {
-		return endpoints[left].offset < endpoints[right].offset
-	})
-
-	row, column, scanned := 0, 0, 0
-	for _, endpoint := range endpoints {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-		for scanned < endpoint.offset {
-			if scanned&4095 == 0 {
-				if err := ctx.Err(); err != nil {
-					return err
-				}
-			}
-			if source[scanned] == '\n' {
-				row++
-				column = 0
-			} else {
-				column++
-			}
-			scanned++
-		}
-		point := syntax.Point{Row: row, Column: column}
-		if endpoint.isEnd {
-			diagnostics[endpoint.diagnostic].EndPoint = point
-		} else {
-			diagnostics[endpoint.diagnostic].StartPoint = point
-		}
-	}
-	return nil
 }
 
 type goASTWalkAbort struct {
@@ -211,11 +180,11 @@ func inspectGoAST(ctx context.Context, root ast.Node) ([]*ast.StructType, error)
 			}
 			nodes++
 			if nodes > maxGoASTNodes {
-				panic(goASTWalkAbort{err: fmt.Errorf("Go syntax tree exceeds %d AST nodes", maxGoASTNodes)})
+				panic(goASTWalkAbort{err: fmt.Errorf("syntax tree for Go source exceeds %d AST nodes", maxGoASTNodes)})
 			}
 			depth++
 			if depth > maxGoASTDepth {
-				panic(goASTWalkAbort{err: fmt.Errorf("Go syntax tree exceeds depth %d", maxGoASTDepth)})
+				panic(goASTWalkAbort{err: fmt.Errorf("syntax tree for Go source exceeds depth %d", maxGoASTDepth)})
 			}
 			if err := ctx.Err(); err != nil {
 				panic(goASTWalkAbort{err: err})
@@ -230,19 +199,4 @@ func inspectGoAST(ctx context.Context, root ast.Node) ([]*ast.StructType, error)
 		return nil, abortErr
 	}
 	return structs, nil
-}
-
-type goOutputWriter struct {
-	ctx    context.Context
-	buffer bytes.Buffer
-}
-
-func (writer *goOutputWriter) Write(data []byte) (int, error) {
-	if err := writer.ctx.Err(); err != nil {
-		return 0, err
-	}
-	if len(data) > MaxOutputBytes-writer.buffer.Len() {
-		return 0, fmt.Errorf("formatted output exceeds %d MiB limit", MaxOutputBytes>>20)
-	}
-	return writer.buffer.Write(data)
 }

@@ -21,6 +21,15 @@ const (
 	MaxOutputBytes = 128 << 20
 )
 
+// SourceLimit returns the input size limit for the selected built-in formatter.
+// Unknown and omitted language IDs use the default JSON/Tree-sitter limit.
+func SourceLimit(languageName string) int {
+	if resolved, ok := languages.ResolveFormatting(languageName, ""); ok && resolved == "go" {
+		return maxGoSourceBytes
+	}
+	return MaxSourceBytes
+}
+
 type Result struct {
 	Text        string
 	Changed     bool
@@ -31,7 +40,7 @@ func Format(ctx context.Context, languageName, source string) (*Result, error) {
 	if ctx == nil {
 		return nil, fmt.Errorf("format requires a context")
 	}
-	resolved, ok := languages.ResolveFormatting(languageName, "")
+	resolved, ok := languages.ResolveCLIFormatting(languageName, "")
 	if !ok {
 		return nil, fmt.Errorf("unsupported formatting language %q", languageName)
 	}
@@ -40,6 +49,28 @@ func Format(ctx context.Context, languageName, source string) (*Result, error) {
 	}
 	if len(source) > MaxSourceBytes {
 		return nil, fmt.Errorf("input exceeds 64 MiB source limit")
+	}
+	switch resolved {
+	case "swift":
+		return formatSwift(ctx, source)
+	case "html", "javascriptreact":
+		return formatMarkup(ctx, resolved, source)
+	case "ansible":
+		return formatYAMLSource(ctx, source, true)
+	case "markdown":
+		return formatMarkdown(ctx, source)
+	case "css":
+		return formatCSS(ctx, source)
+	case "toml":
+		return formatTOML(ctx, source)
+	case "typescript":
+		return formatTypeScript(ctx, source)
+	case "python":
+		return formatPython(ctx, source)
+	case "terraform":
+		return formatTerraform(ctx, source)
+	case "yaml":
+		return formatYAML(ctx, source)
 	}
 	language, ok := languages.Lookup(resolved)
 	if !ok {
@@ -63,8 +94,8 @@ func FormatSnapshot(ctx context.Context, languageName, source string, previous *
 	if !ok {
 		return nil, nil, fmt.Errorf("unsupported formatting language %q", languageName)
 	}
-	if resolved == "go" {
-		result, err := formatGo(ctx, source)
+	if resolved != "json" {
+		result, err := Format(ctx, resolved, source)
 		return result, nil, err
 	}
 	if len(source) > MaxSourceBytes {
@@ -86,24 +117,12 @@ func FormatSnapshot(ctx context.Context, languageName, source string, previous *
 }
 
 func printParsed(ctx context.Context, parsed *parse.Result) (*Result, error) {
-	if parsed == nil || !parsed.Complete || parsed.Tree == nil {
-		return nil, fmt.Errorf("formatter requires a complete parse")
-	}
-	budget := work.New(ctx)
-	if err := budget.Use(parsed.WorkUsed()); err != nil {
-		return nil, err
-	}
-	dialect, err := jsonfmt.Validate(parsed.Tree, budget)
+	diagnostics, budget, err := validateParsedJSON(ctx, parsed)
 	if err != nil {
 		return nil, err
 	}
-	diagnostics := append(append([]parse.Diagnostic{}, parsed.Diagnostics...), dialect...)
 	if len(diagnostics) > 0 {
 		return &Result{Text: parsed.Tree.Source(), Diagnostics: diagnostics}, nil
-	}
-	root, ok := parsed.Tree.Node(parsed.Tree.Root())
-	if !ok || root.HasError {
-		return nil, fmt.Errorf("formatter cannot print a recovered tree without diagnostics")
 	}
 	document, err := jsonfmt.Print(parsed.Tree, budget)
 	if err != nil {
@@ -114,4 +133,40 @@ func printParsed(ctx context.Context, parsed *parse.Result) (*Result, error) {
 		return nil, err
 	}
 	return &Result{Text: text, Changed: text != parsed.Tree.Source(), Diagnostics: diagnostics}, nil
+}
+
+// ValidateJSONSnapshot reports syntax and dialect diagnostics without printing.
+func ValidateJSONSnapshot(ctx context.Context, source string, previous *parse.Result) ([]parse.Diagnostic, error) {
+	if len(source) > MaxSourceBytes {
+		return nil, fmt.Errorf("input exceeds 64 MiB source limit")
+	}
+	language, _ := languages.Lookup("json")
+	parsed, err := parse.Reparse(ctx, language, previous, source)
+	if err != nil {
+		return nil, err
+	}
+	diagnostics, _, err := validateParsedJSON(ctx, parsed)
+	return diagnostics, err
+}
+
+func validateParsedJSON(ctx context.Context, parsed *parse.Result) ([]parse.Diagnostic, *work.Budget, error) {
+	if parsed == nil || !parsed.Complete || parsed.Tree == nil {
+		return nil, nil, fmt.Errorf("formatter requires a complete parse")
+	}
+	budget := work.New(ctx)
+	if err := budget.Use(parsed.WorkUsed()); err != nil {
+		return nil, nil, err
+	}
+	dialect, err := jsonfmt.Validate(parsed.Tree, budget)
+	if err != nil {
+		return nil, nil, err
+	}
+	diagnostics := append(append([]parse.Diagnostic{}, parsed.Diagnostics...), dialect...)
+	if len(diagnostics) == 0 {
+		root, ok := parsed.Tree.Node(parsed.Tree.Root())
+		if !ok || root.HasError {
+			return nil, nil, fmt.Errorf("recovered JSON tree has no diagnostics")
+		}
+	}
+	return diagnostics, budget, nil
 }
