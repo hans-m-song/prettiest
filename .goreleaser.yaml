@@ -45,3 +45,9 @@ archives:
 checksum:
   name_template: "{{ .ProjectName }}_{{ .Version }}_checksums.txt"
   algorithm: sha256
+  extra_files:
+    - glob: bin/release-assets/*.vsix
+
+release:
+  extra_files:
+    - glob: bin/release-assets/*.vsix

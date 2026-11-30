@@ -1,12 +1,13 @@
 name: release
 
 on:
+  workflow_dispatch:
   push:
     tags:
       - "v*"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
@@ -20,9 +21,9 @@ jobs:
       contents: read
 
   release:
-    name: build and publish release
+    name: package CLI and VS Code extension
     needs: lint
-    runs-on: ubuntu-latest
+    runs-on: macos-15
     permissions:
       contents: write
     steps:
@@ -35,10 +36,43 @@ jobs:
           go-version-file: go.mod
           cache-dependency-path: go.sum
 
-      - name: Build and publish artifacts
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+
+      - name: Build Darwin ARM64 extension
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(node -p 'require("./extensions/vscode/package.json").version')
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Release tag must match extension version v$version"
+            exit 1
+          fi
+          go mod download
+          extensions/vscode/package.sh
+          mkdir -p bin/release-assets
+          cp "bin/prettiest-local-$version-darwin-arm64.vsix" bin/release-assets/
+
+      - name: Build CLI archives and checksums
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           version: v2.20.1
-          args: release --clean
+          args: ${{ github.event_name == 'push' && 'release --clean' || 'release --snapshot --clean' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Collect and verify manual build artifacts
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          cp dist/*.tar.gz dist/*_checksums.txt bin/release-assets/
+          cd bin/release-assets
+          shasum -a 256 -c *_checksums.txt
+
+      - name: Save manual build artifacts
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: prettiest-preview
+          path: bin/release-assets/
+          if-no-files-found: error

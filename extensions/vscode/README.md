@@ -81,4 +81,6 @@ Go, JavaScript and TypeScript use project tooling and require the file to be ins
 
 ## Build
 
+To build the CLI archives and extension on GitHub, select **Actions → release → Run workflow**. The preview artifact includes the CLI for macOS ARM64, Linux AMD64 and Linux ARM64, the macOS ARM64 VSIX, and SHA-256 checksums. To publish those files to GitHub Releases, set the extension version in both npm manifests and push the matching tag (for example, `v0.0.18`). Both paths run the release lint and test job first.
+
 On macOS ARM64, run `extensions/vscode/package.sh` from the checkout. It builds the current server with the project candidate packager, verifies the payload checksums and writes the versioned VSIX under `bin/`. An optional argument selects an existing verified server package directory. Packaging requires the project Go toolchain and dependencies, Python 3, Node.js and npm.
