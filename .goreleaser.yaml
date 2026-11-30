@@ -5,6 +5,9 @@ builds:
   - id: prettiest
     main: ./cmd/prettiest
     binary: prettiest
+    hooks:
+      post:
+        - 'extensions/vscode/package.sh --goreleaser "{{ .Os }}" "{{ .Arch }}" "{{ .Path }}"'
     env:
       - CGO_ENABLED=0
     goos:
@@ -46,8 +49,8 @@ checksum:
   name_template: "{{ .ProjectName }}_{{ .Version }}_checksums.txt"
   algorithm: sha256
   extra_files:
-    - glob: bin/release-assets/*.vsix
+    - glob: dist/vscode/*.vsix
 
 release:
   extra_files:
-    - glob: bin/release-assets/*.vsix
+    - glob: dist/vscode/*.vsix

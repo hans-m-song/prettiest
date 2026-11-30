@@ -23,7 +23,7 @@ jobs:
   release:
     name: package CLI and VS Code extension
     needs: lint
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
@@ -40,21 +40,18 @@ jobs:
         with:
           node-version: "24"
 
-      - name: Build Darwin ARM64 extension
+      - name: Check release tag against extension version
+        if: github.event_name == 'push'
         shell: bash
         run: |
           set -euo pipefail
           version=$(node -p 'require("./extensions/vscode/package.json").version')
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_NAME" != "v$version" ]]; then
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
             echo "::error::Release tag must match extension version v$version"
             exit 1
           fi
-          go mod download
-          extensions/vscode/package.sh
-          mkdir -p bin/release-assets
-          cp "bin/prettiest-local-$version-darwin-arm64.vsix" bin/release-assets/
 
-      - name: Build CLI archives and checksums
+      - name: Build CLI archives, VSIX and checksums
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           version: v2.20.1
@@ -65,14 +62,14 @@ jobs:
       - name: Collect and verify manual build artifacts
         if: github.event_name == 'workflow_dispatch'
         run: |
-          cp dist/*.tar.gz dist/*_checksums.txt bin/release-assets/
-          cd bin/release-assets
-          shasum -a 256 -c *_checksums.txt
+          cp dist/*.tar.gz dist/*_checksums.txt dist/vscode/
+          cd dist/vscode
+          sha256sum -c *_checksums.txt
 
       - name: Save manual build artifacts
         if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: prettiest-preview
-          path: bin/release-assets/
+          path: dist/vscode/
           if-no-files-found: error

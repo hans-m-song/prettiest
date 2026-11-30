@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# GoReleaser invokes post-build hooks for each CLI target.
+if [[ ${1:-} == --goreleaser && "${2:-}/${3:-}" != darwin/arm64 ]]; then
+  exit 0
+fi
+
 extension_dir=$(cd -- "$(dirname -- "$0")" && pwd)
 repo=$(cd -- "$extension_dir/../.." && pwd)
 version=$(node -p 'require(process.argv[1]).version' "$extension_dir/package.json")
@@ -15,23 +20,43 @@ cp -- "$extension_dir/"{package.json,package-lock.json,extension.js,lint.js,ssh-
 cp -- "$extension_dir/terraform-language-configuration.json" "$stage/"
 cp -R -- "$extension_dir/syntaxes" "$stage/"
 mkdir -- "$stage/bin"
-if [[ $# -eq 0 ]]; then
-  python3 "$repo/scripts/package-candidate.py" --guide "$extension_dir/README.md" --output-dir "$work/server"
-  artifact="$work/server/prettiest-darwin-arm64"
+probe="$stage/bin/prettiest"
+if [[ ${1:-} == --goreleaser ]]; then
+  target_binary=$4
+  cp -p -- "$target_binary" "$stage/bin/prettiest"
+  cp -- "$repo/LICENSE" "$stage/"
+  # Include the same third-party notices as the CLI release archive.
+  mkdir -p "$stage/licenses"
+  (cd "$repo" && find third_party -type f \( -name '*LICENSE*' -o -name NOTICE -o -name NOTICES.md -o -name PATENTS \) -print0 |
+    tar -cf - --null -T -) | tar -xf - -C "$stage/licenses"
+  # Probe the same source and grammar selection on the build host. The
+  # Darwin executable above is copied byte-for-byte and never executed here.
+  tags=$(go version -m "$target_binary" | sed -n 's/^[[:space:]]*build[[:space:]]*-tags=//p')
+  [[ -n "$tags" ]]
+  probe="$work/host-prettiest"
+  (cd "$repo" && GOOS=$(go env GOHOSTOS) GOARCH=$(go env GOHOSTARCH) CGO_ENABLED=0 \
+    go build -mod=readonly -tags "$tags" -o "$probe" ./cmd/prettiest)
+  mkdir -p "$repo/dist/vscode"
+  output="$repo/dist/vscode/${output##*/}"
 else
-  artifact=$1
+  if [[ $# -eq 0 ]]; then
+    python3 "$repo/scripts/package-candidate.py" --guide "$extension_dir/README.md" --output-dir "$work/server"
+    artifact="$work/server/prettiest-darwin-arm64"
+  else
+    artifact=$1
+  fi
+  (cd -- "$artifact" && shasum -a 256 -c PAYLOAD-SHA256SUMS)
+  cp -R -- "$artifact/"{LICENSE,licenses} "$stage/"
+  cp -p -- "$artifact/prettiest" "$stage/bin/prettiest"
 fi
-(cd -- "$artifact" && shasum -a 256 -c PAYLOAD-SHA256SUMS)
-cp -R -- "$artifact/"{LICENSE,licenses} "$stage/"
-cp -p -- "$artifact/prettiest" "$stage/bin/prettiest"
 
 cd -- "$stage"
-./bin/prettiest lint --help > "$work/lint-help" 2>&1
+"$probe" lint --help > "$work/lint-help" 2>&1
 if ! grep -q -- '-project-root ' "$work/lint-help"; then
   echo "The bundled server must support project-bounded file lint." >&2
   exit 1
 fi
-./bin/prettiest capabilities --json > server-capabilities.json
+"$probe" capabilities --json > server-capabilities.json
 node -e '
     const fs = require("node:fs");
     const manifest = require("./package.json");
