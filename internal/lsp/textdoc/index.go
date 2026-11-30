@@ -179,11 +179,7 @@ func positionForByteOffset(ctx context.Context, source string, lines lineIndex, 
 		return Position{}, fmt.Errorf("byte offset %d splits a UTF-8 code point", byteOffset)
 	}
 
-	line := sort.Search(len(lines), func(i int) bool { return lines[i] > byteOffset }) - 1
-	if line < 0 {
-		line = 0
-	}
-	start, contentEnd, _, err := lineBounds(source, lines, line)
+	line, start, contentEnd, err := lineForByteOffset(source, lines, byteOffset)
 	if err != nil {
 		return Position{}, err
 	}
@@ -195,6 +191,32 @@ func positionForByteOffset(ctx context.Context, source string, lines lineIndex, 
 		return Position{}, err
 	}
 	return Position{Line: line, Character: character}, nil
+}
+
+func positionScanBytes(source string, lines lineIndex, byteOffset int) (int, error) {
+	if byteOffset < 0 || byteOffset > len(source) {
+		return 0, fmt.Errorf("byte offset %d is outside the document", byteOffset)
+	}
+	if byteOffset < len(source) && source[byteOffset]&0xc0 == 0x80 {
+		return 0, fmt.Errorf("byte offset %d splits a UTF-8 code point", byteOffset)
+	}
+	_, start, contentEnd, err := lineForByteOffset(source, lines, byteOffset)
+	if err != nil {
+		return 0, err
+	}
+	if byteOffset > contentEnd {
+		byteOffset = contentEnd
+	}
+	return byteOffset - start, nil
+}
+
+func lineForByteOffset(source string, lines lineIndex, byteOffset int) (line, start, contentEnd int, err error) {
+	line = sort.Search(len(lines), func(i int) bool { return lines[i] > byteOffset }) - 1
+	if line < 0 {
+		line = 0
+	}
+	start, contentEnd, _, err = lineBounds(source, lines, line)
+	return line, start, contentEnd, err
 }
 
 func utf16Length(ctx context.Context, source string, start, end int, meter *workMeter) (int, error) {

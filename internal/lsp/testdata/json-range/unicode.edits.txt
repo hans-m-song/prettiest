@@ -1,0 +1,1 @@
+[{"range":{"start":{"line":0,"character":7},"end":{"line":0,"character":14}},"newText":"[1, 2, 3]"}]

@@ -55,7 +55,7 @@ func decodeMessage(body []byte) (message, *protocolError) {
 	}
 	if fields["method"] == nil && fields["id"] != nil && (fields["result"] != nil || fields["error"] != nil) {
 		// Responses can have null IDs (for example a peer's parse error).
-		// This server sends no requests, so there is nothing to correlate.
+		// CodeLens refresh acknowledgements require no follow-up.
 		m.response = true
 		return m, nil
 	}

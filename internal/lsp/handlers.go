@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+
+	"prettiest/internal/terraformdocs"
 )
 
 func (s *server) receive(in input) (bool, int, error) {
@@ -53,8 +55,14 @@ func (s *server) receive(in input) (bool, int, error) {
 			return false, 0, s.failure(m.id, invalidRequest, "initialize may only be sent once")
 		}
 		var p struct {
-			Capabilities *struct {
+			RootURI               string            `json:"rootUri"`
+			WorkspaceFolders      []workspaceFolder `json:"workspaceFolders"`
+			InitializationOptions json.RawMessage   `json:"initializationOptions"`
+			Capabilities          *struct {
+				Workspace    struct{ CodeLens struct{ RefreshSupport bool } }
 				TextDocument struct {
+					Completion         struct{ CompletionItem struct{ SnippetSupport bool } }
+					Definition         struct{ LinkSupport bool }
 					PublishDiagnostics struct {
 						VersionSupport bool `json:"versionSupport"`
 					} `json:"publishDiagnostics"`
@@ -65,10 +73,22 @@ func (s *server) receive(in input) (bool, int, error) {
 			return false, 0, s.failure(m.id, invalidParams, "initialize requires capabilities object")
 		}
 		s.versionDiagnostics = p.Capabilities.TextDocument.PublishDiagnostics.VersionSupport
+		s.navigation.completionSnippets = p.Capabilities.TextDocument.Completion.CompletionItem.SnippetSupport
+		s.navigation.definitionLinks = p.Capabilities.TextDocument.Definition.LinkSupport
+		s.navigation.canRefresh = p.Capabilities.Workspace.CodeLens.RefreshSupport
+		s.navigation.initialize(p.RootURI, p.WorkspaceFolders, p.InitializationOptions)
 		s.stage = 1
 		return false, 0, s.reply(m.id, map[string]any{
-			"capabilities": map[string]any{"positionEncoding": "utf-16", "textDocumentSync": map[string]any{"openClose": true, "change": 2}, "documentFormattingProvider": true},
-			"serverInfo":   map[string]string{"name": "prettiest"},
+			"capabilities": map[string]any{"positionEncoding": "utf-16", "textDocumentSync": map[string]any{"openClose": true, "change": 2}, "documentFormattingProvider": true, "documentRangeFormattingProvider": true,
+				"hoverProvider":      true,
+				"completionProvider": map[string]any{"triggerCharacters": []string{"."}},
+				"semanticTokensProvider": map[string]any{
+					"legend": map[string]any{"tokenTypes": []string{"terraformAddress"}, "tokenModifiers": []string{}},
+					"full":   true,
+				},
+				"definitionProvider": true, "referencesProvider": true, "codeLensProvider": map[string]bool{"resolveProvider": false},
+				"workspace": map[string]any{"workspaceFolders": map[string]bool{"supported": true, "changeNotifications": true}}},
+			"serverInfo": map[string]string{"name": "prettiest"},
 		})
 	}
 	if m.method == "initialized" && len(m.id) == 0 {
@@ -78,6 +98,13 @@ func (s *server) receive(in input) (bool, int, error) {
 		return false, 0, nil
 	}
 	if m.method == "shutdown" && len(m.id) > 0 {
+		if err := s.cancelNavigation(requestCancelled, "server shutting down"); err != nil {
+			return false, 0, err
+		}
+		if s.navigation.refreshTimer != nil {
+			s.navigation.refreshTimer.Stop()
+			s.navigation.refresh = nil
+		}
 		s.stage = 3
 		for _, j := range s.queue {
 			if !j.done && len(j.id) > 0 {
@@ -98,6 +125,7 @@ func (s *server) receive(in input) (bool, int, error) {
 			}
 		}
 		s.queue = nil
+		s.reusable = nil
 		return false, 0, s.reply(m.id, nil)
 	}
 	if s.stage != 2 {
@@ -112,6 +140,9 @@ func (s *server) receive(in input) (bool, int, error) {
 		}
 		if params(m.params, &p) == nil {
 			if key, err := requestKey(p.ID); err == nil {
+				if r := s.navigation.pending[key]; r != nil {
+					return false, 0, s.stopNavigation(r, requestCancelled, "request cancelled")
+				}
 				if j := s.requests[key]; j != nil {
 					return false, 0, s.finish(j, nil, &protocolError{requestCancelled, "request cancelled"})
 				}
@@ -120,12 +151,28 @@ func (s *server) receive(in input) (bool, int, error) {
 		return false, 0, nil
 	}
 	if len(m.id) > 0 {
-		if m.method == "textDocument/formatting" {
+		switch m.method {
+		case "prettiest/terraformLockVersions":
+			var p struct{ Lockfile string }
+			if !s.navigation.readWorkspace || params(m.params, &p) != nil || len(p.Lockfile) > 4<<20 {
+				return false, 0, s.failure(m.id, invalidParams, "invalid Terraform lockfile request")
+			}
+			versions := terraformdocs.LockVersions([]byte(p.Lockfile))
+			if versions == nil {
+				return false, 0, s.failure(m.id, invalidParams, "invalid Terraform dependency lockfile")
+			}
+			return false, 0, s.reply(m.id, versions)
+		case "textDocument/completion", "textDocument/hover", "textDocument/semanticTokens/full", "textDocument/definition", "textDocument/references", "textDocument/codeLens":
+			return false, 0, s.navigationRequest(m)
+		case "textDocument/formatting", "textDocument/rangeFormatting":
 			return false, 0, s.formatRequest(m)
+		default:
+			return false, 0, s.failure(m.id, methodNotFound, "method not supported: "+m.method)
 		}
-		return false, 0, s.failure(m.id, methodNotFound, "method not supported: "+m.method)
 	}
 	switch m.method {
+	case "workspace/didChangeWatchedFiles", "workspace/didChangeWorkspaceFolders", "prettiest/terraformWorkspaceTrust", "prettiest/terraformSchemaCache":
+		return false, 0, s.updateNavigationWorkspace(m)
 	case "textDocument/didOpen":
 		return false, 0, s.open(m.params)
 	case "textDocument/didChange":

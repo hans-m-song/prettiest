@@ -1,0 +1,70 @@
+{
+  "name": "prettiest",
+  "displayName": "Prettiest",
+  "description": "Format documents, see live diagnostics, and lint saved files with Prettiest.",
+  "version": "0.0.18",
+  "publisher": "prettiest-local",
+  "license": "Apache-2.0",
+  "engines": {
+    "vscode": "^1.83.0"
+  },
+  "categories": ["Formatters", "Linters", "Programming Languages"],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Formatting, live diagnostics and built-in file checks are available. Go, JavaScript and TypeScript project checkers require a trusted workspace."
+    }
+  },
+  "extensionKind": ["ui"],
+  "main": "./extension.js",
+  "activationEvents": ["onLanguage:json"],
+  "contributes": {
+    "languages": [
+      { "id": "terraform", "aliases": ["Terraform", "terraform"], "extensions": [".tf"], "configuration": "./terraform-language-configuration.json" },
+      { "id": "terraform-vars", "aliases": ["Terraform Variables", "terraform-vars"], "extensions": [".tfvars"], "configuration": "./terraform-language-configuration.json" }
+    ],
+    "grammars": [
+      { "language": "terraform", "scopeName": "source.hcl.terraform", "path": "./syntaxes/terraform.tmGrammar.json" },
+      { "language": "terraform-vars", "scopeName": "source.hcl.terraform", "path": "./syntaxes/terraform.tmGrammar.json" }
+    ],
+    "configuration": {
+      "title": "Prettiest",
+      "properties": {
+        "prettiest.terraform.autoRefreshProviderSchemas": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "Run Terraform automatically to refresh provider schemas in trusted projects. Terraform can contact the configured backend."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[terraform]": {
+        "editor.semanticHighlighting.enabled": true
+      }
+    },
+    "semanticTokenTypes": [
+      {
+        "id": "terraformAddress",
+        "superType": "variable",
+        "description": "A Terraform address reference."
+      }
+    ],
+    "semanticTokenScopes": [
+      {
+        "language": "terraform",
+        "scopes": {
+          "terraformAddress": ["variable.other.readwrite.terraform", "variable.other.readwrite", "variable"]
+        }
+      }
+    ],
+    "commands": [
+      { "command": "prettiest.refreshProviderSchemas", "title": "Prettiest: Refresh Terraform Provider Schemas" },
+      { "command": "prettiest.showOutput", "title": "Prettiest: Show Output" },
+      { "command": "prettiest.lintSavedFile", "title": "Prettiest: Lint Saved File" }
+    ]
+  },
+  "dependencies": {
+    "vscode-languageclient": "9.0.1"
+  }
+}

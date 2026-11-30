@@ -1,0 +1,271 @@
+"use strict";
+
+const vscode = require("vscode");
+const { FileChangeType, LanguageClient, State, TransportKind } = require("vscode-languageclient/node");
+const { createSSHMirror } = require("./ssh-mirror");
+const { registerLint } = require("./lint");
+
+const { createSchemaCache } = require("./schema-cache");
+
+let schemaCache;
+let client;
+let mirror;
+
+function isSSHRemote(uri) {
+  return uri.scheme === "vscode-remote" && uri.authority.startsWith("ssh-remote+") &&
+    uri.authority.length > "ssh-remote+".length;
+}
+
+function isSSHRemoteTerraformSource(uri) {
+  return isSSHRemote(uri) && uri.path.endsWith(".tf");
+}
+
+function languageSelector(languages, remoteEnabled) {
+  return languages.flatMap(language => {
+    const selectors = ["file", "untitled"].map(scheme => ({ language, scheme }));
+    if (remoteEnabled && language === "terraform") {
+      selectors.push({ language, scheme: "vscode-remote", pattern: "**/*.tf" });
+    } else if (remoteEnabled && language === "terraform-vars") {
+      selectors.push({ language, scheme: "vscode-remote", pattern: "**/*.tfvars" });
+    }
+    return selectors;
+  });
+}
+
+function uriToProtocol(uri) {
+  return mirror ? mirror.toProtocol(uri) : uri.toString();
+}
+
+function uriFromProtocol(uri) {
+  return mirror ? mirror.fromProtocol(uri) : vscode.Uri.parse(uri);
+}
+
+async function activate(context) {
+  const outputChannel = vscode.window.createOutputChannel("Prettiest");
+  context.subscriptions.push(
+    outputChannel,
+    vscode.commands.registerCommand("prettiest.showOutput", () => outputChannel.show(true)),
+  );
+  registerLint(context, outputChannel);
+
+  const watcher = vscode.workspace.createFileSystemWatcher("**/*.tf");
+  context.subscriptions.push(watcher);
+
+  // Packaging selects languages from the bundled server's capability inventory.
+  const languages = context.extension.packageJSON.activationEvents
+    .filter(event => event.startsWith("onLanguage:"))
+    .map(event => event.slice("onLanguage:".length));
+
+  if (vscode.env.remoteName === "ssh-remote") {
+    try {
+      mirror = await createSSHMirror(context, outputChannel, async protocolURIstrings => {
+        if (!client || client.state === State.Stopped) return;
+        await client.sendNotification("workspace/didChangeWatchedFiles", {
+          changes: protocolURIstrings.map(uri => ({ uri, type: FileChangeType.Changed })),
+        });
+      });
+    } catch (error) {
+      outputChannel.appendLine(`Remote Terraform mirror is unavailable: ${error.message || error}`);
+    }
+  }
+
+  const remoteNavigationSelector = [{ language: "terraform", scheme: "file" }];
+  const remoteFeatureSelector = mirror
+    ? [...remoteNavigationSelector, { language: "terraform", scheme: "vscode-remote", pattern: "**/*.tf" }]
+    : remoteNavigationSelector;
+
+  schemaCache = createSchemaCache(context, outputChannel, async (root, filename, callers, wanted, exported, canExport) => {
+    if (client?.state !== State.Running) return;
+    await client.sendNotification("prettiest/terraformSchemaCache", {
+      rootUri: uriToProtocol(root),
+      cacheUri: filename ? vscode.Uri.file(filename).toString() : "",
+      removed: filename === null,
+      callers: callers?.map(uriToProtocol),
+      wanted,
+      exported,
+      canExport,
+    });
+  }, lockfile => client.sendRequest("prettiest/terraformLockVersions", { lockfile }));
+  outputChannel.appendLine("Terraform provider schema cache: " + schemaCache.directory);
+  function observe(document) {
+    if (document?.languageId === "terraform" || document?.languageId === "terraform-vars") {
+      if (document.uri.scheme === "file" || (mirror && isSSHRemote(document.uri))) schemaCache.observe(document.uri);
+    }
+  }
+
+  client = new LanguageClient(
+    "prettiest",
+    "Prettiest",
+    {
+      command: context.asAbsolutePath("bin/prettiest"),
+      args: ["lsp"],
+      transport: TransportKind.stdio,
+      options: { cwd: context.extensionPath },
+    },
+    {
+      documentSelector: languageSelector(languages, !!mirror),
+      synchronize: { fileEvents: watcher },
+      initializationOptions: () => ({
+        terraformWorkspaceFiles: vscode.workspace.isTrusted,
+        terraformWatchedFiles: true,
+        terraformSchemaDirectory: vscode.Uri.file(schemaCache.directory).toString(),
+        terraformRemoteMirrorBase: mirror?.baseURI,
+      }),
+      uriConverters: {
+        code2Protocol: uri => uriToProtocol(uri),
+        protocol2Code: uri => uriFromProtocol(uri),
+      },
+      middleware: {
+        workspace: {
+          async didChangeWatchedFile(event, next) {
+            // URI converters map mirror paths back to their remote source so
+            // this watcher cannot invalidate files before the mirror syncs them.
+            if (uriFromProtocol(event.uri).scheme !== "file") return;
+            return next(event);
+          },
+        },
+        async provideCompletionItem(document, position, context, token, next) {
+          if (!(await ensureNavigationReady(document.uri, token, true))) return null;
+          return next(document, position, context, token);
+        },
+        async provideHover(document, position, token, next) {
+          if (!(await ensureNavigationReady(document.uri, token))) return null;
+          return next(document, position, token);
+        },
+        async provideDefinition(document, position, token, next) {
+          if (!(await ensureNavigationReady(document.uri, token))) return null;
+          return next(document, position, token);
+        },
+        async provideReferences(document, position, options, token, next) {
+          if (!(await ensureNavigationReady(document.uri, token))) return null;
+          return next(document, position, options, token);
+        },
+        async provideCodeLenses(document, token, next) {
+          if (!(await ensureNavigationReady(document.uri, token))) return null;
+          return next(document, token);
+        },
+      },
+      outputChannel,
+    },
+  );
+
+  async function ensureNavigationReady(uri, token, includeVars = false) {
+    if (token?.isCancellationRequested) return false;
+    if (uri.scheme !== "vscode-remote") return uri.scheme === "file";
+    if (!mirror || !(isSSHRemoteTerraformSource(uri) || (includeVars && isSSHRemote(uri) && uri.path.endsWith(".tfvars")))) return false;
+    try {
+      await mirror.ready(uri);
+      return !token?.isCancellationRequested && client.state !== State.Stopped;
+    } catch (error) {
+      outputChannel.appendLine(`Remote Terraform navigation is unavailable: ${error.message || error}`);
+      return false;
+    }
+  }
+
+  // Scope static providers to the languages supported by each server method.
+  client.registerFeature({
+    fillClientCapabilities() {},
+    initialize(capabilities) {
+      const terraform = remoteFeatureSelector;
+      const providers = [
+        ["rangeFormatting", capabilities.documentRangeFormattingProvider,
+          languageSelector(context.extension.packageJSON.prettiestRangeLanguages || ["json"], !!mirror)],
+        ["completion", capabilities.completionProvider,
+          [...terraform, { language: "terraform-vars", scheme: "file" },
+            ...(mirror ? [{ language: "terraform-vars", scheme: "vscode-remote", pattern: "**/*.tfvars" }] : [])]],
+        ["hover", capabilities.hoverProvider, terraform],
+        ["semanticTokens", capabilities.semanticTokensProvider, terraform],
+        ["definition", capabilities.definitionProvider, terraform],
+        ["references", capabilities.referencesProvider, terraform],
+        ["codeLens", capabilities.codeLensProvider, terraform],
+      ];
+      for (const [method, supported, documentSelector] of providers) {
+        if (!supported) continue;
+        const feature = client.getFeature("textDocument/" + method);
+        feature.clear();
+        feature.register({ id: "prettiest-" + method, registerOptions: { ...(typeof supported === "object" ? supported : {}), documentSelector } });
+      }
+    },
+    clear() {},
+    getState() { return { kind: "static" }; },
+  });
+
+  context.subscriptions.push(
+    client.onNotification("prettiest/terraformSchemaUse", ({ documentUri, rootUri, provider, version, needsExport }) => {
+      if (typeof documentUri !== "string" || typeof rootUri !== "string" || !vscode.workspace.isTrusted) return;
+      return Promise.resolve(schemaCache.use(uriFromProtocol(documentUri), uriFromProtocol(rootUri),
+        provider, version, needsExport === true)).catch(error => outputChannel.appendLine(String(error)));
+    }),
+    vscode.workspace.onDidChangeConfiguration(event => {
+      if (event.affectsConfiguration("prettiest.terraform.autoRefreshProviderSchemas")) {
+        vscode.workspace.textDocuments.forEach(observe);
+      }
+    }),
+    vscode.workspace.onDidOpenTextDocument(observe),
+    vscode.workspace.onDidSaveTextDocument(observe),
+    vscode.window.onDidChangeActiveTextEditor(editor => observe(editor?.document)),
+    client.onDidChangeState(({ newState }) => {
+      if (newState === State.Running) {
+        schemaCache.replay().catch(error => outputChannel.appendLine(String(error)));
+        vscode.workspace.textDocuments.forEach(observe);
+      }
+    }),
+    vscode.commands.registerCommand("prettiest.refreshProviderSchemas", async () => {
+      const doc = vscode.window.activeTextEditor?.document;
+      if (!doc || !["terraform", "terraform-vars"].includes(doc.languageId)) {
+        return vscode.window.showInformationMessage("Open a Terraform file to refresh its provider schemas.");
+      }
+      if (isSSHRemote(doc.uri) && !mirror) {
+        return vscode.window.showWarningMessage("The remote Terraform workspace is unavailable. See the Prettiest Output channel.");
+      }
+      try {
+        const exported = await schemaCache.refresh(doc.uri);
+        outputChannel.appendLine(exported ? "Terraform provider schemas refreshed." :
+          "Terraform schema discovery refreshed. Provider schemas will be selected as needed.");
+      } catch (error) {
+        outputChannel.appendLine("[Terraform schema refresh] " + String(error.message || error));
+        const action = await vscode.window.showWarningMessage("Terraform provider schema refresh failed. See Prettiest Output for details.", "Show Output");
+        if (action === "Show Output") outputChannel.show(true);
+      }
+    }),
+    vscode.workspace.onDidGrantWorkspaceTrust(() =>
+      client.sendNotification("prettiest/terraformWorkspaceTrust", { trusted: true }).then(() => vscode.workspace.textDocuments.forEach(observe)).catch(error => {
+        outputChannel.appendLine(`Could not update Terraform workspace trust: ${error.message || error}`);
+      })),
+    vscode.commands.registerCommand("prettiest.showTerraformReferences", async (uri, position) => {
+      if (typeof uri !== "string" || !Number.isInteger(position?.line) ||
+          !Number.isInteger(position?.character)) return;
+      const source = uriFromProtocol(uri);
+      if (source.scheme === "vscode-remote") {
+        if (!mirror || !isSSHRemoteTerraformSource(source)) return;
+        if (!(await ensureNavigationReady(source))) return;
+      }
+      const locations = await client.sendRequest("textDocument/references", {
+        textDocument: { uri: uriToProtocol(source) },
+        position,
+        context: { includeDeclaration: false },
+      });
+      await vscode.commands.executeCommand("editor.action.showReferences",
+        source, new vscode.Position(position.line, position.character),
+        (locations || []).map(location => client.protocol2CodeConverter.asLocation(location)));
+    }),
+  );
+
+  await client.start();
+  vscode.workspace.textDocuments.forEach(observe);
+  void schemaCache.start().catch(error => outputChannel.appendLine(String(error)));
+}
+
+async function deactivate() {
+  if (schemaCache) await schemaCache.dispose();
+  if (mirror) {
+    await mirror.dispose();
+    mirror = undefined;
+  }
+  if (client) {
+    await client.dispose();
+    client = undefined;
+  }
+}
+
+module.exports = { activate, deactivate };

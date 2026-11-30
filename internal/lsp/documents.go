@@ -3,6 +3,7 @@ package lsp
 import (
 	"encoding/json"
 	"fmt"
+	"path/filepath"
 
 	"prettiest/internal/files"
 	"prettiest/internal/languages"
@@ -30,8 +31,26 @@ func (s *server) documentLanguage(d *documentState) (string, bool) {
 }
 
 func (s *server) invalidate(d *documentState) error {
+	file := localFilePath(d.uri)
+	switch filepath.Ext(file) {
+	case ".tf":
+		if err := s.navigationChanged(); err != nil {
+			return err
+		}
+	case ".tfvars":
+		for _, request := range s.navigation.pending {
+			if request.file == file {
+				if err := s.stopNavigation(request, -32801, "Terraform document changed"); err != nil {
+					return err
+				}
+			}
+		}
+	}
 	s.generation++
 	d.generation = s.generation
+	if s.reusable != nil && s.reusable.uri == d.uri {
+		s.reusable = nil
+	}
 	if d.analysis != nil {
 		d.analysis.done = true
 		d.analysis.cancel()
@@ -59,21 +78,21 @@ func (s *server) open(raw json.RawMessage) error {
 		} `json:"textDocument"`
 	}
 	if err := params(raw, &p); err != nil || p.TextDocument.URI == nil || p.TextDocument.Language == nil || p.TextDocument.Version == nil || p.TextDocument.Text == nil {
-		fmt.Fprintln(s.log, "invalid didOpen parameters")
+		logf(s.log, "invalid didOpen parameters")
 		return s.quarantineParams(raw)
 	}
 	v := p.TextDocument
 	if len(*v.Language) > 128 {
-		fmt.Fprintln(s.log, "didOpen: languageId exceeds 128-byte limit")
+		logf(s.log, "didOpen: languageId exceeds 128-byte limit")
 		return s.quarantineParams(raw)
 	}
 	if _, err := documentURI(*v.URI); err != nil {
-		fmt.Fprintln(s.log, "didOpen:", err)
+		logf(s.log, "didOpen: %v", err)
 		return s.quarantineParams(raw)
 	}
 	old := s.documents[*v.URI]
 	if old == nil && len(s.documents) >= maxDocuments {
-		fmt.Fprintln(s.log, "open document limit exceeded")
+		logf(s.log, "open document limit exceeded")
 		return nil
 	}
 	previous := 0
@@ -82,7 +101,7 @@ func (s *server) open(raw json.RawMessage) error {
 	}
 	document, err := textdoc.New(s.ctx, *v.URI, *v.Language, *v.Text, *v.Version)
 	if err != nil || len(*v.Text) > maxLiveSource-(s.liveSource-previous) {
-		fmt.Fprintln(s.log, "didOpen rejected: invalid document or source budget")
+		logf(s.log, "didOpen rejected: invalid document or source budget")
 		return s.quarantineParams(raw)
 	}
 	if old != nil {
@@ -93,6 +112,11 @@ func (s *server) open(raw json.RawMessage) error {
 	}
 	s.generation++
 	d := &documentState{document: document, uri: *v.URI, language: *v.Language, version: *v.Version, generation: s.generation}
+	if old == nil && filepath.Ext(localFilePath(d.uri)) == ".tf" {
+		if err := s.navigationChanged(); err != nil {
+			return err
+		}
+	}
 	s.documents[d.uri] = d
 	s.liveSource += len(document.Text()) - previous
 	return s.analyze(d)
@@ -107,12 +131,12 @@ func (s *server) change(raw json.RawMessage) error {
 		Changes *[]textdoc.Change `json:"contentChanges"`
 	}
 	if err := params(raw, &p); err != nil || p.TextDocument.URI == nil || p.TextDocument.Version == nil || p.Changes == nil {
-		fmt.Fprintln(s.log, "invalid didChange parameters")
+		logf(s.log, "invalid didChange parameters")
 		return s.quarantineParams(raw)
 	}
 	d := s.documents[*p.TextDocument.URI]
 	if d == nil {
-		fmt.Fprintln(s.log, "didChange for unopened document")
+		logf(s.log, "didChange for unopened document")
 		return nil
 	}
 	version := *p.TextDocument.Version
@@ -174,7 +198,7 @@ func (s *server) quarantine(d *documentState, reason string) error {
 	}
 	d.desynced = true
 	s.forget(d)
-	fmt.Fprintln(s.log, "document synchronization lost:", reason, "(send full content or close/reopen)")
+	logf(s.log, "document synchronization lost: %s (send full content or close/reopen)", reason)
 	return s.publish(d, nil)
 }
 
@@ -185,9 +209,10 @@ func (s *server) close(raw json.RawMessage) error {
 		} `json:"textDocument"`
 	}
 	if params(raw, &p) != nil || p.TextDocument.URI == nil {
-		fmt.Fprintln(s.log, "invalid didClose parameters")
+		logf(s.log, "invalid didClose parameters")
 		return nil
 	}
+	delete(s.navigation.lastProviderUse, localFilePath(*p.TextDocument.URI))
 	d := s.documents[*p.TextDocument.URI]
 	if d == nil {
 		return nil

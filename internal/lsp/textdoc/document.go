@@ -227,6 +227,14 @@ func (document *Document) Position(ctx context.Context, byteOffset int) (Positio
 	return positionForByteOffset(ctx, document.text, document.lines, byteOffset, nil)
 }
 
+// PositionScanBytes reports how many source bytes Position scans for a byte offset.
+func (document *Document) PositionScanBytes(byteOffset int) (int, error) {
+	if document == nil {
+		return 0, fmt.Errorf("measure document offset: missing document")
+	}
+	return positionScanBytes(document.text, document.lines, byteOffset)
+}
+
 // Offset converts an LSP UTF-16 position into a UTF-8 byte offset.
 func (document *Document) Offset(ctx context.Context, position Position) (int, error) {
 	if document == nil {

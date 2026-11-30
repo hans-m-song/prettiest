@@ -27,9 +27,8 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGE_DIRNAME = "prettiest-darwin-arm64"
@@ -40,6 +39,7 @@ MANIFEST_NAME = "MANIFEST.json"
 PACKAGER_ID = "prettiest/package-candidate.py"
 MANIFEST_VERSION = 1
 TARGET = {"goos": "darwin", "goarch": "arm64", "cgoEnabled": False}
+GRAMMAR_BUILD_TAGS = "-tags=grammar_subset,grammar_subset_css,grammar_subset_go,grammar_subset_html,grammar_subset_javascript,grammar_subset_swift,grammar_subset_python,grammar_subset_typescript,grammar_subset_yaml"
 GO_BUILD_ENV = {
     "CGO_ENABLED": "0", "GOOS": "darwin", "GOARCH": "arm64",
     "GOPROXY": "off", "GOSUMDB": "off", "GOTOOLCHAIN": "local",
@@ -47,7 +47,7 @@ GO_BUILD_ENV = {
     "GOEXPERIMENT": "", "GOCACHEPROG": "", "GO111MODULE": "on",
     "GOARM64": "v8.0",
 }
-SOURCE_ROOT_FILES = (".gitignore", "go.mod")
+SOURCE_ROOT_FILES = (".gitignore", "LICENSE", "go.mod")
 OPTIONAL_SOURCE_ROOT_FILES = ("go.sum",)
 SOURCE_DIRS = ("cmd", "internal", "grammars", "third_party", "scripts")
 PROTECTED_COMPONENTS = {
@@ -66,18 +66,37 @@ PROTECTED_COMPONENTS = {
 # its notice being reviewed and added here.
 THIRD_PARTY_LICENSES = (
     "third_party/NOTICES.md",
+    "third_party/go-cmp/LICENSE",
+    "third_party/go-cty/LICENSE",
+    "third_party/go-versions/LICENSE",
+    "third_party/go-textseg/LICENSE",
+    "third_party/goldmark/LICENSE",
+    "third_party/go-toml/LICENSE",
+    "third_party/go-wordwrap/LICENSE.md",
+    "third_party/gotreesitter/LICENSE",
+    "third_party/hashicorp-hcl/LICENSE",
+    "third_party/levenshtein/LICENSE",
+    "third_party/levenshtein/NOTICE",
     "third_party/prettier/LICENSE",
     "third_party/regex-syntax/LICENSE-APACHE",
     "third_party/regex-syntax/LICENSE-MIT",
     "third_party/tree-sitter-javascript/LICENSE",
     "third_party/tree-sitter-typescript/LICENSE",
+    "third_party/tree-sitter-yaml/LICENSE",
     "third_party/tree-sitter-json/LICENSE",
+    "third_party/tree-sitter-html/LICENSE",
+    "third_party/tree-sitter-go/LICENSE",
+    "third_party/tree-sitter-swift/LICENSE",
+    "third_party/tree-sitter-css/LICENSE",
+    "third_party/tree-sitter-python/LICENSE",
     "third_party/tree-sitter/LICENSE",
     "third_party/width/Go-LICENSE",
     "third_party/width/Unicode-LICENSE",
     "third_party/width/east-asian-LICENSE",
     "third_party/width/emoji-regex-LICENSE",
     "third_party/width/narrow-emojis-LICENSE",
+    "third_party/x-text/LICENSE",
+    "third_party/x-text/PATENTS",
 )
 
 
@@ -190,6 +209,15 @@ def lstat_regular(path: Path) -> bool:
         return False
 
 
+def walk_inputs(root: Path):
+    # os.walk otherwise silently omits unreadable directories. A partial walk
+    # cannot establish the source digest or the contents of a release archive.
+    def on_error(error: OSError) -> None:
+        raise PackageError(f"cannot enumerate package inputs: {error}") from error
+
+    return os.walk(root, onerror=on_error, followlinks=False)
+
+
 def source_files() -> list[tuple[str, Path]]:
     files: list[tuple[str, Path]] = []
     for relative in SOURCE_ROOT_FILES:
@@ -211,7 +239,7 @@ def source_files() -> list[tuple[str, Path]]:
             raise PackageError(
                 f"required source directory is missing or not a directory: {relative_dir}"
             )
-        for current, directories, names in os.walk(directory, followlinks=False):
+        for current, directories, names in walk_inputs(directory):
             current_path = Path(current)
             if any(has_protected_component(Path(name)) for name in (*directories, *names)):
                 raise PackageError(
@@ -323,14 +351,14 @@ def sha256_file(path: Path) -> str:
 def license_sources() -> list[str]:
     root = ROOT / "third_party"
     candidates: set[str] = set()
-    for current, directories, names in os.walk(root, followlinks=False):
+    for current, directories, names in walk_inputs(root):
         current_path = Path(current)
         directories[:] = sorted(
             name for name in directories if not (current_path / name).is_symlink()
         )
         for name in names:
             lowered = name.lower()
-            if any(marker in lowered for marker in ("license", "notice", "copying")):
+            if any(marker in lowered for marker in ("license", "notice", "copying", "patents")):
                 path = current_path / name
                 if lstat_regular(path):
                     candidates.add(path.relative_to(ROOT).as_posix())
@@ -380,6 +408,7 @@ def build_binary(stage: Path) -> None:
     binary = stage / "prettiest"
     command = go_command(
         "build",
+        GRAMMAR_BUILD_TAGS,
         "-trimpath",
         "-buildvcs=false",
         "-o",
@@ -420,6 +449,7 @@ def write_manifest(
             "command": [
                 "go",
                 "build",
+                GRAMMAR_BUILD_TAGS,
                 "-trimpath",
                 "-buildvcs=false",
                 "-o",
@@ -455,11 +485,10 @@ def write_manifest(
 
 def payload_files(stage: Path) -> list[Path]:
     files: list[Path] = []
-    for current, directories, names in os.walk(stage, followlinks=False):
+    for current, directories, names in walk_inputs(stage):
         current_path = Path(current)
-        directories[:] = sorted(
-            name for name in directories if not (current_path / name).is_symlink()
-        )
+        if any((current_path / name).is_symlink() for name in directories):
+            raise PackageError("unexpected symbolic-link directory in package payload")
         for name in names:
             path = current_path / name
             relative = path.relative_to(stage).as_posix()
@@ -488,20 +517,22 @@ def add_tar_file(archive: tarfile.TarFile, stage: Path, path: Path) -> None:
 def write_archive(stage: Path) -> None:
     archive_path = stage / ARCHIVE_NAME
     files = payload_files(stage)
-    with archive_path.open("wb") as raw:
-        with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as compressed:
-            with tarfile.open(fileobj=compressed, mode="w", format=tarfile.PAX_FORMAT) as archive:
-                directory = tarfile.TarInfo(PACKAGE_DIRNAME)
-                directory.type = tarfile.DIRTYPE
-                directory.uid = 0
-                directory.gid = 0
-                directory.uname = ""
-                directory.gname = ""
-                directory.mtime = 0
-                directory.mode = 0o755
-                archive.addfile(directory)
-                for path in files:
-                    add_tar_file(archive, stage, path)
+    with (
+        archive_path.open("wb") as raw,
+        gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as compressed,
+        tarfile.open(fileobj=compressed, mode="w", format=tarfile.PAX_FORMAT) as archive,
+    ):
+        directory = tarfile.TarInfo(PACKAGE_DIRNAME)
+        directory.type = tarfile.DIRTYPE
+        directory.uid = 0
+        directory.gid = 0
+        directory.uname = ""
+        directory.gname = ""
+        directory.mtime = 0
+        directory.mode = 0o755
+        archive.addfile(directory)
+        for path in files:
+            add_tar_file(archive, stage, path)
     archive_path.chmod(0o644)
 
 
