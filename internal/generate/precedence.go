@@ -200,17 +200,18 @@ func (c *compiler) flattenExtended(r *grammar.Rule, ctx flattenContext, atEnd bo
 			if err := c.step(1); err != nil {
 				return nil, err
 			}
-			if content.Type == "FIELD" {
+			switch content.Type {
+			case "FIELD":
 				if !hasField {
 					inner.field = content.Name
 					hasField = true
 				}
-			} else if content.Type == "ALIAS" {
+			case "ALIAS":
 				if !hasAlias {
 					inner.alias = table.Alias{Name: content.Value, Named: content.Named}
 					hasAlias = true
 				}
-			} else {
+			default:
 				if !hasPrecedence {
 					inner.precedence = rulePrecedence(content)
 					hasPrecedence = true

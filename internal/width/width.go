@@ -114,18 +114,18 @@ func (m meter) matchEmoji(text string, start int) (int, error) {
 			if !ok {
 				continue
 			}
-			matches := false
 			if len(i.runes) == 1 {
-				matches = r == i.runes[0]
+				if r == i.runes[0] {
+					pending = append(pending, state{pc: i.out, cursor: next})
+				}
 			} else {
-				var err error
-				matches, err = m.inRanges(r, i.runes)
+				matches, err := m.inRanges(r, i.runes)
 				if err != nil {
 					return 0, err
 				}
-			}
-			if matches {
-				pending = append(pending, state{pc: i.out, cursor: next})
+				if matches {
+					pending = append(pending, state{pc: i.out, cursor: next})
+				}
 			}
 		case emojiFail:
 		default:

@@ -64,7 +64,7 @@ type reuseRequest struct {
 // Recovery or named extras discard an attempt before reparsing. The parser-work
 // budget includes both attempts and cache work.
 func Reparse(ctx context.Context, language *table.Language, previous *Result, source string) (*Result, error) {
-	p, err := newRuntime(ctx, language, source)
+	p, err := newRecoveryRuntime(ctx, language, source)
 	if err != nil {
 		return nil, err
 	}
@@ -98,7 +98,7 @@ func Reparse(ctx context.Context, language *table.Language, previous *Result, so
 	result, err := recoverRuntime(p)
 	if errors.Is(err, errReuseFallback) {
 		usedWork := p.work
-		p, err = newRuntime(ctx, language, source)
+		p, err = newRecoveryRuntime(ctx, language, source)
 		if err != nil {
 			return nil, err
 		}

@@ -42,7 +42,7 @@ type recovery struct {
 // Recover returns a complete source snapshot, possibly with syntax diagnostics.
 // Operational failures discard all unfinished candidates. Parse remains strict.
 func Recover(ctx context.Context, language *table.Language, source string) (*Result, error) {
-	p, err := newRuntime(ctx, language, source)
+	p, err := newRecoveryRuntime(ctx, language, source)
 	if err != nil {
 		return nil, err
 	}
@@ -245,7 +245,7 @@ func (r *recovery) advance(v *recoveryVersion) ([]*recoveryVersion, error) {
 					return nil, err
 				}
 				value.extra = true
-				r.p.nodes[value.node].Extra = true
+				r.p.nodeAt(value.node).Extra = true
 				v.top, err = r.push(v.top, value, state, lookahead.end)
 				if err != nil {
 					return nil, err
@@ -475,14 +475,14 @@ func (r *recovery) potentialReductions(v *recoveryVersion, lookahead int) ([]*re
 		for i, index := range reductions {
 			candidate := current
 			if canShift || i < len(reductions)-1 {
-				candidateErr := error(nil)
-				candidate, candidateErr = r.fork(current)
-				if candidateErr != nil {
-					return nil, candidateErr
+				forked, err := r.fork(current)
+				if err != nil {
+					return nil, err
 				}
-				if candidate == nil {
+				if forked == nil {
 					continue
 				}
+				candidate = forked
 			} else {
 				usedCurrent = true
 			}
@@ -540,8 +540,8 @@ func (r *recovery) handleError(v *recoveryVersion, lookahead token) ([]*recovery
 					r.drop(missing)
 					continue
 				}
-				r.p.nodes[leaf.node].Missing = true
-				r.p.nodes[leaf.node].HasError = true
+				r.p.nodeAt(leaf.node).Missing = true
+				r.p.nodeAt(leaf.node).HasError = true
 				leaf.errorCost = costRecovery + costMissing
 				missing.top, err = r.push(candidate.top, leaf, action.Value, anchor)
 				if err != nil {
@@ -715,7 +715,6 @@ func (r *recovery) recoverError(v *recoveryVersion, lookahead token) ([]*recover
 		return next, nil
 	}
 	var value *semanticValue
-	err = nil
 	if lookahead.error {
 		value, err = r.rawError(lookahead)
 	} else {

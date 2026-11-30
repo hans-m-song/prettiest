@@ -117,11 +117,11 @@ func (r *recovery) publish(v *recoveryVersion) (*Result, error) {
 	r.p.extras, r.p.position = v.extras, v.position
 	// Publication is the sole mutation of an already-created node. No candidate
 	// is advanced afterwards, and only reachable selected nodes enter the tree.
-	root := &r.p.nodes[v.root]
+	root := r.p.nodeAt(v.root)
 	root.StartByte, root.EndByte = 0, len(r.p.source)
 	root.StartPoint, root.EndPoint = syntax.Point{}, toSyntaxPoint(v.position.point)
 	if err := sortWithWork(r.p, r.p.extras, func(i, j int) bool {
-		left, right := r.p.nodes[i], r.p.nodes[j]
+		left, right := *r.p.nodeAt(i), *r.p.nodeAt(j)
 		if left.StartByte != right.StartByte {
 			return left.StartByte < right.StartByte
 		}
@@ -167,7 +167,7 @@ func (r *recovery) compact(root, capacityHint int) ([]syntax.Node, int, []Diagno
 	}
 	// Stack counts can overestimate the selected tree after candidate merging.
 	// Bound reservation independently of the arena; growth remains unchanged.
-	capacityHint = min(max(capacityHint, 0), len(r.p.nodes), 65_536)
+	capacityHint = min(max(capacityHint, 0), r.p.nodeCount, 65_536)
 	if capacityHint > 0 {
 		if err := cancellation(r.p.ctx); err != nil {
 			return nil, 0, nil, err
@@ -175,7 +175,7 @@ func (r *recovery) compact(root, capacityHint int) ([]syntax.Node, int, []Diagno
 	}
 	stack := []frame{{index: root, depth: 1}}
 	ids := make(map[int]int, capacityHint)
-	nodes := make([]syntax.Node, 0, capacityHint)
+	hasErrors := make([]bool, 0, capacityHint)
 	diagnostics := make([]Diagnostic, 0)
 	for len(stack) > 0 {
 		if err := r.p.tick(); err != nil {
@@ -183,7 +183,7 @@ func (r *recovery) compact(root, capacityHint int) ([]syntax.Node, int, []Diagno
 		}
 		current := stack[len(stack)-1]
 		stack = stack[:len(stack)-1]
-		original := r.p.nodes[current.index]
+		original := *r.p.nodeAt(current.index)
 		if current.depth > maxTreeDepth {
 			return nil, 0, nil, &BudgetExceededError{Limit: "visible tree depth", Maximum: maxTreeDepth}
 		}
@@ -201,9 +201,8 @@ func (r *recovery) compact(root, capacityHint int) ([]syntax.Node, int, []Diagno
 			}
 			continue
 		}
-		copy := original
-		copy.Children = make([]syntax.Child, len(original.Children))
-		for i, child := range original.Children {
+		hasError := original.HasError || original.Error || original.Missing
+		for _, child := range original.Children {
 			if err := r.p.tick(); err != nil {
 				return nil, 0, nil, err
 			}
@@ -211,19 +210,17 @@ func (r *recovery) compact(root, capacityHint int) ([]syntax.Node, int, []Diagno
 			if !ok {
 				return nil, 0, nil, &OperationalError{Message: "recovery tree has a cyclic child path"}
 			}
-			copy.Children[i] = syntax.Child{Node: id, Field: child.Field}
-			copy.HasError = copy.HasError || nodes[id].HasError
+			hasError = hasError || hasErrors[id]
 		}
-		copy.HasError = copy.HasError || copy.Error || copy.Missing
-		ids[current.index] = len(nodes)
-		nodes = append(nodes, copy)
-		if copy.Missing || (copy.Error && !current.underError) {
+		ids[current.index] = len(hasErrors)
+		hasErrors = append(hasErrors, hasError)
+		if original.Missing || (original.Error && !current.underError) {
 			code, message := "syntax-error", "unrecognized syntax"
-			if copy.Missing {
-				code, message = "missing-syntax", "missing "+copy.Type
+			if original.Missing {
+				code, message = "missing-syntax", "missing "+original.Type
 			}
 			diagnostics = append(diagnostics, Diagnostic{Code: code, Message: message,
-				StartByte: copy.StartByte, EndByte: copy.EndByte, StartPoint: copy.StartPoint, EndPoint: copy.EndPoint})
+				StartByte: original.StartByte, EndByte: original.EndByte, StartPoint: original.StartPoint, EndPoint: original.EndPoint})
 		}
 	}
 	if err := sortWithWork(r.p, diagnostics, func(left, right Diagnostic) bool {
@@ -236,16 +233,17 @@ func (r *recovery) compact(root, capacityHint int) ([]syntax.Node, int, []Diagno
 	}
 	// Keep B01 creation order for valid trees, including comments. A DFS-only
 	// compaction would move extras around in the node array even on valid input.
-	remap := make([]int, len(nodes))
-	ordered := make([]syntax.Node, len(nodes))
+	remap := make([]int, len(hasErrors))
+	ordered := make([]syntax.Node, len(hasErrors))
 	next := 0
-	for old := range r.p.nodes {
+	for old := 0; old < r.p.nodeCount; old++ {
 		if err := r.p.tick(); err != nil {
 			return nil, 0, nil, err
 		}
 		if id, reachable := ids[old]; reachable {
 			remap[id] = next
-			ordered[next] = nodes[id]
+			ordered[next] = *r.p.nodeAt(old)
+			ordered[next].HasError = hasErrors[id]
 			next++
 		}
 	}
@@ -254,11 +252,13 @@ func (r *recovery) compact(root, capacityHint int) ([]syntax.Node, int, []Diagno
 			return nil, 0, nil, err
 		}
 		node := &ordered[index]
-		for index := range node.Children {
+		original := node.Children
+		node.Children = make([]syntax.Child, len(original))
+		for index, child := range original {
 			if err := r.p.tick(); err != nil {
 				return nil, 0, nil, err
 			}
-			node.Children[index].Node = remap[node.Children[index].Node]
+			node.Children[index] = syntax.Child{Node: remap[ids[child.Node]], Field: child.Field}
 		}
 	}
 	if err := r.p.remapReuse(ids, remap, root); err != nil {

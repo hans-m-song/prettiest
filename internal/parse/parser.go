@@ -34,6 +34,8 @@ type runtime struct {
 
 	stack         []stackEntry
 	nodes         []syntax.Node
+	nodeSlabs     [][]syntax.Node
+	blockNodes    bool
 	extras        []int
 	nodeCount     int
 	edgeCount     int
@@ -93,14 +95,62 @@ type fragmentFrame struct {
 // recovery paths, subtree reuse and incremental edits remain deferred; syntax
 // failure returns IncompleteError rather than a claimed recovery tree.
 func Parse(ctx context.Context, language *table.Language, source string) (*syntax.Tree, error) {
-	p, err := newRuntime(ctx, language, source)
+	tree, _, err := ParseWithWork(ctx, language, source)
+	return tree, err
+}
+
+// ParseWithWork reports the logical parser work for callers that share a
+// budget across parsing, validation, and rendering.
+func ParseWithWork(ctx context.Context, language *table.Language, source string) (*syntax.Tree, int, error) {
+	return parseWithWork(ctx, language, source, nil)
+}
+
+// Prepared contains read-only parser lookups shared by independent parses.
+// The language must remain immutable for the lifetime of the prepared tables.
+type Prepared struct {
+	language *table.Language
+	lookupTables
+}
+
+func PrepareLanguage(ctx context.Context, language *table.Language) (*Prepared, error) {
+	if ctx == nil {
+		return nil, &OperationalError{Message: "parse requires a non-nil context"}
+	}
+	if err := cancellation(ctx); err != nil {
+		return nil, err
+	}
+	if err := validateLanguage(ctx, language); err != nil {
+		return nil, err
+	}
+	lookups, err := buildLookups(ctx, language)
 	if err != nil {
 		return nil, err
 	}
-	return p.run()
+	return &Prepared{language: language, lookupTables: lookups}, nil
 }
 
-func newRuntime(ctx context.Context, language *table.Language, source string) (*runtime, error) {
+// ParseWithWork parses a bounded fragment using the shared language lookups.
+func (prepared *Prepared) ParseWithWork(ctx context.Context, source string) (*syntax.Tree, int, error) {
+	if prepared == nil || prepared.language == nil {
+		return nil, 0, &OperationalError{Message: "parse requires prepared language lookups"}
+	}
+	return parseWithWork(ctx, prepared.language, source, prepared)
+}
+
+func parseWithWork(ctx context.Context, language *table.Language, source string, prepared *Prepared) (*syntax.Tree, int, error) {
+	p, err := newRuntime(ctx, language, source, false, prepared)
+	if err != nil {
+		return nil, 0, err
+	}
+	tree, err := p.run()
+	return tree, p.work, err
+}
+
+func newRecoveryRuntime(ctx context.Context, language *table.Language, source string) (*runtime, error) {
+	return newRuntime(ctx, language, source, true, nil)
+}
+
+func newRuntime(ctx context.Context, language *table.Language, source string, blockNodes bool, prepared *Prepared) (*runtime, error) {
 	if ctx == nil {
 		return nil, &OperationalError{Message: "parse requires a non-nil context"}
 	}
@@ -110,27 +160,57 @@ func newRuntime(ctx context.Context, language *table.Language, source string) (*
 	if len(source) > maxSourceBytes {
 		return nil, &BudgetExceededError{Limit: "source bytes", Maximum: maxSourceBytes}
 	}
-	if err := validateLanguage(ctx, language); err != nil {
-		return nil, err
-	}
-	if err := cancellation(ctx); err != nil {
-		return nil, err
+	stackCapacity, nodeCapacity := 256, 256
+	var lookups lookupTables
+	if prepared == nil {
+		if err := validateLanguage(ctx, language); err != nil {
+			return nil, err
+		}
+		var err error
+		lookups, err = buildLookups(ctx, language)
+		if err != nil {
+			return nil, err
+		}
+	} else {
+		lookups = prepared.lookupTables
+		stackCapacity, nodeCapacity = 16, 32
 	}
 
 	p := &runtime{
-		ctx:      ctx,
-		language: language,
-		source:   source,
-		actions:  make([]map[int]table.Action, len(language.States)),
-		gotos:    make([]map[int]int, len(language.States)),
-		extra:    make([]bool, len(language.Symbols)),
-		eligible: make([]uint64, len(language.Symbols)),
-		stack:    make([]stackEntry, 1, 256),
-		nodes:    make([]syntax.Node, 0, 256),
+		ctx:        ctx,
+		language:   language,
+		source:     source,
+		actions:    lookups.actions,
+		gotos:      lookups.gotos,
+		extra:      lookups.extra,
+		eligible:   make([]uint64, len(language.Symbols)),
+		stack:      make([]stackEntry, 1, stackCapacity),
+		blockNodes: blockNodes,
+	}
+	if !blockNodes {
+		p.nodes = make([]syntax.Node, 0, nodeCapacity)
 	}
 	// Canonical LR tables use state zero as the initial state; Language.Start
 	// identifies the grammar's start symbol.
 	p.stack[0].state = 0
+	return p, nil
+}
+
+type lookupTables struct {
+	actions []map[int]table.Action
+	gotos   []map[int]int
+	extra   []bool
+}
+
+func buildLookups(ctx context.Context, language *table.Language) (lookupTables, error) {
+	if err := cancellation(ctx); err != nil {
+		return lookupTables{}, err
+	}
+	lookups := lookupTables{
+		actions: make([]map[int]table.Action, len(language.States)),
+		gotos:   make([]map[int]int, len(language.States)),
+		extra:   make([]bool, len(language.Symbols)),
+	}
 	setupWork := 0
 	setupCheck := func() error {
 		setupWork++
@@ -141,31 +221,31 @@ func newRuntime(ctx context.Context, language *table.Language, source string) (*
 	}
 	for stateIndex, state := range language.States {
 		if err := setupCheck(); err != nil {
-			return nil, err
+			return lookupTables{}, err
 		}
-		p.actions[stateIndex] = make(map[int]table.Action, len(state.Actions))
+		lookups.actions[stateIndex] = make(map[int]table.Action, len(state.Actions))
 		for _, action := range state.Actions {
 			if err := setupCheck(); err != nil {
-				return nil, err
+				return lookupTables{}, err
 			}
-			p.actions[stateIndex][action.Symbol] = action
+			lookups.actions[stateIndex][action.Symbol] = action
 		}
-		p.gotos[stateIndex] = make(map[int]int, len(state.Gotos))
+		lookups.gotos[stateIndex] = make(map[int]int, len(state.Gotos))
 		for _, gotoEntry := range state.Gotos {
 			if err := setupCheck(); err != nil {
-				return nil, err
+				return lookupTables{}, err
 			}
-			p.gotos[stateIndex][gotoEntry.Symbol] = gotoEntry.State
+			lookups.gotos[stateIndex][gotoEntry.Symbol] = gotoEntry.State
 		}
 	}
 	for _, symbol := range language.Extras {
 		if err := setupCheck(); err != nil {
-			return nil, err
+			return lookupTables{}, err
 		}
-		p.extra[symbol] = true
+		lookups.extra[symbol] = true
 	}
 
-	return p, nil
+	return lookups, nil
 }
 
 func (p *runtime) run() (*syntax.Tree, error) {
@@ -419,7 +499,7 @@ func (p *runtime) aliasValue(child *semanticValue, alias table.Alias) (*semantic
 	value := *child
 	var node syntax.Node
 	if child.node >= 0 {
-		node = p.nodes[child.node]
+		node = *p.nodeAt(child.node)
 	} else {
 		children := []syntax.Child{}
 		if err := p.appendFragmentChildren(&children, child.hidden, ""); err != nil {
@@ -555,7 +635,7 @@ func (p *runtime) attachExtras(root int) error {
 		if err := p.tick(); err != nil {
 			return err
 		}
-		extra := p.nodes[extraIndex]
+		extra := *p.nodeAt(extraIndex)
 		parent, depth, err := p.deepestContaining(root, extra)
 		if err != nil {
 			return err
@@ -573,7 +653,7 @@ func (p *runtime) attachExtras(root int) error {
 			return err
 		}
 		extras := byParent[parentIndex]
-		original := p.nodes[parentIndex].Children
+		original := p.nodeAt(parentIndex).Children
 		if err := p.addEdges(len(extras)); err != nil {
 			return err
 		}
@@ -583,7 +663,7 @@ func (p *runtime) attachExtras(root int) error {
 			if err := p.tick(); err != nil {
 				return err
 			}
-			if p.nodes[extras[right].Node].StartByte < p.nodes[original[left].Node].StartByte {
+			if p.nodeAt(extras[right].Node).StartByte < p.nodeAt(original[left].Node).StartByte {
 				merged = append(merged, extras[right])
 				right++
 			} else {
@@ -605,7 +685,7 @@ func (p *runtime) attachExtras(root int) error {
 			merged = append(merged, extras[right])
 			right++
 		}
-		p.nodes[parentIndex].Children = merged
+		p.nodeAt(parentIndex).Children = merged
 	}
 	return nil
 }
@@ -616,14 +696,14 @@ func (p *runtime) deepestContaining(root int, extra syntax.Node) (int, int, erro
 		if err := p.tick(); err != nil {
 			return 0, 0, err
 		}
-		children := p.nodes[parent].Children
+		children := p.nodeAt(parent).Children
 		low, high := 0, len(children)
 		for low < high {
 			if err := p.tick(); err != nil {
 				return 0, 0, err
 			}
 			middle := low + (high-low)/2
-			if p.nodes[children[middle].Node].EndByte < extra.EndByte {
+			if p.nodeAt(children[middle].Node).EndByte < extra.EndByte {
 				low = middle + 1
 			} else {
 				high = middle
@@ -633,7 +713,7 @@ func (p *runtime) deepestContaining(root int, extra syntax.Node) (int, int, erro
 			return parent, depth, nil
 		}
 		candidate := children[low].Node
-		node := p.nodes[candidate]
+		node := *p.nodeAt(candidate)
 		if node.StartByte > extra.StartByte || node.EndByte < extra.EndByte {
 			return parent, depth, nil
 		}
@@ -646,9 +726,28 @@ func (p *runtime) addNode(node syntax.Node) (int, error) {
 	if p.nodeCount >= maxNodes {
 		return 0, &BudgetExceededError{Limit: "syntax nodes", Maximum: maxNodes}
 	}
+	index := p.nodeCount
+	if p.blockNodes {
+		if index%nodeBlock == 0 {
+			p.nodeSlabs = append(p.nodeSlabs, make([]syntax.Node, nodeBlock))
+		}
+		p.nodeSlabs[index/nodeBlock][index%nodeBlock] = node
+	} else {
+		p.nodes = append(p.nodes, node)
+	}
 	p.nodeCount++
-	p.nodes = append(p.nodes, node)
-	return len(p.nodes) - 1, nil
+	return index, nil
+}
+
+const nodeBlock = 256
+
+// Recovery scratch stays in bounded blocks; compaction publishes only the
+// selected nodes as a flat immutable tree. Strict Parse keeps its flat slice.
+func (p *runtime) nodeAt(index int) *syntax.Node {
+	if p.blockNodes {
+		return &p.nodeSlabs[index/nodeBlock][index%nodeBlock]
+	}
+	return &p.nodes[index]
 }
 
 func (p *runtime) addEdges(count int) error {

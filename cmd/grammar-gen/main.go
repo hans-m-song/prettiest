@@ -4,6 +4,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"go/format"
@@ -141,17 +142,33 @@ func writeOutput(path string, content []byte) error {
 	if err != nil {
 		return err
 	}
-	defer os.Remove(f.Name())
+	tempPath := f.Name()
 	if err := f.Chmod(0o644); err != nil {
-		f.Close()
-		return err
+		return errors.Join(err, closeAndRemove(f, tempPath))
 	}
-	if _, err := f.Write(content); err != nil {
-		f.Close()
-		return err
+	written, err := f.Write(content)
+	if err != nil {
+		return errors.Join(err, closeAndRemove(f, tempPath))
+	}
+	if written != len(content) {
+		return errors.Join(io.ErrShortWrite, closeAndRemove(f, tempPath))
 	}
 	if err := f.Close(); err != nil {
+		return errors.Join(err, removeTemp(tempPath))
+	}
+	if err := os.Rename(tempPath, path); err != nil {
+		return errors.Join(err, removeTemp(tempPath))
+	}
+	return nil
+}
+
+func closeAndRemove(file *os.File, path string) error {
+	return errors.Join(file.Close(), removeTemp(path))
+}
+
+func removeTemp(path string) error {
+	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
 		return err
 	}
-	return os.Rename(f.Name(), path)
+	return nil
 }

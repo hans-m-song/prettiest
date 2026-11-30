@@ -5,7 +5,10 @@
 // counted pooled storage. Incremental reuse is outside this B01 representation.
 package syntax
 
-import "fmt"
+import (
+	"fmt"
+	"sort"
+)
 
 type Point struct {
 	Row    int `json:"row"`
@@ -65,6 +68,30 @@ func (t *Tree) Node(index int) (Node, bool) {
 		return Node{}, false
 	}
 	return cloneNode(t.nodes[index]), true
+}
+
+// NodeBounds reports the type and byte span without copying the child list.
+func (t *Tree) NodeBounds(index int) (kind string, start, end int, ok bool) {
+	if index < 0 || index >= len(t.nodes) {
+		return "", 0, 0, false
+	}
+	node := t.nodes[index]
+	return node.Type, node.StartByte, node.EndByte, true
+}
+
+// NamedChildCovering finds a child covering a nonempty span in a validated
+// tree with source-ordered, nonoverlapping children.
+func (t *Tree) NamedChildCovering(parent, start, end int) (int, bool) {
+	children := t.nodes[parent].Children
+	index := sort.Search(len(children), func(i int) bool {
+		return t.nodes[children[i].Node].EndByte >= end
+	})
+	if index == len(children) {
+		return 0, false
+	}
+	id := children[index].Node
+	child := t.nodes[id]
+	return id, child.Named && child.StartByte <= start
 }
 
 func cloneNode(node Node) Node {

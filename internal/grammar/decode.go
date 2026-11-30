@@ -146,6 +146,9 @@ func DecodeExtended(ctx context.Context, source []byte) (*Grammar, error) {
 }
 
 func decode(ctx context.Context, source []byte, extended bool) (*Grammar, error) {
+	if ctx == nil {
+		return nil, fmt.Errorf("grammar decoding requires a context")
+	}
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}

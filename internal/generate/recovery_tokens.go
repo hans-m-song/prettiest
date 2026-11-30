@@ -344,11 +344,12 @@ func (c *compiler) recoveryConflictStatus(states []recoveryState, starts []int, 
 			}
 		}
 		if oneOwner {
-			if firstOwner == i {
+			switch firstOwner {
+			case i:
 				status[0] |= recoveryMatchesDifferentString
-			} else if firstOwner == j {
+			case j:
 				status[1] |= recoveryMatchesDifferentString
-			} else {
+			default:
 				return 0, 0, fmt.Errorf("grammar generation: recovery NFA has an unrelated token state")
 			}
 			continue

@@ -250,12 +250,13 @@ func patternGaps(pattern string) []string {
 			}
 			continue
 		}
-		if ch == '[' {
+		switch ch {
+		case '[':
 			if inClass {
 				gaps["nested-character-class"] = true
 			}
 			inClass = true
-		} else if ch == ']' {
+		case ']':
 			inClass = false
 		}
 		if inClass {
