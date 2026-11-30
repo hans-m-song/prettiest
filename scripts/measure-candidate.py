@@ -32,7 +32,6 @@ import threading
 import time
 from pathlib import Path
 
-
 MAX_HEADER = 8 << 10
 MAX_BODY = 16 << 20
 MAX_CAPTURE = 128 << 20
@@ -219,6 +218,11 @@ def capture(command: list[str], data: bytes, timeout: int = 60) -> tuple[int, by
             watchdog.cancel()
             if watchdog.ident is not None:
                 watchdog.join()
+        # With output redirected to files, communicate() can return while a
+        # descendant still owns those files. Stop the group before reading.
+        if group_exists(process):
+            stop_child(process)
+            raise MeasurementFailure(f"command left a running process group: {command[0]}")
         if expired.is_set():
             raise MeasurementFailure(f"command exceeded {timeout}s: {command[0]}")
         elapsed = (finished - start) / 1_000_000
@@ -438,7 +442,11 @@ def output_record(edits: list, include_edits: bool) -> dict:
 
 
 def run_lsp_sample(binary: Path, index: int, memory: bool) -> dict:
-    stderr = tempfile.TemporaryFile()
+    with tempfile.TemporaryFile() as stderr:
+        return collect_lsp_sample(binary, index, memory, stderr)
+
+
+def collect_lsp_sample(binary, index, memory, stderr) -> dict:
     command = [str(binary), "lsp", "--stdio"]
     if memory:
         command = ["/usr/bin/time", "-l", *command]
@@ -534,11 +542,14 @@ def run_lsp_sample(binary: Path, index: int, memory: bool) -> dict:
     except Exception as exc:
         raise MeasurementFailure(f"LSP session failed: {exc}") from exc
     finally:
-        if process is not None:
-            cleanup_child(process)
-        if client is not None:
-            client.close()
-        stderr.close()
+        try:
+            if process is not None:
+                cleanup_child(process)
+        finally:
+            if client is not None:
+                client.close()
+            if process is not None and process.stdout is not None:
+                process.stdout.close()
 
 
 def run(args) -> tuple[dict, int]:
@@ -546,7 +557,7 @@ def run(args) -> tuple[dict, int]:
     if not binary.is_file() or not os.access(binary, os.X_OK):
         raise MeasurementFailure("--binary must name an executable regular file")
     binary_bytes = binary.read_bytes()
-    output = resolve_path(args.output, "output", binary)
+    resolve_path(args.output, "output", binary)
     if args.samples < 1 or args.samples > 100:
         raise MeasurementFailure("--samples must be between 1 and 100")
     if not args.no_memory and (
