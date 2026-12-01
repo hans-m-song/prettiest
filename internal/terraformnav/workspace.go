@@ -65,21 +65,23 @@ type symbol struct {
 }
 
 type definition struct {
-	location        Location
-	child           string
-	description     string
-	typeName        string
-	typeHover       string
-	required        bool
-	nullable        VariableFlag
-	sensitive       VariableFlag
-	ephemeral       VariableFlag
-	constant        VariableFlag
-	deprecated      string
-	hasDeprecated   bool
-	deprecatedKnown bool
-	validationCount int
-	duplicate       bool
+	providerName      string
+	multipleInstances bool
+	location          Location
+	child             string
+	description       string
+	typeName          string
+	typeHover         string
+	required          bool
+	nullable          VariableFlag
+	sensitive         VariableFlag
+	ephemeral         VariableFlag
+	constant          VariableFlag
+	deprecated        string
+	hasDeprecated     bool
+	deprecatedKnown   bool
+	validationCount   int
+	duplicate         bool
 }
 
 // Index is an immutable snapshot of open buffers and eligible saved files.
@@ -620,20 +622,22 @@ func newIndex(ctx context.Context, root string, files map[string]cachedFile) (*I
 				continue
 			}
 			index.definitions[key] = definition{
-				location:        Location{Path: path, Span: declaration.Span},
-				child:           moduleDirectory(root, directory, declaration.Source),
-				description:     declaration.Description,
-				typeName:        declaration.Type,
-				typeHover:       declaration.TypeHover,
-				required:        declaration.Required,
-				nullable:        declaration.Nullable,
-				sensitive:       declaration.Sensitive,
-				ephemeral:       declaration.Ephemeral,
-				constant:        declaration.Constant,
-				deprecated:      declaration.Deprecated,
-				hasDeprecated:   declaration.HasDeprecated,
-				deprecatedKnown: declaration.DeprecatedKnown,
-				validationCount: declaration.ValidationCount,
+				providerName:      declaration.providerName,
+				multipleInstances: declaration.multipleInstances,
+				location:          Location{Path: path, Span: declaration.Span},
+				child:             moduleDirectory(root, directory, declaration.Source),
+				description:       declaration.Description,
+				typeName:          declaration.Type,
+				typeHover:         declaration.TypeHover,
+				required:          declaration.Required,
+				nullable:          declaration.Nullable,
+				sensitive:         declaration.Sensitive,
+				ephemeral:         declaration.Ephemeral,
+				constant:          declaration.Constant,
+				deprecated:        declaration.Deprecated,
+				hasDeprecated:     declaration.HasDeprecated,
+				deprecatedKnown:   declaration.DeprecatedKnown,
+				validationCount:   declaration.ValidationCount,
 			}
 		}
 	}

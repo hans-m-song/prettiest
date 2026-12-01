@@ -20,6 +20,15 @@ type SchemaCandidate struct {
 // this catalog. Attribute values are configurable when the provider schema
 // marks them Optional or Required.
 func (catalog *Catalog) SchemaCandidates(provider, kind, typeName string, path []string) []SchemaCandidate {
+	return catalog.schemaCandidates(provider, kind, typeName, path, false)
+}
+
+// ReadableMembers includes computed results and excludes write-only inputs.
+func (catalog *Catalog) ReadableMembers(provider, kind, typeName string) []SchemaCandidate {
+	return catalog.schemaCandidates(provider, kind, typeName, nil, true)
+}
+
+func (catalog *Catalog) schemaCandidates(provider, kind, typeName string, path []string, reading bool) []SchemaCandidate {
 	if catalog == nil || typeName == "" {
 		return nil
 	}
@@ -34,7 +43,7 @@ func (catalog *Catalog) SchemaCandidates(provider, kind, typeName string, path [
 
 	candidates := make([]SchemaCandidate, 0, len(block.Attributes)+len(block.BlockTypes))
 	for name, attribute := range block.Attributes {
-		if !attribute.Required && !attribute.Optional {
+		if reading && attribute.WriteOnly || !reading && !attribute.Required && !attribute.Optional {
 			continue
 		}
 		detail := formatType(&attribute)

@@ -34,23 +34,25 @@ type VariableFlag struct {
 }
 
 type Declaration struct {
-	Kind            Kind
-	Name            string
-	Span            Span
-	Source          string // Literal relative module source, when present.
-	Description     string // Literal variable description, when supplied.
-	Type            string // Source spelling of a variable's type constraint, when supplied.
-	TypeHover       string // Type spelling with nested defaults omitted when the value is sensitive.
-	Required        bool   // Whether a variable has no default argument.
-	Nullable        VariableFlag
-	Sensitive       VariableFlag
-	Ephemeral       VariableFlag
-	Constant        VariableFlag
-	Deprecated      string
-	HasDeprecated   bool
-	DeprecatedKnown bool
-	ValidationCount int
-	SourceSpan      Span // Source contents span for a literal relative module source.
+	providerName      string
+	multipleInstances bool
+	Kind              Kind
+	Name              string
+	Span              Span
+	Source            string // Literal relative module source, when present.
+	Description       string // Literal variable description, when supplied.
+	Type              string // Source spelling of a variable's type constraint, when supplied.
+	TypeHover         string // Type spelling with nested defaults omitted when the value is sensitive.
+	Required          bool   // Whether a variable has no default argument.
+	Nullable          VariableFlag
+	Sensitive         VariableFlag
+	Ephemeral         VariableFlag
+	Constant          VariableFlag
+	Deprecated        string
+	HasDeprecated     bool
+	DeprecatedKnown   bool
+	ValidationCount   int
+	SourceSpan        Span // Source contents span for a literal relative module source.
 }
 
 type Use struct {
@@ -166,6 +168,8 @@ func Parse(ctx context.Context, source, filename string) (Symbols, error) {
 			}
 			result.Declarations = append(result.Declarations, Declaration{
 				Kind: Kind(block.Type), Name: block.Labels[0] + "." + block.Labels[1], Span: span,
+				providerName:      targetProviderName(hoverTarget{kind: block.Type, typeName: block.Labels[0], block: block}),
+				multipleInstances: block.Body.Attributes["count"] != nil || block.Body.Attributes["for_each"] != nil,
 			})
 		}
 	}

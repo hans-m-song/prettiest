@@ -109,6 +109,16 @@ func (r *navigationWork) completeTerraform(workspace *terraformnav.Workspace) (a
 			Edit: textEdit{Range: editRange, NewText: newText}, InsertTextFormat: format,
 		})
 	}
+	for _, field := range site.ResourceMembers(index, r.file, r.providerCatalog) {
+		var description *completionMarkup
+		if field.Description != "" {
+			description = &completionMarkup{Kind: "plaintext", Value: completionSummary(field.Description, 4096)}
+		}
+		appendItem(moduleCompletionItem{
+			Label: field.Name, Kind: 10, Detail: completionSummary(field.Detail, 512), Documentation: description,
+			Edit: textEdit{Range: editRange, NewText: field.Name},
+		})
+	}
 	for _, label := range variableAttributes {
 		appendItem(moduleCompletionItem{
 			Label: label, Kind: 10,

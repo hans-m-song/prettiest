@@ -348,20 +348,23 @@ func combineProviderConstraints(first, second string) string {
 }
 
 func providerForTarget(target hoverTarget, requirements map[string]providerRequirement) providerRequirement {
+	return requirementForProvider(targetProviderName(target), requirements)
+}
+
+func targetProviderName(target hoverTarget) string {
 	if target.block != nil {
 		if attr := target.block.Body.Attributes["provider"]; attr != nil {
-			localName := providerLocalName(attr.Expr)
-			return requirementForProvider(localName, requirements)
+			return providerLocalName(attr.Expr)
 		}
 	}
 	localName, _, ok := strings.Cut(target.typeName, "_")
 	if !ok {
 		if target.kind != "data" || !registryComponent.MatchString(strings.ToLower(target.typeName)) {
-			return providerRequirement{}
+			return ""
 		}
 		localName = target.typeName
 	}
-	return requirementForProvider(localName, requirements)
+	return localName
 }
 
 func requirementForProvider(localName string, requirements map[string]providerRequirement) providerRequirement {

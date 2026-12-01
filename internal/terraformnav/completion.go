@@ -27,6 +27,7 @@ const (
 
 // CompletionSite identifies the editable segment in an unsaved HCL buffer.
 type CompletionSite struct {
+	indexedInstance   bool
 	tokens            hclsyntax.Tokens
 	Span              Span
 	mode              completionMode
@@ -158,21 +159,47 @@ func CompletionAt(ctx context.Context, path, source string, offset int) (Complet
 	root, segmentStart := before, site.Span.Start
 	var reversed []string
 	for root > 0 && tokens[root-1].Type == hclsyntax.TokenDot {
-		if root < 2 || len(reversed) == maxQualifiedSegments || tokens[root-2].Type != hclsyntax.TokenIdent {
+		dot := tokens[root-1]
+		nameIndex := root - 2
+		selectorEnd := dot.Range.Start.Byte
+		if len(reversed) == 0 && nameIndex >= 0 && tokens[nameIndex].Type == hclsyntax.TokenCBrack {
+			// An instance selector can itself contain indexed expressions.
+			depth := 1
+			for nameIndex--; nameIndex >= 0; nameIndex-- {
+				switch tokens[nameIndex].Type {
+				case hclsyntax.TokenCBrack:
+					depth++
+				case hclsyntax.TokenOBrack:
+					depth--
+				}
+				if depth == 0 {
+					selectorEnd = tokens[nameIndex].Range.Start.Byte
+					nameIndex--
+					break
+				}
+			}
+			site.indexedInstance = true
+		}
+		if nameIndex < 0 || len(reversed) == maxQualifiedSegments || tokens[nameIndex].Type != hclsyntax.TokenIdent {
 			return CompletionSite{}, nil
 		}
-		ident, dot := tokens[root-2], tokens[root-1]
-		if !horizontal(source[ident.Range.End.Byte:dot.Range.Start.Byte]) ||
+		ident := tokens[nameIndex]
+		if !horizontal(source[ident.Range.End.Byte:selectorEnd]) ||
 			!horizontal(source[dot.Range.End.Byte:segmentStart]) {
 			return CompletionSite{}, nil
 		}
 		reversed = append(reversed, string(ident.Bytes))
-		root -= 2
+		root = nameIndex
 		segmentStart = ident.Range.Start.Byte
 	}
 	slices.Reverse(reversed)
 	if len(reversed) != 0 {
 		site.qualifier = strings.Join(reversed, ".") + "."
+	}
+	if site.indexedInstance {
+		if _, _, _, ok := site.resourceAddress(); !ok {
+			return CompletionSite{}, nil
+		}
 	}
 	site.followedByDot = after < len(tokens) && tokens[after].Type == hclsyntax.TokenDot &&
 		horizontal(source[site.Span.End:tokens[after].Range.Start.Byte])

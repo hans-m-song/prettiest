@@ -27,6 +27,8 @@ In an expression, start typing a function such as `length` to see its signature 
 
 ## Terraform provider schemas
 
+In an expression such as `aws_directoryservicedata_group.management_rdp.`, type the dot or press **Ctrl+Space** to list the instance's readable top-level members. These include computed attributes exported by the selected provider. Data sources use the same lookup after `data.<type>.<name>.`. For resources using `count` or `for_each`, select an instance first, for example `aws_instance.web[0].`.
+
 In a trusted Terraform project, opening a Terraform file triggers a background check. Prettiest runs `terraform providers schema -json` when the cache is missing or the lockfile or installed plugin metadata has changed. File watchers catch changes under `.terraform/providers`, and the extension checks again on save or window focus. A failed refresh preserves the last successful export.
 
 Prettiest infers provider versions per provider address. A root’s locked selection takes precedence. Shared modules also use a selection that all known callers agree on. Where no single version is selected, completion and hover use the newest compatible provider schema available in the same workspace folder. This works in the background, including when opening a module directly. A missing matching schema leaves Terraform meta-arguments and module-derived suggestions available.
