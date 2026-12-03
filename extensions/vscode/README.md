@@ -17,11 +17,19 @@ Open a saved or untitled document and choose **Format Document With… → Prett
 
 Python syntax errors and bare `except` findings appear in **Problems** as you edit. Formatting can reuse the result for the current buffer version. Prettiest registers **Terraform** for `.tf` and **Terraform Variables** for `.tfvars`, including `.auto.tfvars`. Both use the bundled Terraform syntax highlighting. Terraform JSON files continue to use VS Code’s JSON mode.
 
-## Go Outline and Go to Definition
+## Document navigation
+
+**Outline** and **Go to Symbol in Editor** work in local and untitled Go, JSON, Python, JavaScript, JSX, TypeScript, YAML, Ansible, TOML, Markdown, HTML, CSS and Swift documents. Results follow unsaved edits.
+
+Use **Go to Definition** or **Find All References** on Python lexical names, YAML aliases, Markdown heading fragments, HTML fragment links, CSS custom properties, and local JSON Schema pointer references. Click a reference count to see its locations. A count appears only when the server finds a use.
+
+Hover over a Python function call to see its declaration and literal docstring. Hover over a local JSON Schema reference to see the target’s title, type and description. In TOML, hovering over a key shows its qualified path and value type. In YAML and Ansible, use **Ctrl+Space** after `*` for visible anchor names. In Markdown, type `[link](#` and use **Ctrl+Space** to complete a heading fragment.
+
+## Go navigation and type information
 
 Go files and untitled Go documents support **Go to Symbol in Editor** and Outline. The server reads the open source, including unsaved edits. It lists declarations and nested type members. With both Prettiest and gopls providing document symbols, VS Code can display entries from both providers.
 
-Use **Go to Definition** (F12) on a variable, constant, type, function, field or method declared in the open Go file. **Find All References** lists uses in the same open file, respecting shadowed names and unsaved changes. Imports, definitions and uses in sibling files require package-aware navigation.
+Use **Go to Definition** (F12) on a variable, constant, type, function, field or method declared in the open Go file. **Find All References** lists uses in the same open file, respecting shadowed names and unsaved changes. Hover shows declaration signatures and comments. Completion offers lexical names and members of same-file types, and the server highlights resolved identifiers. Counts cover the open file. Imports, definitions and uses in sibling files require package-aware navigation.
 
 ## Terraform Outline
 

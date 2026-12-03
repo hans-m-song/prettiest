@@ -46,4 +46,71 @@ exports.run = async function run() {
   const properties = await editorResults("vscode.executeDocumentSymbolProvider", json.uri);
   assert.ok(properties.some(symbol =>
     symbol.name === "outer" && symbol.children?.some(child => child.name === "child")));
+
+  const samples = [
+    ["python", "class Engine:\n    pass", "Engine"],
+    ["markdown", "# Engine\n", "Engine"],
+    ["html", "<main><span></span></main>", "main"],
+    ["css", ".engine { color: red }", ".engine"],
+    ["toml", "[engine]\nport=80", "engine"],
+    ["yaml", "engine: true", "engine"],
+    ["ansible", "engine: true", "engine"],
+    ["swift", "struct Engine {}", "Engine"],
+    ["typescript", "interface Engine {}", "Engine"],
+    ["javascript", "class Engine {}", "Engine"],
+    ["javascriptreact", "function Engine() {return <b/>}", "Engine"],
+  ];
+  for (const [language, content, name] of samples) {
+    const document = await vscode.workspace.openTextDocument({ language, content });
+    await vscode.window.showTextDocument(document);
+    const symbols = await editorResults("vscode.executeDocumentSymbolProvider", document.uri);
+    assert.ok(symbols.some(symbol => symbol.name.includes(name)), language + " outline");
+  }
+
+  const typed = await vscode.workspace.openTextDocument({language:"go", content:"package demo\n// Count tracks requests.\nconst Count = 7\ntype Box struct { Size int }\nfunc use(b Box) { _ = Count; _ = b.Size }\n"});
+  await vscode.window.showTextDocument(typed);
+  const usage = typed.lineAt(4).text;
+  const hovers = await editorResults("vscode.executeHoverProvider", typed.uri, new vscode.Position(4, usage.indexOf("Count") + 1));
+  assert.ok(hovers.some(hover => hover.contents.some(part => (part.value || part).replaceAll("&nbsp;", " ").includes("Count tracks requests."))));
+  const choices = await vscode.commands.executeCommand("vscode.executeCompletionItemProvider", typed.uri, new vscode.Position(4, usage.indexOf(".Size") + 1));
+  assert.ok(choices.items.some(item => (item.label.label || item.label) === "Size"));
+  const tokens = await vscode.commands.executeCommand("vscode.provideDocumentSemanticTokens", typed.uri);
+  assert.ok(tokens?.data?.length, "Go typed semantic tokens");
+
+  const yaml = await vscode.workspace.openTextDocument({language: "yaml", content: "base: &engine 1\ncopy: *engine\nother: &unused 2\n"});
+  await vscode.window.showTextDocument(yaml);
+  const anchor = await editorResults("vscode.executeDefinitionProvider", yaml.uri, new vscode.Position(1, 8));
+  assert.ok(anchor.some(item => (item.targetSelectionRange || item.range).start.line === 0));
+  const uses = await editorResults("vscode.executeReferenceProvider", yaml.uri, new vscode.Position(0, 8));
+  assert.ok(uses.some(item => item.range.start.line === 1));
+  const lenses = await editorResults("vscode.executeCodeLensProvider", yaml.uri);
+  assert.deepEqual(lenses.map(item => item.command?.title), ["1 reference"]);
+
+  const navigationSamples = [
+    ["css", ":root { --engine: red; }\na { color: var(--engine); }", 1, 18, 0],
+    ["json", '{"$defs":{"engine":{"type":"integer"}},\n"$ref":"#/$defs/engine"}', 1, 18, 0],
+    ["python", "def engine():\n    'Engine docs.'\n    return 42\nresult = engine()", 3, 11, 0],
+    ["html", "<h1 id='engine'>Hi</h1>\n<a href='#engine'>go</a>", 1, 11, 0],
+    ["markdown", "# Engine\n[go](#engine)", 1, 7, 0],
+  ];
+  for (const [language, content, line, column, declarationLine] of navigationSamples) {
+    const document = await vscode.workspace.openTextDocument({ language, content });
+    await vscode.window.showTextDocument(document);
+    const definitions = await editorResults("vscode.executeDefinitionProvider", document.uri, new vscode.Position(line, column));
+    assert.ok(definitions.some(item => (item.targetUri || item.uri).toString() === document.uri.toString()
+      && (item.targetSelectionRange || item.range).start.line === declarationLine), language + " definition");
+    const counts = await editorResults("vscode.executeCodeLensProvider", document.uri);
+    assert.ok(counts.some(lens => lens.command?.title === "1 reference in this file"), language + " reference count");
+  }
+
+  const markdown = await vscode.workspace.openTextDocument({ language: "markdown", content: "# Engine\n[link](#en)" });
+  const fragments = await vscode.commands.executeCommand("vscode.executeCompletionItemProvider", markdown.uri, new vscode.Position(1, 10));
+  assert.ok(fragments.items.some(item => (item.label.label || item.label) === "#engine"), "Markdown fragment completion");
+  const yamlTokens = await vscode.commands.executeCommand("vscode.provideDocumentSemanticTokens", yaml.uri);
+  assert.ok(yamlTokens?.data?.length, "YAML semantic highlighting");
+
+  const toml = await vscode.workspace.openTextDocument({ language: "toml", content: "[server]\nport = 8080" });
+  const tomlHover = await editorResults("vscode.executeHoverProvider", toml.uri, new vscode.Position(1, 2));
+  const hoverText = hover => hover.contents.map(part => (part.value || part).replaceAll("&nbsp;", " ")).join(" ");
+  assert.ok(tomlHover.some(hover => hoverText(hover).includes("server") && hoverText(hover).includes("integer")), "TOML path and type");
 };

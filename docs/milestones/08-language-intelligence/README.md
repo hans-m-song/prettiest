@@ -33,11 +33,16 @@ For every language, record applicable capabilities individually: formatting, liv
 | --- | --- | --- | --- | --- | --- | --- |
 | Terraform source | Document | Yes | Module-aware | Yes | Yes | Yes |
 | Terraform variables | Document | Open | Open | Scoped completion | Open | Open |
-| Go | Document | Yes | Same file | Open | Same-file references, counts open | Open |
-| JSON | Document and range | Yes, bounded | Open | Open, including JSON Schema | Open | Open |
-| TypeScript | Scoped document and range | Named declarations | Open | Open | Open | Open |
-| Python, YAML, Ansible, TOML, Markdown, HTML, CSS, JSX, Swift | Language-specific document formatter | Scoped by language | Open | Open | Open | Open |
-| JavaScript | Saved lint only | Named declarations | Open | Open | Open | Open |
+| Go | Document | Yes | Same file | Lexical and member suggestions, declaration documentation | Same-file references and counts | Resolved identifiers |
+| Python | Scoped document | Declarations and class members | Same-file lexical bindings | Signature and literal docstring hover | Same-file references and counts | Open |
+| JSON | Document and range | Properties and array entries | Local JSON Schema pointers | Referenced schema title, type and description | Local pointer references and counts | Resolved schema names and pointers |
+| YAML, Ansible | Scoped document | Mapping keys | Anchors within one YAML document | Alias completion and anchor hover | Alias references and counts | Resolved anchors and aliases |
+| Markdown | Scoped document | Heading hierarchy | Same-document heading fragments | Heading-fragment completion | Heading links and counts | Open |
+| HTML | Scoped document | Elements | Same-document fragment links to unique IDs | Open | Fragment links and counts | Resolved IDs and fragment links |
+| CSS | Scoped document | Rulesets and keyframes | Unique custom properties in the file | Open | CSS variable uses and counts | Resolved custom properties |
+| TOML | Scoped document | Keys and table sections | Open | Key path and value type hover | Open | Open |
+| JavaScript, JSX, TypeScript | JavaScript saved lint, scoped JSX and TypeScript document formatting, TypeScript range formatting | Named declarations | Open | Open | Open | Open |
+| Swift | Scoped document | Named declarations and members | Open | Open | Open | Open |
 
 The table describes Prettiest's own providers. VS Code and other installed extensions can offer additional features. Compare applicable behavior separately for each language before closing its row. For example, Python needs import-aware resolution and diagnostics, while JSON needs schema-aware completion, validation and descriptions. Diagnostics and saved-file checkers have distinct lifecycles. Go templates remain CLI inspection only.
 
@@ -48,7 +53,7 @@ The protocol reference for this sprint is the Terraform editing experience liste
 - Go document symbols matched all 385 declarations in the measured gopls fixture, including unsaved edits. [Comparison and resource measurements](../../verification/go-outline-parity.md)
 - JSON document symbols matched all three lockfiles in both protocol response shapes before and after unsaved edits, including the 437,638-byte npm lockfile within the 4 MiB response budget. Large-input resource costs remain open. [Comparison and remaining gaps](../../verification/json-outline-parity.md)
 - Go to Definition resolves same-file declarations for local and untitled Go buffers. All nine measured targets matched gopls before and after an unsaved edit. Package and imported declarations remain open. [Verification](../../verification/go-definition-parity.md)
-- Go Find References matched all 52 locations for nine function-local targets before and after unsaved edits. Package-level reference completeness and counts remain open. [Comparison](../../verification/go-references-parity.md)
+- Go Find References matched all 52 locations for nine function-local targets before and after unsaved edits. The editor now labels Go counts as file-local. Package-level reference completeness remains open. [Comparison](../../verification/go-references-parity.md)
 
 ### Cross-language Outline
 
@@ -66,3 +71,11 @@ The packaged extension registers Outline and Go to Symbol independently from for
 | CSS | Ruleset selectors and named keyframes |
 
 This slice covers document structure. Project-wide resolution, schema features, completion, hover and tokens remain tracked per language above.
+
+
+### December 3 navigation and hover checks
+
+- Go and Pyright/gopls comparisons use the actual upstream servers in a temporary project. Run `python3 scripts/compare-language-navigation.py --prettiest /path/to/prettiest --gopls /path/to/gopls --pyright-langserver /path/to/pyright-langserver`. With gopls v0.23.0 both servers returned the same two selector candidates and declaration documentation. With Pyright 1.1.407 both matched three Python definition positions, the reference queried from its declaration and a function docstring. On a separate request from a use with declarations excluded, Pyright returned the declaration, while Prettiest returned the use. The comparison fixture covers lexical bindings within one file.
+- TypeScript 6.0.3 returned the same named outline paths on the TypeScript, JavaScript and JSX probes (10, 7 and 8 paths). VS Code CSS language service 6.3.8 and Prettiest selected the same declaration token for a unique custom property. These probes do not measure project-wide or framework behavior.
+- JSON Schema navigation supports same-resource JSON Pointers, including escaped keys and array indices. It omits ambiguous targets and separate resource IDs. External schema association, instance validation, schema-based property and value suggestions, and external references are still open.
+- YAML navigation respects document separators and nearest preceding anchors. The Ansible mode shares YAML navigation. Playbook/action schemas and template semantics remain open. Markdown, HTML and CSS navigation is local to the file. Go and Python do not follow package imports in this release.
