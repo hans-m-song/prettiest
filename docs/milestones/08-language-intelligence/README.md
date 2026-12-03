@@ -38,11 +38,11 @@ For every language, record applicable capabilities individually: formatting, liv
 | JSON | Document and range | Properties and array entries | Local JSON Schema pointers | Local pointer completion, referenced schema title, type and description | Local pointer references and counts | Resolved schema names and pointers |
 | YAML, Ansible | Scoped document | Mapping keys | Anchors within one YAML document | Alias completion and anchor hover | Alias references and counts | Resolved anchors and aliases |
 | Markdown | Scoped document | Heading hierarchy | Same-document heading fragments | Heading-fragment completion and heading preview | Heading links and counts | Resolved link fragments |
-| HTML | Scoped document | Elements | Same-document fragment links to unique IDs | Open | Fragment links and counts | Resolved IDs and fragment links |
-| CSS | Scoped document | Rulesets and keyframes | Unique custom properties in the file | Open | CSS variable uses and counts | Resolved custom properties |
+| HTML | Scoped document | Elements | Same-document fragment links to unique IDs | Fragment completion and target element hover | Fragment links and counts | Resolved IDs and fragment links |
+| CSS | Scoped document | Rulesets and keyframes | Unique custom properties in the file | Variable completion and declaration hover | CSS variable uses and counts | Resolved custom properties |
 | TOML | Scoped document | Keys and table sections | Parent table headers | Key path and value type hover | Parent table references and counts | Table-header paths |
-| JavaScript, JSX, TypeScript | JavaScript saved lint, scoped JSX and TypeScript document formatting, TypeScript range formatting | Named declarations | Same-file lexical names, including scoped JSX components and TypeScript type names | Declaration and JSDoc hover | Same-file references and counts | Resolved lexical names |
-| Swift | Scoped document | Named declarations and members | Open | Open | Open | Open |
+| JavaScript, JSX, TypeScript | JavaScript saved lint, scoped JSX and TypeScript document formatting, TypeScript range formatting | Named declarations | Same-file lexical names, including scoped JSX components and TypeScript type names | Scoped name completion, declaration and JSDoc hover | Same-file references and counts | Resolved lexical names |
+| Swift | Scoped document | Named declarations and members | Same-file lexical names | Scoped name completion, declaration signatures and documentation comments | Same-file references and counts | Resolved lexical names |
 
 The table describes Prettiest's own providers. VS Code and other installed extensions can offer additional features. Compare applicable behavior separately for each language before closing its row. For example, Python needs import-aware resolution and diagnostics, while JSON needs schema-aware completion, validation and descriptions. Diagnostics and saved-file checkers have distinct lifecycles. Go templates remain CLI inspection only.
 
@@ -82,3 +82,7 @@ This slice covers document structure. Project-wide resolution, schema features, 
 
 
 A TypeScript language service 5.9.3 probe compared definition and reference ranges for two shadowed variables, a JSX component and parameter, and separate type and value uses of `T`. External re-export specifiers are deliberately outside Prettiest’s same-file resolver. TOML path navigation uses the current array-table element for nested table headers and preserves quoted key components. [TOML table semantics](https://toml.io/en/v1.0.0#array-of-tables)
+
+The 0.0.25 macOS ARM64 package passed the VS Code harness in an isolated profile, including scoped JavaScript, TypeScript and Swift completions, HTML fragment and CSS custom-property completion on unfinished lines, and Swift and TOML navigation and reference counts. Swift compiler AST probes cross-checked local parameters, closure uses and explicit capture aliases. For shorthand captures such as `[item]`, Prettiest follows uses to the original declaration. Swift’s AST retains an intermediate capture binding. Imported symbols, member inference and overload resolution remain open.
+
+On an Apple M4 the in-process 256-section HTML outline benchmark took 5.62 ms and allocated 2.49 MB per operation. Building bindings for a schema with 256 linked definitions took 8.19 ms and allocated 10.11 MB per operation. These numbers measure Go allocations and local computation. Editor round trips, peak RSS and equivalent upstream measurements require separate comparisons.

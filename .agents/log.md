@@ -359,3 +359,7 @@
 ## 3 December 2026 — language parity verification
 
 Compare per-method semantics before interpreting latency and memory. M08 records the applicable Terraform-equivalent capabilities per language and uses real upstream editor processes. Verify both unsaved edits and equivalent results before committing. gopls loads the package on first navigation while the current Go provider resolves the open buffer only.
+
+## 2026-12-03 — Editor parity and text utilities
+
+Prioritize feature coverage while measured timings remain acceptable. Track upstream and resource comparisons in M08. Record language-specific formatter and lint requests in M09, with Bash first and SQL dialects evaluated separately. Case conversion is a proposal for an explicitly invoked native Go text operation shared by the CLI and extension. Keep its scope independent of semantic rename and format-on-save.

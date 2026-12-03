@@ -87,6 +87,8 @@ exports.run = async function run() {
   assert.deepEqual(lenses.map(item => item.command?.title), ["1 reference"]);
 
   const navigationSamples = [
+    ["swift", "func speed(_ n: Int) -> Int { n }\nlet measured = speed(2)", 1, 17, 0],
+    ["toml", "[engine]\n[engine.parts]\ncount = 1", 1, 3, 0],
     ["javascript", "const engine = 2;\nlet speed = engine;", 1, 13, 0],
     ["javascriptreact", "function Engine() { return <b/>; }\nconst el = <Engine/>;", 1, 13, 0],
     ["typescript", "type Engine = number;\nconst size: Engine = 2;", 1, 14, 0],
@@ -118,6 +120,11 @@ exports.run = async function run() {
   assert.ok(tomlHover.some(hover => hoverText(hover).includes("server") && hoverText(hover).includes("integer")), "TOML path and type");
 
   const completionSamples = [
+    ["swift", "func compute(_ amount: Int) -> Int { return amo }", 0, "func compute(_ amount: Int) -> Int { return amo".length, "amount"],
+    ["html", '<h1 id="target"></h1>\n<a href="#tar', 1, '<a href="#tar'.length, "#target"],
+    ["css", ":root { --primary: red; }\n.x { color: var(--pri", 1, ".x { color: var(--pri".length, "--primary"],
+    ["typescript", "type Engine = number;\nconst size: Eng = 1;", 1, 15, "Engine"],
+    ["javascript", "const engine = 2;\nconst value = eng;", 1, 17, "engine"],
     ["python", "def probe(argument):\n    return argu", 1, 15, "argument"],
     ["json", '{"$defs":{"engine":{"type":"integer"}},\n"$ref":"#/$defs/en"}', 1, 18, "#/$defs/engine"],
   ];
