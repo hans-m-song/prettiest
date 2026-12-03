@@ -64,6 +64,8 @@ func (r *navigationWork) bufferNavigation(cache *documentBindingCache) (any, err
 			table, err = buildMarkdownBindings(r.ctx, r.snapshot.Text())
 		case "python":
 			table, err = buildPythonBindings(r.ctx, r.snapshot.Text())
+		case "css":
+			table, err = buildCSSBindings(r.ctx, r.snapshot.Text())
 		case "html":
 			table, err = buildHTMLBindings(r.ctx, r.snapshot.Text())
 		case "yaml", "ansible":
