@@ -1,7 +1,7 @@
 "use strict";
 
 const vscode = require("vscode");
-const { FileChangeType, LanguageClient, State, TransportKind } = require("vscode-languageclient/node");
+const { CompletionRequest, FileChangeType, LanguageClient, State, TransportKind } = require("vscode-languageclient/node");
 const { createSSHMirror } = require("./ssh-mirror");
 const { registerLint } = require("./lint");
 
@@ -46,6 +46,9 @@ async function activate(context) {
   const bufferHoverLanguages = buffer.lspHover || [];
   const bufferNavigationLanguages = buffer.lspDefinition || [];
   const outputChannel = vscode.window.createOutputChannel("Prettiest");
+  const log = message => outputChannel.appendLine(`[${new Date().toISOString()}] ${message}`);
+  let completionSequence = 0;
+  log(`Starting Prettiest ${context.extension.packageJSON.version} (${vscode.env.remoteName === "ssh-remote" ? "SSH" : "local"})`);
   context.subscriptions.push(
     outputChannel,
     vscode.commands.registerCommand("prettiest.showOutput", () => outputChannel.show(true)),
@@ -93,6 +96,7 @@ async function activate(context) {
   outputChannel.appendLine("Terraform provider schema cache: " + schemaCache.directory);
   function observe(document) {
     if (document?.languageId === "terraform" || document?.languageId === "terraform-vars") {
+      if (client?.state === State.Running && mirror && isSSHRemote(document.uri)) mirror.completionMode(document.uri);
       if (document.uri.scheme === "file" || (mirror && isSSHRemote(document.uri))) schemaCache.observe(document.uri);
     }
   }
@@ -129,9 +133,42 @@ async function activate(context) {
           },
         },
         async provideCompletionItem(document, position, context, token, next) {
-          if (bufferCompletionLanguages.includes(document.languageId)) return token?.isCancellationRequested ? null : next(document, position, context, token);
-          if (!(await ensureNavigationReady(document.uri, token, true))) return null;
-          return next(document, position, context, token);
+          if (token.isCancellationRequested) return null;
+          const remote = isSSHRemote(document.uri);
+          const mode = remote ? mirror?.completionMode(document.uri) : "ready";
+          if (!mode || mode === "blocked") return null;
+          if (!remote && !bufferCompletionLanguages.includes(document.languageId) && document.uri.scheme !== "file") return null;
+          const label = `completion #${++completionSequence} ${document.languageId} ${remote ? "ssh" : document.uri.scheme} ${mode}`;
+          const tracing = vscode.workspace.getConfiguration("prettiest").get("trace.server", "off") !== "off";
+          const start = Date.now();
+          let slow = false;
+          if (tracing) log(`${label} requested`);
+          const timer = setTimeout(() => {
+            slow = true;
+            log(`WARN ${label} still waiting for the language server after ${Date.now() - start} ms`);
+          }, 1000);
+          try {
+            let result;
+            if (mode === "buffer") {
+              const params = client.code2ProtocolConverter.asCompletionParams(document, position, context);
+              params.prettiestBufferOnly = true;
+              const response = await client.sendRequest(CompletionRequest.type, params, token);
+              if (!token.isCancellationRequested && response) {
+                const list = Array.isArray(response) ? { items: response } : response;
+                result = await client.protocol2CodeConverter.asCompletionResult({ ...list, isIncomplete: true }, undefined, token);
+              }
+            } else {
+              result = await next(document, position, context, token);
+            }
+            if (tracing || slow) log(`${label} ${token.isCancellationRequested ? "cancelled" : "returned " + (result?.items?.length ?? result?.length ?? 0) + " items"} in ${Date.now() - start} ms`);
+            return token.isCancellationRequested ? null : result;
+          } catch (error) {
+            if (!token.isCancellationRequested) log(`WARN ${label} failed after ${Date.now() - start} ms (code ${typeof error?.code === "number" ? error.code : "unknown"})`);
+            if (mode !== "buffer") throw error;
+            return client.handleFailedRequest(CompletionRequest.type, token, error, null);
+          } finally {
+            clearTimeout(timer);
+          }
         },
         async provideHover(document, position, token, next) {
           if (bufferHoverLanguages.includes(document.languageId)) return token?.isCancellationRequested ? null : next(document, position, token);
@@ -159,6 +196,7 @@ async function activate(context) {
         },
       },
       outputChannel,
+      traceOutputChannel: outputChannel,
     },
   );
 
@@ -222,6 +260,7 @@ async function activate(context) {
     vscode.workspace.onDidSaveTextDocument(observe),
     vscode.window.onDidChangeActiveTextEditor(editor => observe(editor?.document)),
     client.onDidChangeState(({ newState }) => {
+      log(`Language client state: ${State[newState] ?? newState}`);
       if (newState === State.Running) {
         schemaCache.replay().catch(error => outputChannel.appendLine(String(error)));
         vscode.workspace.textDocuments.forEach(observe);
@@ -271,7 +310,17 @@ async function activate(context) {
         (locations || []).map(location => client.protocol2CodeConverter.asLocation(location)));
   }
 
-  await client.start();
+  const starting = Date.now();
+  const startupWarning = setTimeout(() => log("WARN Still waiting for language client initialization after 3 seconds"), 3000);
+  try {
+    await client.start();
+    log(`Language client initialized in ${Date.now() - starting} ms`);
+  } catch (error) {
+    log(`ERROR Language client initialization failed after ${Date.now() - starting} ms`);
+    throw error;
+  } finally {
+    clearTimeout(startupWarning);
+  }
   vscode.workspace.textDocuments.forEach(observe);
   void schemaCache.start().catch(error => outputChannel.appendLine(String(error)));
 }

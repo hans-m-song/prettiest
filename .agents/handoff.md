@@ -1,5 +1,9 @@
 # Current handoff
 
+## 3 December 2026 — Remote SSH completion startup
+
+0.0.26 separates Terraform completion from SSH mirror readiness. Open-buffer requests are marked incomplete and do not read the partially populated mirror. The next completion after publication uses the workspace and available provider schemas. Use Prettiest: Show Output and the prettiest.trace.server messages setting to identify startup, indexing and request latency. The delay was reproduced using a held mirror; a live SSH session remains the user verification step.
+
 ## December 3 cross-language editor candidate
 
 The M08 capability table records the verified, mostly same-file editor coverage across eleven additional Outline modes. The 0.0.25 darwin-arm64 VSIX was exercised in an isolated VS Code profile. Compare Go/Python with `scripts/compare-language-navigation.py` and run packaged smoke checks with `scripts/verify-vscode-navigation.cjs`. Keep cross-file imports, type/member inference, JSON Schema instance editing, Remote SSH verification and per-language upstream comparisons open. M09 records ten requested lint/format language entries and an optional Go case-conversion command. Neither backlog item is shipped. The user prioritized feature coverage over optimization and requested visible progress reports during long runs.

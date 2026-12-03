@@ -363,3 +363,7 @@ Compare per-method semantics before interpreting latency and memory. M08 records
 ## 2026-12-03 — Editor parity and text utilities
 
 Prioritize feature coverage while measured timings remain acceptable. Track upstream and resource comparisons in M08. Record language-specific formatter and lint requests in M09, with Bash first and SQL dialects evaluated separately. Case conversion is a proposal for an explicitly invoked native Go text operation shared by the CLI and extension. Keep its scope independent of semantic rename and format-on-save.
+
+## 3 December 2026 — Remote completion readiness
+
+Keep the language client responsive while the SSH workspace mirror synchronizes. Use an overlay-only native completion request during that interval and keep document edits and workspace trust changes able to cancel it. Message-level tracing records protocol methods and durations without serializing document or completion payloads.

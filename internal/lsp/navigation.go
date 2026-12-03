@@ -63,6 +63,7 @@ type navigationWork struct {
 	overlayScope        string
 	offset              int
 	reuseSnapshot       bool
+	bufferOnly          bool
 	revision            uint64
 	includeDeclaration  bool
 	overlays            map[string]string
@@ -312,7 +313,7 @@ func (s *server) updateNavigationWorkspace(m message) error {
 		}
 		for _, change := range p.Changes {
 			if file := localFilePath(change.URI); filepath.Ext(file) == ".tf" && s.navigation.rootFor(file) != "" {
-				return s.navigationChanged()
+				return s.invalidateNavigation(true)
 			}
 		}
 		return nil
@@ -321,6 +322,10 @@ func (s *server) updateNavigationWorkspace(m message) error {
 }
 
 func (s *server) navigationChanged() error {
+	return s.invalidateNavigation(false)
+}
+
+func (s *server) invalidateNavigation(diskOnly bool) error {
 	n := &s.navigation
 	n.revision++
 	if n.canRefresh {
@@ -332,7 +337,7 @@ func (s *server) navigationChanged() error {
 		n.refresh = n.refreshTimer.C
 	}
 	for _, request := range s.navigation.pending {
-		if request.snapshot != nil {
+		if request.snapshot != nil || (diskOnly && request.bufferOnly) {
 			continue
 		}
 		if err := s.stopNavigation(request, -32801, "Terraform documents changed"); err != nil {
@@ -383,8 +388,9 @@ func (s *server) navigationRequest(m message) error {
 		TextDocument struct {
 			URI string `json:"uri"`
 		} `json:"textDocument"`
-		Position *textdoc.Position `json:"position"`
-		Context  struct {
+		Position   *textdoc.Position `json:"position"`
+		BufferOnly bool              `json:"prettiestBufferOnly"`
+		Context    struct {
 			IncludeDeclaration bool `json:"includeDeclaration"`
 		} `json:"context"`
 	}
@@ -437,7 +443,14 @@ func (s *server) navigationRequest(m message) error {
 		includeDeclaration: p.Context.IncludeDeclaration,
 		overlays:           make(map[string]string), documents: make(map[string]*textdoc.Document),
 	}
-	if m.method == "textDocument/hover" || m.method == "textDocument/completion" {
+	// SSH completion can run before the mirror has published a coherent
+	// snapshot. Index only open buffers in the same workspace during this time.
+	bufferOnly := completing && p.BufferOnly && s.navigation.authorityDirectory(file) != ""
+	if bufferOnly {
+		r.root = ""
+		r.bufferOnly = true
+		r.reuseSnapshot = false
+	} else if m.method == "textDocument/hover" || completing {
 		r.schema = s.navigation.schemaFor(file)
 	}
 	r.documents[file] = d.document
@@ -450,7 +463,7 @@ func (s *server) navigationRequest(m message) error {
 			if filepath.Ext(path) != ".tf" {
 				continue
 			}
-			if r.root == "" && (s.navigation.overlayGroup(path) != r.overlayScope || s.navigation.rootFor(path) != "") {
+			if r.root == "" && (s.navigation.overlayGroup(path) != r.overlayScope || (!bufferOnly && s.navigation.rootFor(path) != "")) {
 				continue
 			}
 			r.overlays[path] = ""

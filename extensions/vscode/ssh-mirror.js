@@ -14,11 +14,22 @@ const maxWorkspaceItems = 65536;
 const maxWorkspaceDepth = 64;
 const readBatchSize = 4;
 
-class MirrorError extends Error {}
+class MirrorError extends Error {
+  constructor(message, code = "MIRROR_ERROR") {
+    super(message);
+    this.code = code;
+  }
+}
 
 const lockfileName = ".terraform.lock.hcl";
 const maxLockfileBytes = 8 << 20;
 const maxLockfiles = 256;
+const safeRemoteErrorCodes = new Set([
+  "CANCELLED", "ECONNREFUSED", "ECONNRESET", "EACCES", "EHOSTUNREACH", "EIO", "ELOOP",
+  "EMFILE", "ENAMETOOLONG", "ENETUNREACH", "ENFILE", "ENOENT", "ENOSPC", "ENOTCONN",
+  "ENOTDIR", "EPERM", "EROFS", "ETIMEDOUT", "FILEEXISTS", "FILEISADIRECTORY",
+  "FILENOTADIRECTORY", "FILENOTFOUND", "NOPERMISSIONS", "UNAVAILABLE", "UNKNOWN",
+]);
 
 function isSSH(uri) {
   return uri.scheme === "vscode-remote" && uri.authority.startsWith("ssh-remote+") &&
@@ -51,6 +62,16 @@ function isTerraform(file) {
   return path.posix.extname(file) === ".tf";
 }
 
+function isTerraformDocument(uri) {
+  return isSSH(uri) && (isTerraform(uri.path) || uri.path.endsWith(".tfvars"));
+}
+
+function isValidTerraformPath(uri) {
+  const parts = pathParts(uri.path);
+  return isTerraformDocument(uri) && !uri.query && !uri.fragment &&
+    !!parts && parts.every(part => !excludedName(part));
+}
+
 function isMirrorInput(file) {
   return isTerraform(file) || path.posix.basename(file) === lockfileName;
 }
@@ -65,7 +86,11 @@ async function createSSHMirror(context, outputChannel, onFilesChanged) {
   const namespaces = new Map();
   const trees = new Map();
   const invalidations = new Set();
+  const readinessTasks = new Map();
+  const completionTasks = new Map();
+  const completionFailures = new Map();
   let work = Promise.resolve();
+  let scanSequence = 0;
   let closed = false;
   let cleanup;
 
@@ -97,9 +122,65 @@ async function createSSHMirror(context, outputChannel, onFilesChanged) {
     return vscode.Uri.from({ scheme: "vscode-remote", authority, path: "/" + parts.join("/") });
   }
 
+  function safeErrorCode(error) {
+    if (error instanceof MirrorError) return error.code;
+    const code = error?.code;
+    if (typeof code !== "string" || !/^[A-Za-z][A-Za-z0-9_]{0,31}$/u.test(code)) return "REMOTE_FS_ERROR";
+    const normalized = code.toUpperCase();
+    return safeRemoteErrorCodes.has(normalized) ? normalized : "REMOTE_FS_ERROR";
+  }
+
+  function safeErrorMessage(error) {
+    return error instanceof MirrorError ? error.message : "A remote file system operation failed.";
+  }
+
   function report(error) {
-    const reason = error instanceof MirrorError ? error.message : "A file system operation failed.";
-    outputChannel.appendLine(`[Prettiest SSH] ${reason}`);
+    outputChannel.appendLine(
+      `[Prettiest SSH] mirror failure code=${safeErrorCode(error)} message=${safeErrorMessage(error)}`,
+    );
+  }
+
+  function treeCounts(tree) {
+    let terraformFiles = 0;
+    let terraformBytes = 0;
+    let lockfiles = 0;
+    let lockBytes = 0;
+    for (const [remotePath, entry] of tree.files) {
+      if (path.posix.basename(remotePath) === lockfileName) {
+        lockfiles++;
+        lockBytes += entry.info.size;
+      } else {
+        terraformFiles++;
+        terraformBytes += entry.info.size;
+      }
+    }
+    return { terraformFiles, terraformBytes, lockfiles, lockBytes };
+  }
+
+  function beginScan(tree) {
+    const scan = { id: ++scanSequence, startedAt: Date.now() };
+    const kind = tree.scannedAt ? "refresh" : "full";
+    outputChannel.appendLine(`[Prettiest SSH] scan begin id=${scan.id} kind=${kind}`);
+    return scan;
+  }
+
+  function finishScan(tree, scan) {
+    const counts = treeCounts(tree);
+    outputChannel.appendLine(
+      `[Prettiest SSH] scan end id=${scan.id} elapsedMs=${Date.now() - scan.startedAt} ` +
+      `terraformFiles=${counts.terraformFiles} terraformBytes=${counts.terraformBytes} ` +
+      `lockfiles=${counts.lockfiles} lockBytes=${counts.lockBytes}`,
+    );
+  }
+
+  function failScan(tree, scan, error) {
+    const counts = treeCounts(tree);
+    outputChannel.appendLine(
+      `[Prettiest SSH] scan failure id=${scan.id} elapsedMs=${Date.now() - scan.startedAt} ` +
+      `code=${safeErrorCode(error)} terraformFiles=${counts.terraformFiles} ` +
+      `terraformBytes=${counts.terraformBytes} lockfiles=${counts.lockfiles} lockBytes=${counts.lockBytes} ` +
+      `message=${safeErrorMessage(error)}`,
+    );
   }
 
   function enqueue(action) {
@@ -424,6 +505,9 @@ async function createSSHMirror(context, outputChannel, onFilesChanged) {
   }
 
   async function updateTree(tree) {
+    const scanning = !tree.scannedAt || tree.recheck || tree.pending.size > 0;
+    const scan = scanning ? beginScan(tree) : undefined;
+    tree.scanning = scanning;
     try {
       if (!tree.watcher) watch(tree);
       for (let pass = 0; !tree.scannedAt || tree.recheck || tree.pending.size; pass++) {
@@ -451,35 +535,44 @@ async function createSSHMirror(context, outputChannel, onFilesChanged) {
         await refresh(tree, branches, true);
       }
       checkActive(tree);
+      if (scan) finishScan(tree, scan);
     } catch (error) {
-      if (tree.active && !closed) report(error);
+      if (scan) failScan(tree, scan, error);
+      else if (tree.active && !closed) report(error);
       await clearTree(tree);
       await notify();
       throw error;
+    } finally {
+      tree.scanning = false;
     }
   }
 
   async function synchronize(tree, folder) {
-    for (let pass = 0; pass < 8; pass++) {
-      await updateTree(tree);
-      await notify();
-      if (folder && !tree.validatedRoots.has(folder.path)) {
-        try {
-          if (folder.path !== tree.root.path && (!await checkAncestors(tree, folder.path) ||
-              (await remote(tree, "stat", folder.path))?.type !== vscode.FileType.Directory)) {
-            throw new MirrorError("A remote Terraform workspace folder is missing or is a symbolic link.");
+    tree.synchronizing = true;
+    try {
+      for (let pass = 0; pass < 8; pass++) {
+        await updateTree(tree);
+        await notify();
+        if (folder && !tree.validatedRoots.has(folder.path)) {
+          try {
+            if (folder.path !== tree.root.path && (!await checkAncestors(tree, folder.path) ||
+                (await remote(tree, "stat", folder.path))?.type !== vscode.FileType.Directory)) {
+              throw new MirrorError("A remote Terraform workspace folder is missing or is a symbolic link.");
+            }
+            await ensureDirectory(localPath(folder), new Set([base, tree.localRoot]));
+            if (!tree.pending.size && !tree.recheck) tree.validatedRoots.add(folder.path);
+          } catch (error) {
+            report(error);
+            throw error;
           }
-          await ensureDirectory(localPath(folder), new Set([base, tree.localRoot]));
-          if (!tree.pending.size && !tree.recheck) tree.validatedRoots.add(folder.path);
-        } catch (error) {
-          report(error);
-          throw error;
         }
+        checkActive(tree);
+        if (!tree.pending.size && !tree.recheck) return;
       }
-      checkActive(tree);
-      if (!tree.pending.size && !tree.recheck) return;
+      throw new MirrorError("Remote Terraform files kept changing during indexing.", "WORKSPACE_CHURN");
+    } finally {
+      tree.synchronizing = false;
     }
-    throw new MirrorError("Remote Terraform files kept changing during indexing.");
   }
 
   function workspaceRoots(uri) {
@@ -488,38 +581,130 @@ async function createSSHMirror(context, outputChannel, onFilesChanged) {
       .sort((a, b) => a.path.length - b.path.length);
   }
 
+  function chooseRoot(roots, folder) {
+    const candidates = roots.map(root => trees.get(root.toString()));
+    const active = candidates.find(tree => tree?.active &&
+      (tree.synchronizing || tree.scanning || tree.queued));
+    if (active) return active.root;
+    const prepared = candidates.find(tree => tree?.active && tree.scannedAt);
+    if (prepared) return prepared.root;
+    const queued = [...readinessTasks.values()].find(task => task.root.authority === folder.authority &&
+      within(task.root.path, folder.path));
+    return queued?.root || folder;
+  }
+
+  function readinessFor(folder) {
+    return [...readinessTasks.values()].find(task => task.root.authority === folder.authority &&
+      within(task.root.path, folder.path));
+  }
+
+  function forgetObsoleteCompletionState() {
+    const roots = new Set((vscode.workspace.workspaceFolders || []).map(({ uri }) => uri.toString()));
+    for (const state of [readinessTasks, completionTasks, completionFailures]) {
+      for (const key of state.keys()) {
+        if (!roots.has(key)) state.delete(key);
+      }
+    }
+  }
+
+  function recordCompletionFailure(folderKey) {
+    const previous = completionFailures.get(folderKey);
+    const failures = Math.min((previous?.failures || 0) + 1, 8);
+    const retryMs = Math.min(30_000 * (2 ** (failures - 1)), 5 * 60_000);
+    completionFailures.set(folderKey, { failures, retryAt: Date.now() + retryMs });
+  }
+
+  function scheduleCompletionReady(uri, folderKey) {
+    if (completionTasks.has(folderKey) || readinessTasks.has(folderKey)) return;
+    const retry = completionFailures.get(folderKey);
+    if (retry && retry.retryAt > Date.now()) return;
+    const task = Promise.resolve().then(() => ready(uri)).catch(() => {}).finally(() => {
+      if (completionTasks.get(folderKey) === task) completionTasks.delete(folderKey);
+    });
+    completionTasks.set(folderKey, task);
+  }
+
+  function completionMode(uri) {
+    if (!isValidTerraformPath(uri)) return "blocked";
+    if (!vscode.workspace.isTrusted) return "ready";
+    const roots = workspaceRoots(uri);
+    if (!roots.length) return "ready"; // Outside a workspace, only LSP open buffers are used.
+    const folder = roots.at(-1);
+    if (!toProtocol(folder).startsWith("file:") || !toProtocol(uri).startsWith("file:")) return "blocked";
+
+    const folderKey = folder.toString();
+    const root = chooseRoot(roots, folder);
+    const tree = trees.get(root.toString());
+    const pending = readinessFor(folder);
+    const current = tree?.active && tree.scannedAt && !tree.recheck && !tree.pending.size &&
+      !tree.queued && !tree.scanning && !tree.synchronizing && tree.validatedRoots.has(folder.path);
+    if (current && !pending) return "ready";
+
+    const inFlight = pending || (tree && (tree.queued || tree.scanning || tree.synchronizing));
+    if (!inFlight) scheduleCompletionReady(uri, folderKey);
+    return "buffer";
+  }
+
   async function ready(uri) {
-    if (!isSSH(uri) || !vscode.workspace.isTrusted || !(isTerraform(uri.path) || uri.path.endsWith(".tfvars"))) return;
-    await enqueue(async () => {
+    if (closed) return;
+    if (!isTerraformDocument(uri)) return;
+    if (!isValidTerraformPath(uri)) {
+      throw new MirrorError("The remote Terraform file is in an excluded or unsupported location.", "INVALID_PATH");
+    }
+    if (!vscode.workspace.isTrusted) return;
+    const roots = workspaceRoots(uri);
+    if (!roots.length) return; // Outside a workspace, only LSP open buffers are used.
+    const folder = roots.at(-1);
+    const folderKey = folder.toString();
+    const existing = readinessTasks.get(folderKey);
+    if (existing) return existing.promise;
+    const covering = readinessFor(folder);
+    if (covering) {
+      return covering.promise.then(() => ready(uri), error => {
+        recordCompletionFailure(folderKey);
+        throw error;
+      });
+    }
+    const root = chooseRoot(roots, folder);
+    if (!toProtocol(folder).startsWith("file:") || !toProtocol(uri).startsWith("file:")) {
+      throw new MirrorError("A remote Terraform path cannot be represented locally.", "PATH_UNREPRESENTABLE");
+    }
+    const task = { folder, root, promise: undefined };
+    const promise = enqueue(async () => {
       if (closed || !vscode.workspace.isTrusted) return;
-      const roots = workspaceRoots(uri);
-      if (!roots.length) return; // Outside a workspace, only LSP open buffers are used.
-      const folder = roots.at(-1);
-      if (!pathParts(uri.path)?.every(name => !excludedName(name))) {
-        throw new MirrorError("The remote Terraform file is in an excluded or unsupported location.");
-      }
-      const prepared = roots.map(root => trees.get(root.toString())).find(tree => tree?.scannedAt);
-      const root = prepared?.root || folder;
-      if (!toProtocol(folder).startsWith("file:") || !toProtocol(uri).startsWith("file:")) {
-        throw new MirrorError("A remote Terraform path cannot be represented locally.");
-      }
-      const key = root.toString();
+      const activeRoots = workspaceRoots(uri);
+      if (!activeRoots.length) return;
+      const activeFolder = activeRoots.at(-1);
+      const activeRoot = chooseRoot(activeRoots, activeFolder);
+      const key = activeRoot.toString();
       let tree = trees.get(key);
       if (!tree) {
         // Nested workspace folders share their paths with an already prepared
         // parent. When expanding to a parent, release any narrower snapshots.
         for (const other of trees.values()) {
-          if (other.root.authority === root.authority &&
-              (within(other.root.path, root.path) || within(root.path, other.root.path))) {
+          if (other.root.authority === activeRoot.authority &&
+              (within(other.root.path, activeRoot.path) || within(activeRoot.path, other.root.path))) {
             forget(other);
             await clearTree(other);
           }
         }
-        tree = { key, root, active: true, files: new Map(), pending: new Set(), scannedAt: 0, validatedRoots: new Set() };
+        tree = { key, root: activeRoot, active: true, files: new Map(), pending: new Set(), scannedAt: 0, validatedRoots: new Set() };
         trees.set(key, tree);
       }
-      await synchronize(tree, folder);
+      await synchronize(tree, activeFolder);
+    }).catch(error => {
+      recordCompletionFailure(folderKey);
+      const message = error instanceof MirrorError ? error.message : "Remote Terraform mirror synchronization failed.";
+      throw new MirrorError(message, safeErrorCode(error));
+    }).then(result => {
+      completionFailures.delete(folderKey);
+      return result;
+    }).finally(() => {
+      if (readinessTasks.get(folderKey) === task) readinessTasks.delete(folderKey);
     });
+    task.promise = promise;
+    readinessTasks.set(folderKey, task);
+    return promise;
   }
 
   function forget(tree) {
@@ -534,6 +719,7 @@ async function createSSHMirror(context, outputChannel, onFilesChanged) {
 
   const subscriptions = [
     vscode.workspace.onDidChangeWorkspaceFolders(() => {
+      forgetObsoleteCompletionState();
       for (const [key, tree] of trees) {
         if (workspaceRoots(tree.root).some(folder => folder.toString() === key)) continue;
         forget(tree);
@@ -565,13 +751,16 @@ async function createSSHMirror(context, outputChannel, onFilesChanged) {
   function dispose() {
     if (cleanup) return cleanup;
     closed = true;
+    readinessTasks.clear();
+    completionTasks.clear();
+    completionFailures.clear();
     for (const subscription of subscriptions) subscription.dispose();
     for (const tree of trees.values()) tree.watcher?.dispose();
     cleanup = enqueue(() => fs.rm(base, { recursive: true, force: true })).catch(report);
     return cleanup;
   }
 
-  const mirror = { baseURI: vscode.Uri.file(base).toString(), toProtocol, fromProtocol, ready, dispose };
+  const mirror = { baseURI: vscode.Uri.file(base).toString(), toProtocol, fromProtocol, ready, completionMode, dispose };
   context.subscriptions.push(mirror);
   return mirror;
 }

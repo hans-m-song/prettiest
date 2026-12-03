@@ -83,7 +83,11 @@ Open the project folder to include saved sibling files and local child modules. 
 
 Install the Darwin ARM64 VSIX locally in desktop VS Code on your Apple Silicon Mac. Connect with **Remote-SSH: Connect to Host…** and open the remote project folder. Prettiest runs its bundled Go server on your Mac. Use **Developer: Show Running Extensions** to check where it runs.
 
-For a trusted workspace, the first Terraform navigation request reads eligible `.tf` files and module dependency lockfiles through VS Code’s SSH connection into a temporary local directory. VS Code file watcher events update the local copy. If watcher exclusions suppress an external edit, navigation can stay stale. Reload the window to rebuild the copy. Definitions, Cmd-hover and reference counts use the remote workspace, including unsaved edits; selecting a result opens its remote URI. Restricted Mode uses open documents only. Remote Terraform formatting uses the open buffer, and **Prettiest: Lint Saved File** checks the saved `.tf` or `.tfvars` file. Project-tool linting over SSH is outside this version’s scope.
+Opening a Terraform file in a trusted SSH workspace starts a background scan. The scan reads eligible `.tf` files and module dependency lockfiles through VS Code’s SSH connection into a temporary local directory. VS Code file watcher events update the local copy. If watcher exclusions suppress an external edit, navigation can stay stale. Reload the window to rebuild the copy. Definitions, Cmd-hover and reference counts use the remote workspace, including unsaved edits; selecting a result opens its remote URI. Restricted Mode uses open documents only. Remote Terraform formatting uses the open buffer, and **Prettiest: Lint Saved File** checks the saved `.tf` or `.tfvars` file. Project-tool linting over SSH is outside this version’s scope.
+
+While the mirror is updating, completion uses open Terraform buffers in the same workspace. Built-ins and visible declarations can appear immediately. Suggestions that need unopened modules or provider metadata become available on subsequent completion requests after indexing.
+
+Run **Prettiest: Show Output** to see startup, SSH scan activity, slow completions and failures. Set `"prettiest.trace.server": "messages"` in VS Code Settings to see protocol method names, response timings and completion result counts in that channel. Completion lines identify the `buffer` or `ready` path. Message tracing omits document text and suggestion payloads.
 
 ## Lint a saved file
 

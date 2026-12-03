@@ -2,7 +2,7 @@
   "name": "prettiest",
   "displayName": "Prettiest",
   "description": "Format documents, see live diagnostics, and lint saved files with Prettiest.",
-  "version": "0.0.25",
+  "version": "0.0.26",
   "publisher": "prettiest-local",
   "license": "Apache-2.0",
   "engines": {
@@ -32,6 +32,13 @@
     "configuration": {
       "title": "Prettiest",
       "properties": {
+        "prettiest.trace.server": {
+          "type": "string",
+          "enum": ["off", "messages"],
+          "default": "off",
+          "scope": "window",
+          "description": "Log LSP request and notification names, response times and completion routing to Prettiest Output. Message tracing omits protocol payloads."
+        },
         "prettiest.terraform.autoRefreshProviderSchemas": {
           "type": "boolean",
           "default": true,
