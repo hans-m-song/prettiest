@@ -175,12 +175,13 @@ async function activate(context) {
       const terraform = remoteFeatureSelector;
       const definitionsAndReferences = [...terraform, ...languageSelector(["go"], false)];
       const providers = [
+        ["formatting", capabilities.documentFormattingProvider, languageSelector(context.extension.packageJSON.prettiestFormattingLanguages || languages, !!mirror)],
         ["rangeFormatting", capabilities.documentRangeFormattingProvider,
           languageSelector(context.extension.packageJSON.prettiestRangeLanguages || ["json"], !!mirror)],
         ["completion", capabilities.completionProvider,
           [...terraform, { language: "terraform-vars", scheme: "file" },
             ...(mirror ? [{ language: "terraform-vars", scheme: "vscode-remote", pattern: "**/*.tfvars" }] : [])]],
-        ["documentSymbol", capabilities.documentSymbolProvider, languageSelector(["terraform", "go", "json"], !!mirror)],
+        ["documentSymbol", capabilities.documentSymbolProvider, languageSelector(context.extension.packageJSON.prettiestOutlineLanguages || ["terraform", "go", "json"], !!mirror)],
         ["hover", capabilities.hoverProvider, terraform],
         ["semanticTokens", capabilities.semanticTokensProvider, terraform],
         ["definition", capabilities.definitionProvider, definitionsAndReferences],

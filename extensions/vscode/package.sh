@@ -66,7 +66,9 @@ node -e '
     const rangeIds = capabilities.filter(c => c.lspRangeFormat).map(c => c.language);
     if (!ids.length || !capabilities.some(c => c.lintProviders?.length)) throw new Error("The server must support formatting and saved-file lint");
     manifest.prettiestRangeLanguages = rangeIds;
-    manifest.activationEvents = ids.map(id => "onLanguage:" + id);
+    manifest.prettiestFormattingLanguages = ids;
+    manifest.prettiestOutlineLanguages = capabilities.filter(c => c.lspDocumentSymbols).map(c => c.language);
+    manifest.activationEvents = [...new Set([...ids,...manifest.prettiestOutlineLanguages])].map(id => "onLanguage:" + id);
     fs.writeFileSync("package.json", JSON.stringify(manifest, null, 2) + "\n");
   '
 rm -f -- server-capabilities.json

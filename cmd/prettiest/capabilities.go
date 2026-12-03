@@ -12,14 +12,15 @@ import (
 )
 
 type cliCapability struct {
-	LSPRangeFormat bool     `json:"lspRangeFormat"`
-	LSPCompletion  bool     `json:"lspCompletion"`
-	Language       string   `json:"language"`
-	Format         bool     `json:"format"`
-	FormatScope    string   `json:"formatScope,omitempty"`
-	LSPFormat      bool     `json:"lspFormat"`
-	Inspect        bool     `json:"inspect"`
-	Providers      []string `json:"lintProviders"`
+	LSPDocumentSymbols bool     `json:"lspDocumentSymbols"`
+	LSPRangeFormat     bool     `json:"lspRangeFormat"`
+	LSPCompletion      bool     `json:"lspCompletion"`
+	Language           string   `json:"language"`
+	Format             bool     `json:"format"`
+	FormatScope        string   `json:"formatScope,omitempty"`
+	LSPFormat          bool     `json:"lspFormat"`
+	Inspect            bool     `json:"inspect"`
+	Providers          []string `json:"lintProviders"`
 }
 
 func runCapabilities(args []string, stdout, stderr io.Writer) int {
@@ -54,7 +55,8 @@ func runCapabilities(args []string, stdout, stderr io.Writer) int {
 		}
 		_, editorFormat := languages.ResolveFormatting(id, "")
 		capabilities = append(capabilities, cliCapability{
-			Language: id, Format: format, FormatScope: formatterScopes[formatterID], LSPFormat: editorFormat,
+			LSPDocumentSymbols: languages.SupportsDocumentSymbols(id),
+			Language:           id, Format: format, FormatScope: formatterScopes[formatterID], LSPFormat: editorFormat,
 			LSPRangeFormat: languages.SupportsRangeFormatting(formatterID), LSPCompletion: completion,
 			Inspect: inspect, Providers: providers,
 		})

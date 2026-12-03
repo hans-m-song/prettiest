@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"prettiest/internal/languages"
 	"prettiest/internal/lsp/textdoc"
 	"prettiest/internal/terraformnav"
 )
@@ -56,7 +57,7 @@ func (s *server) documentSymbolRequest(m message) error {
 		return s.failure(m.id, invalidParams, "invalid document symbol parameters")
 	}
 	d := s.documents[p.TextDocument.URI]
-	if d == nil || (d.language != "terraform" && d.language != "go" && d.language != "json") {
+	if d == nil || !languages.SupportsDocumentSymbols(d.language) {
 		return s.reply(m.id, []any{})
 	}
 	if d.desynced || d.document == nil {
@@ -105,7 +106,7 @@ func outlineLabel(language string) string {
 	case "json":
 		return "JSON"
 	default:
-		return "document"
+		return language
 	}
 }
 
@@ -125,6 +126,16 @@ func (r *navigationWork) outline() (any, error) {
 	switch language {
 	case "terraform":
 		symbols, err = terraformOutline(r.ctx, source)
+	case "markdown":
+		symbols, err = markdownOutline(r.ctx, source)
+	case "python":
+		symbols, err = pythonOutline(r.ctx, source)
+	case "html":
+		symbols, err = htmlOutline(r.ctx, source)
+	case "swift", "css", "yaml", "ansible", "toml":
+		symbols, err = configOutline(r.ctx, source, language)
+	case "javascript", "javascriptreact", "typescript":
+		symbols, err = scriptOutline(r.ctx, source, language)
 	case "go":
 		symbols, err = goOutline(r.ctx, source)
 	case "json":
@@ -144,6 +155,9 @@ func (r *navigationWork) outline() (any, error) {
 	if r.hierarchicalSymbols {
 		result, err = mapping.documentSymbols(symbols)
 	} else {
+		if language != "go" && language != "terraform" && language != "json" {
+			symbols = flattenOutline(symbols, nil, nil)
+		}
 		result, err = mapping.flatSymbols(r.documentURI, symbols, language == "terraform")
 	}
 	if err != nil {
@@ -292,4 +306,16 @@ func (m *outlineMapping) position(offset int) (textdoc.Position, error) {
 		return textdoc.Position{}, fmt.Errorf("convert %s outline position: %w", m.label, err)
 	}
 	return position, nil
+}
+
+// Legacy clients receive nested declarations as locations with the immediate
+// enclosing symbol name. Go and JSON have distinct upstream legacy conventions.
+func flattenOutline(symbols []outlineSymbol, parent *string, out []outlineSymbol) []outlineSymbol {
+	for _, symbol := range symbols {
+		children := symbol.Children
+		symbol.ContainerName, symbol.Children = parent, nil
+		out = append(out, symbol)
+		out = flattenOutline(children, &symbol.Name, out)
+	}
+	return out
 }

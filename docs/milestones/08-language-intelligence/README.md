@@ -24,10 +24,10 @@ For every language, record applicable capabilities individually: formatting, liv
 - Test through the LSP and verify the VS Code registration for the language. Cover unsaved edits, non-ASCII positions and incorrect/partial inputs. Preserve the actual document URI, cancellation and file/workspace boundaries.
 - Require an independent adversarial review. Correct material findings and repeat affected checks before marking the slice verified.
 - Compare matching upstream versions on the same source and edit sequence. Record semantic differences, startup, warm and changed-buffer latency, peak memory, fixture scale and method. Keep semantic coverage and performance results separate.
-- Give peak memory and allocations priority on millisecond work. Investigate ratios above 2×, including sub-100 ms cases, and report absolute values. A benchmark for one feature cannot close a whole language. Repeat comparisons on representative projects before language completion.
+- Give peak memory and allocations priority on millisecond work. Record absolute values and ratios. Per the December 3 sprint decision, the measured sub-100 ms interactions are acceptable for now. Defer optimization until the language features are in place. A benchmark for one feature cannot close a whole language. Repeat comparisons on representative projects before language completion.
 - Commit each verified slice on the primary branch before the next slice. Record independent verification and user acceptance separately.
 
-## Editor coverage at sprint entry and first verified slices
+## Editor coverage
 
 | Language | Formatting in VS Code | Outline | Definition | Completion and hover | References and counts | Semantic tokens |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -35,9 +35,9 @@ For every language, record applicable capabilities individually: formatting, liv
 | Terraform variables | Document | Open | Open | Scoped completion | Open | Open |
 | Go | Document | Yes | Same file | Open | Same-file references, counts open | Open |
 | JSON | Document and range | Yes, bounded | Open | Open, including JSON Schema | Open | Open |
-| TypeScript | Scoped document and range | Open | Open | Open | Open | Open |
-| Python, YAML, Ansible, TOML, Markdown, HTML, CSS, JSX, Swift | Language-specific document formatter | Open | Open | Open | Open | Open |
-| JavaScript | Saved lint only | Open | Open | Open | Open | Open |
+| TypeScript | Scoped document and range | Named declarations | Open | Open | Open | Open |
+| Python, YAML, Ansible, TOML, Markdown, HTML, CSS, JSX, Swift | Language-specific document formatter | Scoped by language | Open | Open | Open | Open |
+| JavaScript | Saved lint only | Named declarations | Open | Open | Open | Open |
 
 The table describes Prettiest's own providers. VS Code and other installed extensions can offer additional features. Compare applicable behavior separately for each language before closing its row. For example, Python needs import-aware resolution and diagnostics, while JSON needs schema-aware completion, validation and descriptions. Diagnostics and saved-file checkers have distinct lifecycles. Go templates remain CLI inspection only.
 
@@ -49,3 +49,20 @@ The protocol reference for this sprint is the Terraform editing experience liste
 - JSON document symbols matched all three lockfiles in both protocol response shapes before and after unsaved edits, including the 437,638-byte npm lockfile within the 4 MiB response budget. Large-input resource costs remain open. [Comparison and remaining gaps](../../verification/json-outline-parity.md)
 - Go to Definition resolves same-file declarations for local and untitled Go buffers. All nine measured targets matched gopls before and after an unsaved edit. Package and imported declarations remain open. [Verification](../../verification/go-definition-parity.md)
 - Go Find References matched all 52 locations for nine function-local targets before and after unsaved edits. Package-level reference completeness and counts remain open. [Comparison](../../verification/go-references-parity.md)
+
+### Cross-language Outline
+
+The packaged extension registers Outline and Go to Symbol independently from formatting. Local and untitled documents support both hierarchical and legacy LSP clients. JavaScript receives symbols without a Prettiest formatter.
+
+| Mode | Symbols covered |
+| --- | --- |
+| Python | Scoped definitions and class members |
+| JavaScript, JSX, TypeScript | Named classes, functions, methods, properties and variable declarations; TypeScript interfaces and named types |
+| TOML | Keys in source order, table sections and distinct array-table instances |
+| YAML, Ansible | Nested mapping keys; Ansible uses the YAML structure |
+| Markdown | Heading hierarchy |
+| HTML | Element hierarchy |
+| Swift | Named types, functions, properties and enum entries |
+| CSS | Ruleset selectors and named keyframes |
+
+This slice covers document structure. Project-wide resolution, schema features, completion, hover and tokens remain tracked per language above.
