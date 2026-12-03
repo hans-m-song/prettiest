@@ -1,5 +1,9 @@
 # M05: Deliver VS Code integration and parity
 
+**Reconciled status, 3 December 2026.** Closed for the verified Terraform editor baseline through 0.0.22, including current-file Outline. Later feature-specific SSH checks and the remaining Terraform and formatter workflows continue in M09. [Follow-up register](../09-follow-ups/README.md)
+
+## Original scope and evidence
+
 Deferred until after CLI/LSP delivery: add the VS Code extension and close gaps against a pinned prettier-vscode baseline for supported languages.
 
 - Priority: P2.

@@ -1,5 +1,9 @@
 # M07: Expand built-in language support
 
+**Reconciled status, 3 December 2026.** Closed for the accepted Go formatting and struct-tag alignment baseline (T01 and T11). Remaining formatter and lint slices continue in M09. Cross-language editor intelligence belongs to M08. [Follow-up register](../09-follow-ups/README.md)
+
+## Original scope and evidence
+
 Add the requested built-in formatters while retaining the accepted parser, CLI, LSP, and malformed-input policies. This is a proposed plan; it does not approve source work or establish feasibility. The available source snapshot is `6c616f004d32334d7b3b8c0bbc4192f19c6e1a36` (2026-11-17), and the available slices were accepted on 2026-11-17.
 
 - Priority: P1 (requested language expansion; release-order relative to M04/M06 remains unresolved).

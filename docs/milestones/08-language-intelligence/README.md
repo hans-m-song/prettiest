@@ -1,0 +1,28 @@
+# M08 · Cross-language LSP coverage
+
+The reference experience is the Terraform provider in Prettiest 0.0.22. A language finishes M08 when its applicable editor features are implemented, independently verified, compared with its upstream tools on equivalent work, and committed. Each smaller verified feature can ship first. A formatter or grammar alone does not close a language row.
+
+| Language or mode | Existing foundation | Upstream comparison target | Remaining intelligence scope |
+| --- | --- | --- | --- |
+| Go | Accepted formatting and struct-tag alignment, saved-file checkers | gopls, gofmt | Document symbols first, then package-aware completion, hover, definitions, references, counts and semantic tokens |
+| Python | Native subset formatter and live lint | Ruff for lint/format, Pyright for intelligence | Scope/import-aware symbols and references, completions, hover, tokens and counts |
+| TypeScript | Accepted syntax inspection and scalar-formatting candidate | TypeScript language service | Project-aware intelligence, semantic navigation and counts |
+| JavaScript and JSX | Saved lint for JavaScript, JSX opening-tag formatter | TypeScript language service, ESLint, Prettier | Intelligent editing for both IDs and explicit JSX contexts |
+| JSON | Accepted syntax, diagnostics, whole-document and range formatting | VS Code JSON language service | Property navigation, document symbols, schema association, validation, completions and documentation |
+| YAML and Ansible | Plain and templated formatting slices | YAML Language Server, Ansible Language Server | Keys, anchors and aliases, schemas and the separately scoped template dialect |
+| TOML | Assignment formatter candidate | Taplo | Tables, keys, schema-aware editing and diagnostics |
+| Markdown | Heading and JSON code-fence formatting candidate | VS Code Markdown language service | Headings, links, references and document navigation |
+| HTML and CSS | Host/start-tag and flat ruleset formatting candidates | VS Code HTML and CSS language services | Elements, selectors, properties and references. CSS selection formatting is lower priority |
+| Swift | Narrow single-property formatter candidate | SourceKit-LSP, swift-format | Declarations, module context and semantic navigation |
+| Terraform and terraform-vars | Scoped reference implementation | terraform-ls | Baseline behavior depends on mode. M09 owns outstanding Terraform-specific parity |
+| Go templates | CLI inspection only | Select a dialect-specific upstream before adding editor support | No standalone formatter/LSP commitment yet |
+
+For every language, record applicable capabilities individually: formatting, live diagnostics, completion, hover, F12, references, reference-count CodeLens, document symbols and semantic tokens. Identify unsupported features and record a rationale for any language-specific exclusion. Track selection formatting where an upstream supports it. Scope SSH explicitly per language. Use native Go product code; upstream executables can be comparators.
+
+## Verification and commit policy
+
+- Test through the LSP and verify the VS Code registration for the language. Cover unsaved edits, non-ASCII positions and incorrect/partial inputs. Preserve the actual document URI, cancellation and file/workspace boundaries.
+- Require an independent adversarial review. Correct material findings and repeat affected checks before marking the slice verified.
+- Compare matching upstream versions on the same source and edit sequence. Record semantic differences, startup, warm and changed-buffer latency, peak memory, fixture scale and method. Keep semantic coverage and performance results separate.
+- Give peak memory and allocations priority on millisecond work. Investigate ratios above 2×, including sub-100 ms cases, and report absolute values. A benchmark for one feature cannot close a whole language. Repeat comparisons on representative projects before language completion.
+- Commit each verified slice on the primary branch before the next slice. Record independent verification and user acceptance separately.

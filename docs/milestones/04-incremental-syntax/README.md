@@ -1,5 +1,9 @@
 # M04: Deliver incremental syntax functionality
 
+**Reconciled status, 3 December 2026.** Closed for accepted JSON suffix and unchanged-snapshot reuse. Cross-language incremental candidates and resource/equivalence qualification continue in M09. [Follow-up register](../09-follow-ups/README.md)
+
+## Original scope and evidence
+
 Reuse unaffected syntax after edits. General query-language support is explicitly deferred outside this milestone's release requirements.
 
 - Priority: P1.

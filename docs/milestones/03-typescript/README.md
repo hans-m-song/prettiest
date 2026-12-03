@@ -1,5 +1,9 @@
 # M03: Deliver TypeScript parsing and formatting
 
+**Reconciled status, 3 December 2026.** Closed for the accepted TypeScript CLI inspection baseline, including its focused tests. Broader printing and compiler work continues in M09. [Follow-up register](../09-follow-ups/README.md)
+
+## Original scope and evidence
+
 Prove the engine beyond JSON using a pinned TypeScript syntax target. TSX is deferred to separate coverage and is outside this milestone's acceptance scope.
 
 - Priority: P1.

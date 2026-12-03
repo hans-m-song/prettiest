@@ -1,5 +1,19 @@
 # Roadmap
 
+## Current milestone boundaries · 3 December 2026
+
+| State | Milestones |
+| --- | --- |
+| Complete as originally scoped | M00 contracts, M01 JSON CLI, M02 JSON over stdio |
+| Closed at verified slices | M03 TypeScript CLI inspection, M04 JSON syntax reuse, M05 scoped Terraform editor workflows through 0.0.22, M07 Go formatting and tag alignment |
+| Active sprint | [M08 cross-language LSP coverage](milestones/08-language-intelligence/README.md), with per-language capability and upstream benchmark gates |
+| Open | M06 performance and release qualification. Verify the advertised scope and target platforms for each release |
+| Follow-up | [M09 outstanding formatter, incremental-syntax and editor work](milestones/09-follow-ups/README.md), mapped to original task IDs |
+
+Closing a baseline recognizes delivered and verified behavior. Outstanding features, preview acceptance, and cross-platform checks retain their status in M08 or M09. The earlier plans and verification records below preserve the original milestones and dependencies.
+
+## Prior roadmap and evidence
+
 Design baseline — 2026-11-16; delivery updated 2026-11-17. M00 and M01 are complete. The JSON CLI is accepted/protected with its initial performance baseline recorded. M02 is accepted/protected; implemented portions of M03, M04 and M06 are accepted/protected. M07 tracks requested language expansion; scoped Go formatting and tag alignment are accepted/protected. This roadmap documents the delivery sequence; it does not itself authorize source implementation or establish user acceptance.
 
 All project planning and tracking are local Markdown. This file is the milestone index; each task file owns its detailed scope, dependencies, status, and acceptance evidence. No external tracker is used.
