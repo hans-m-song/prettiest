@@ -12,6 +12,11 @@ import (
 )
 
 type cliCapability struct {
+	LSPDefinition      bool     `json:"lspDefinition"`
+	LSPReferences      bool     `json:"lspReferences"`
+	LSPCodeLens        bool     `json:"lspCodeLens"`
+	LSPHover           bool     `json:"lspHover"`
+	LSPSemanticTokens  bool     `json:"lspSemanticTokens"`
 	LSPDocumentSymbols bool     `json:"lspDocumentSymbols"`
 	LSPRangeFormat     bool     `json:"lspRangeFormat"`
 	LSPCompletion      bool     `json:"lspCompletion"`
@@ -46,7 +51,7 @@ func runCapabilities(args []string, stdout, stderr io.Writer) int {
 		formatterID, format := languages.ResolveCLIFormatting(id, "")
 		inspect := languages.SupportsInspection(id)
 		providers := lint.Providers(lint.Language(id))
-		completion := languages.SupportsCompletion(id, "") || id == "go" || id == "yaml" || id == "ansible"
+		completion := languages.SupportsCompletion(id, "") || languages.SupportsBufferMethod(id, "textDocument/completion")
 		if !format && !inspect && !completion && len(providers) == 0 {
 			return fail(stderr, fmt.Sprintf("unknown language %q", id))
 		}
@@ -55,6 +60,11 @@ func runCapabilities(args []string, stdout, stderr io.Writer) int {
 		}
 		_, editorFormat := languages.ResolveFormatting(id, "")
 		capabilities = append(capabilities, cliCapability{
+			LSPDefinition:      id == "terraform" || languages.SupportsBufferMethod(id, "textDocument/definition"),
+			LSPReferences:      id == "terraform" || languages.SupportsBufferMethod(id, "textDocument/references"),
+			LSPCodeLens:        id == "terraform" || languages.SupportsBufferMethod(id, "textDocument/codeLens"),
+			LSPHover:           id == "terraform" || languages.SupportsBufferMethod(id, "textDocument/hover"),
+			LSPSemanticTokens:  id == "terraform" || languages.SupportsBufferMethod(id, "textDocument/semanticTokens/full"),
 			LSPDocumentSymbols: languages.SupportsDocumentSymbols(id),
 			Language:           id, Format: format, FormatScope: formatterScopes[formatterID], LSPFormat: editorFormat,
 			LSPRangeFormat: languages.SupportsRangeFormatting(formatterID), LSPCompletion: completion,

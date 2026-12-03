@@ -1,0 +1,23 @@
+package languages
+
+// SupportsBufferMethod lists navigation features that use only the open
+// document. Terraform's module- and provider-aware requests have a separate path.
+func SupportsBufferMethod(id, method string) bool {
+	switch method {
+	case "textDocument/definition", "textDocument/references", "textDocument/codeLens":
+		switch id {
+		case "go", "yaml", "ansible", "html", "markdown", "python":
+			return true
+		}
+	case "textDocument/hover":
+		switch id {
+		case "go", "yaml", "ansible", "python", "toml":
+			return true
+		}
+	case "textDocument/completion":
+		return id == "go" || id == "yaml" || id == "ansible"
+	case "textDocument/semanticTokens/full":
+		return id == "go"
+	}
+	return false
+}

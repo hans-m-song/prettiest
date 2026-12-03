@@ -103,6 +103,8 @@ func (s *server) startNavigation() {
 					value, err = r.outline()
 				case r.snapshot != nil && r.message.method == "textDocument/semanticTokens/full":
 					value, err = r.goTokens()
+				case r.snapshot != nil && r.message.method == "textDocument/hover" && r.snapshot.LanguageID() == "toml":
+					value, err = r.tomlHover()
 				case r.snapshot != nil && r.message.method == "textDocument/hover":
 					if r.snapshot.LanguageID() == "go" {
 						value, err = r.goHover()
@@ -371,13 +373,7 @@ func (s *server) navigationRequest(m message) error {
 		return s.failure(m.id, invalidParams, "invalid navigation parameters")
 	}
 	d := s.documents[p.TextDocument.URI]
-	if d != nil && d.language == "go" && m.method == "textDocument/semanticTokens/full" {
-		return s.bufferNavigationRequest(m, d, textdoc.Position{}, false)
-	}
-	if d != nil && (d.language == "python" && m.method == "textDocument/hover" || (d.language == "go" || d.language == "yaml" || d.language == "ansible") && (m.method == "textDocument/hover" || m.method == "textDocument/completion")) {
-		return s.bufferNavigationRequest(m, d, *p.Position, false)
-	}
-	if d != nil && (d.language == "go" || d.language == "yaml" || d.language == "ansible" || d.language == "markdown" || d.language == "python" || d.language == "html") && (m.method == "textDocument/definition" || m.method == "textDocument/references" || m.method == "textDocument/codeLens") {
+	if d != nil && languages.SupportsBufferMethod(d.language, m.method) {
 		var position textdoc.Position
 		if p.Position != nil {
 			position = *p.Position

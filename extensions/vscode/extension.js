@@ -41,7 +41,7 @@ function uriFromProtocol(uri) {
 }
 
 const bufferCompletionLanguages = ["go", "yaml", "ansible"];
-const bufferHoverLanguages = [...bufferCompletionLanguages, "python"];
+const bufferHoverLanguages = [...bufferCompletionLanguages, "python", "toml"];
 const bufferNavigationLanguages = [...bufferCompletionLanguages, "html", "markdown", "python"];
 
 async function activate(context) {
