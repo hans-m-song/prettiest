@@ -9,10 +9,6 @@ import (
 	"unicode/utf8"
 
 	"prettiest/internal/lsp/textdoc"
-
-	ts "github.com/odvcencio/gotreesitter"
-	"github.com/odvcencio/gotreesitter/grammars/javascript"
-	"github.com/odvcencio/gotreesitter/grammars/typescript"
 )
 
 const (
@@ -111,38 +107,8 @@ func (r *navigationWork) scriptCompletions() (any, error) {
 }
 
 func analyzeScriptCompletion(ctx context.Context, source, language string) (*scriptBindingBuilder, error) {
-	if ctx == nil {
-		return nil, fmt.Errorf("script completion requires a context")
-	}
-	if err := ctx.Err(); err != nil {
-		return nil, err
-	}
-	if len(source) > maxOutlineSourceBytes {
-		return nil, fmt.Errorf("script completion source exceeds 4 MiB")
-	}
-	var grammar *ts.Language
-	switch language {
-	case "javascript", "javascriptreact", "jsx":
-		grammar = javascript.Language()
-	case "typescript":
-		grammar = typescript.Language()
-	default:
-		return nil, fmt.Errorf("unsupported script completion language %q", language)
-	}
-	tree, err := documentSyntaxTree(ctx, source, grammar)
-	if err != nil {
-		return nil, err
-	}
-	defer tree.Release()
-	root := tree.RootNode()
-	if root == nil || root.HasErrorOrMissing() {
-		return nil, nil
-	}
-	builder := &scriptBindingBuilder{ctx: ctx, source: source, grammar: grammar}
-	if err := builder.walk(root, newScriptBindingScope(nil, scriptProgramScope), nil, "", 0); err != nil {
-		return nil, err
-	}
-	if err := ctx.Err(); err != nil {
+	builder, valid, err := analyzeScriptBindings(ctx, source, language, "completion")
+	if err != nil || !valid {
 		return nil, err
 	}
 	return builder, nil

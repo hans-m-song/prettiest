@@ -64,41 +64,12 @@ type scriptBindingBuilder struct {
 }
 
 func buildScriptBindings(ctx context.Context, source, language string) (*documentBindings, error) {
-	if ctx == nil {
-		return nil, fmt.Errorf("script navigation requires a context")
-	}
-	if err := ctx.Err(); err != nil {
-		return nil, err
-	}
-	if len(source) > maxOutlineSourceBytes {
-		return nil, fmt.Errorf("script navigation source exceeds 4 MiB")
-	}
-	var grammar *ts.Language
-	switch language {
-	case "javascript", "javascriptreact", "jsx":
-		grammar = javascript.Language()
-	case "typescript":
-		grammar = typescript.Language()
-	default:
-		return nil, fmt.Errorf("unsupported script navigation language %q", language)
-	}
-	tree, err := documentSyntaxTree(ctx, source, grammar)
+	builder, valid, err := analyzeScriptBindings(ctx, source, language, "navigation")
 	if err != nil {
 		return nil, err
 	}
-	defer tree.Release()
-	root := tree.RootNode()
-	if root == nil || root.HasErrorOrMissing() {
+	if !valid {
 		return &documentBindings{}, nil
-	}
-
-	builder := scriptBindingBuilder{ctx: ctx, source: source, grammar: grammar}
-	rootScope := newScriptBindingScope(nil, scriptProgramScope)
-	if err := builder.walk(root, rootScope, nil, "", 0); err != nil {
-		return nil, err
-	}
-	if err := ctx.Err(); err != nil {
-		return nil, err
 	}
 
 	entries := make([]bindingOccurrence, 0, len(builder.declarations)+len(builder.uses))
@@ -138,6 +109,46 @@ func buildScriptBindings(ctx context.Context, source, language string) (*documen
 		return left.targetEnd < right.targetEnd
 	})
 	return &documentBindings{entries: entries, classes: scriptTokenClasses(builder.declarations)}, nil
+}
+
+func analyzeScriptBindings(ctx context.Context, source, language, mode string) (*scriptBindingBuilder, bool, error) {
+	if ctx == nil {
+		return nil, false, fmt.Errorf("script %s requires a context", mode)
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, false, err
+	}
+	if len(source) > maxOutlineSourceBytes {
+		return nil, false, fmt.Errorf("script %s source exceeds 4 MiB", mode)
+	}
+	var grammar *ts.Language
+	switch language {
+	case "javascript", "javascriptreact", "jsx":
+		grammar = javascript.Language()
+	case "typescript":
+		grammar = typescript.Language()
+	default:
+		return nil, false, fmt.Errorf("unsupported script %s language %q", mode, language)
+	}
+	tree, err := documentSyntaxTree(ctx, source, grammar)
+	if err != nil {
+		return nil, false, err
+	}
+	defer tree.Release()
+	root := tree.RootNode()
+	if root == nil || root.HasErrorOrMissing() {
+		return nil, false, nil
+	}
+
+	builder := &scriptBindingBuilder{ctx: ctx, source: source, grammar: grammar}
+	rootScope := newScriptBindingScope(nil, scriptProgramScope)
+	if err := builder.walk(root, rootScope, nil, "", 0); err != nil {
+		return nil, false, err
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, false, err
+	}
+	return builder, true, nil
 }
 
 func newScriptBindingScope(parent *scriptBindingScope, kind scriptScopeKind) *scriptBindingScope {
