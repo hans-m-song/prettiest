@@ -66,6 +66,8 @@ func (r *navigationWork) bufferNavigation(cache *documentBindingCache) (any, err
 			table, err = buildPythonBindings(r.ctx, r.snapshot.Text())
 		case "css":
 			table, err = buildCSSBindings(r.ctx, r.snapshot.Text())
+		case "javascript", "javascriptreact", "typescript":
+			table, err = buildScriptBindings(r.ctx, r.snapshot.Text(), r.snapshot.LanguageID())
 		case "json":
 			table, err = buildJSONBindings(r.ctx, r.snapshot.Text())
 		case "html":
