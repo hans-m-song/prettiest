@@ -66,6 +66,17 @@ func use() {
 	_ = value
 }
 
+`
+	definitions := buildGoDefinitionTestTable(t, source)
+	originOffset := goDefinitionTestOccurrence(source, "_ = value", 0) + len("_ = ")
+	origin, target, ok := definitions.lookup(originOffset)
+	wantOrigin := outlineSpan{Start: originOffset, End: originOffset + len("value")}
+	wantTarget := goDefinitionTestSpan(source, "value", 1)
+	if !ok || origin != wantOrigin || target != wantTarget {
+		t.Fatalf("goDefinition = (%+v, %+v, %t), want (%+v, %+v, true)", origin, target, ok, wantOrigin, wantTarget)
+	}
+}
+
 func TestGoDefinitionResolvesShadowedConstants(t *testing.T) {
 	const source = "package demo\n" +
 		"const value = 1\n" +
@@ -87,16 +98,6 @@ func TestGoDefinitionResolvesShadowedConstants(t *testing.T) {
 	}
 	if _, _, found := definitions.lookup(goDefinitionTestOccurrence(source, "true", 0)); found {
 		t.Error("predeclared true has no source declaration in the current buffer")
-	}
-}
-`
-	definitions := buildGoDefinitionTestTable(t, source)
-	originOffset := goDefinitionTestOccurrence(source, "_ = value", 0) + len("_ = ")
-	origin, target, ok := definitions.lookup(originOffset)
-	wantOrigin := outlineSpan{Start: originOffset, End: originOffset + len("value")}
-	wantTarget := goDefinitionTestSpan(source, "value", 1)
-	if !ok || origin != wantOrigin || target != wantTarget {
-		t.Fatalf("goDefinition = (%+v, %+v, %t), want (%+v, %+v, true)", origin, target, ok, wantOrigin, wantTarget)
 	}
 }
 
