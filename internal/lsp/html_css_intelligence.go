@@ -131,8 +131,12 @@ func htmlFragmentCompletionTree(ctx context.Context, source string, offset int) 
 	tree, err := documentSyntaxTree(ctx, source, grammar)
 	if err == nil {
 		active, err := findHTMLHrefCompletionContext(ctx, tree, source, offset)
-		if err != nil || active.found || active.base || offset != len(source) {
-			return tree, source, active, err == nil, err
+		if err != nil {
+			tree.Release()
+			return nil, "", htmlHrefCompletionContext{}, false, err
+		}
+		if active.found || active.base || offset != len(source) {
+			return tree, source, active, true, nil
 		}
 		tree.Release()
 	}

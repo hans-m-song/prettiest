@@ -2,6 +2,7 @@ package lsp
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 
@@ -142,6 +143,40 @@ func TestHTMLCSSHoverDeclinesAmbiguousTargets(t *testing.T) {
 	}
 	if hover := htmlCSSHoverTestMaybe(t, "css", cssSource, strings.LastIndex(cssSource, `--x`), cssBindings); hover != nil {
 		t.Fatalf("duplicate CSS variable returned hover: %+v", hover)
+	}
+}
+
+func TestHTMLCSSCompletionsHonorCancellationAndSourceLimits(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	doc, err := textdoc.New(context.Background(), "untitled:html-css-cancel.html", "html", `<a href="#">`, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	work := navigationWork{ctx: ctx, snapshot: doc, offset: 10}
+	if _, err := work.htmlFragmentCompletion(); !errors.Is(err, context.Canceled) {
+		t.Fatalf("cancelled HTML completion error = %v, want context cancellation", err)
+	}
+	if _, err := work.cssVariableCompletion(); !errors.Is(err, context.Canceled) {
+		t.Fatalf("cancelled CSS completion error = %v, want context cancellation", err)
+	}
+
+	large := strings.Repeat(" ", maxOutlineSourceBytes+1)
+	for _, language := range []string{"html", "css"} {
+		doc, err := textdoc.New(context.Background(), "untitled:html-css-large."+language, language, large, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		work := navigationWork{ctx: context.Background(), snapshot: doc}
+		var build func() (any, error)
+		if language == "html" {
+			build = work.htmlFragmentCompletion
+		} else {
+			build = work.cssVariableCompletion
+		}
+		if _, err := build(); err == nil || !strings.Contains(err.Error(), "4 MiB") {
+			t.Errorf("%s oversized completion error = %v, want the 4 MiB limit", language, err)
+		}
 	}
 }
 
