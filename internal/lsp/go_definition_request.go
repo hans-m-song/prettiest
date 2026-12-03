@@ -62,6 +62,8 @@ func (r *navigationWork) bufferNavigation(cache *documentBindingCache) (any, err
 			table, err = buildGoDefinitions(r.ctx, r.snapshot.Text())
 		case "markdown":
 			table, err = buildMarkdownBindings(r.ctx, r.snapshot.Text())
+		case "python":
+			table, err = buildPythonBindings(r.ctx, r.snapshot.Text())
 		case "html":
 			table, err = buildHTMLBindings(r.ctx, r.snapshot.Text())
 		case "yaml", "ansible":
@@ -77,6 +79,9 @@ func (r *navigationWork) bufferNavigation(cache *documentBindingCache) (any, err
 		}
 	}
 	if r.message.method == "textDocument/hover" {
+		if r.snapshot.LanguageID() == "python" {
+			return r.pythonHover(table)
+		}
 		return r.yamlAliasHover(table)
 	}
 	if r.message.method == "textDocument/codeLens" {

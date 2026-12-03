@@ -41,7 +41,8 @@ function uriFromProtocol(uri) {
 }
 
 const bufferCompletionLanguages = ["go", "yaml", "ansible"];
-const bufferNavigationLanguages = [...bufferCompletionLanguages, "html", "markdown"];
+const bufferHoverLanguages = [...bufferCompletionLanguages, "python"];
+const bufferNavigationLanguages = [...bufferCompletionLanguages, "html", "markdown", "python"];
 
 async function activate(context) {
   const outputChannel = vscode.window.createOutputChannel("Prettiest");
@@ -133,7 +134,7 @@ async function activate(context) {
           return next(document, position, context, token);
         },
         async provideHover(document, position, token, next) {
-          if (bufferCompletionLanguages.includes(document.languageId)) return token?.isCancellationRequested ? null : next(document, position, token);
+          if (bufferHoverLanguages.includes(document.languageId)) return token?.isCancellationRequested ? null : next(document, position, token);
           if (!(await ensureNavigationReady(document.uri, token))) return null;
           return next(document, position, token);
         },
@@ -189,7 +190,7 @@ async function activate(context) {
           [...completionAndHover, { language: "terraform-vars", scheme: "file" },
             ...(mirror ? [{ language: "terraform-vars", scheme: "vscode-remote", pattern: "**/*.tfvars" }] : [])]],
         ["documentSymbol", capabilities.documentSymbolProvider, languageSelector(context.extension.packageJSON.prettiestOutlineLanguages || ["terraform", "go", "json"], !!mirror)],
-        ["hover", capabilities.hoverProvider, completionAndHover],
+        ["hover", capabilities.hoverProvider, [...terraform, ...languageSelector(bufferHoverLanguages, false)]],
         ["semanticTokens", capabilities.semanticTokensProvider, [...terraform, ...languageSelector(["go"], false)]],
         ["definition", capabilities.definitionProvider, definitionsAndReferences],
         ["references", capabilities.referencesProvider, definitionsAndReferences],
