@@ -70,6 +70,8 @@ func (r *navigationWork) bufferNavigation(cache *documentBindingCache) (any, err
 			table, err = buildScriptBindings(r.ctx, r.snapshot.Text(), r.snapshot.LanguageID())
 		case "json":
 			table, err = buildJSONBindings(r.ctx, r.snapshot.Text())
+		case "swift":
+			table, err = buildSwiftBindings(r.ctx, r.snapshot.Text())
 		case "toml":
 			table, err = buildTOMLBindings(r.ctx, r.snapshot.Text())
 		case "html":
@@ -87,6 +89,9 @@ func (r *navigationWork) bufferNavigation(cache *documentBindingCache) (any, err
 		}
 	}
 	if r.message.method == "textDocument/semanticTokens/full" {
+		if r.snapshot.LanguageID() == "swift" {
+			return r.swiftTokens(table)
+		}
 		return r.bindingTokens(table)
 	}
 	if r.message.method == "textDocument/hover" {
@@ -95,6 +100,8 @@ func (r *navigationWork) bufferNavigation(cache *documentBindingCache) (any, err
 			return r.htmlCSSHover(table)
 		case "json":
 			return r.jsonSchemaHover(table)
+		case "swift":
+			return r.swiftHover(table)
 		case "markdown":
 			return r.markdownHeadingHover(table)
 		case "python":

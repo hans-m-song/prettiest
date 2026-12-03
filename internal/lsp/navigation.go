@@ -129,6 +129,8 @@ func (s *server) startNavigation() {
 						value, err = r.cssVariableCompletion()
 					case "javascript", "javascriptreact", "typescript":
 						value, err = r.scriptCompletions()
+					case "swift":
+						value, err = r.swiftCompletions()
 					case "markdown":
 						value, err = r.markdownCompletions()
 					case "yaml", "ansible":

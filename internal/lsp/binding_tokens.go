@@ -29,7 +29,7 @@ func (r *navigationWork) bindingTokens(b *documentBindings) (any, error) {
 		} // Preserve heading styling.
 		start, end := int(row.originStart), int(row.originEnd)
 		switch r.snapshot.LanguageID() {
-		case "python", "javascript", "javascriptreact", "typescript":
+		case "swift", "python", "javascript", "javascriptreact", "typescript":
 			kind = b.tokenClassAt(row.targetStart)
 		}
 		if r.snapshot.LanguageID() == "json" {
