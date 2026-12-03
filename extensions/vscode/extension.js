@@ -140,6 +140,9 @@ async function activate(context) {
           return next(document, position, token);
         },
         async provideReferences(document, position, options, token, next) {
+          if (document.languageId === "go") {
+            return token?.isCancellationRequested ? null : next(document, position, options, token);
+          }
           if (!(await ensureNavigationReady(document.uri, token))) return null;
           return next(document, position, options, token);
         },
@@ -170,6 +173,7 @@ async function activate(context) {
     fillClientCapabilities() {},
     initialize(capabilities) {
       const terraform = remoteFeatureSelector;
+      const definitionsAndReferences = [...terraform, ...languageSelector(["go"], false)];
       const providers = [
         ["rangeFormatting", capabilities.documentRangeFormattingProvider,
           languageSelector(context.extension.packageJSON.prettiestRangeLanguages || ["json"], !!mirror)],
@@ -179,8 +183,8 @@ async function activate(context) {
         ["documentSymbol", capabilities.documentSymbolProvider, languageSelector(["terraform", "go", "json"], !!mirror)],
         ["hover", capabilities.hoverProvider, terraform],
         ["semanticTokens", capabilities.semanticTokensProvider, terraform],
-        ["definition", capabilities.definitionProvider, [...terraform, ...languageSelector(["go"], false)]],
-        ["references", capabilities.referencesProvider, terraform],
+        ["definition", capabilities.definitionProvider, definitionsAndReferences],
+        ["references", capabilities.referencesProvider, definitionsAndReferences],
         ["codeLens", capabilities.codeLensProvider, terraform],
       ];
       for (const [method, supported, documentSelector] of providers) {

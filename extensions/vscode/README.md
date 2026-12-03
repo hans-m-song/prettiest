@@ -21,7 +21,7 @@ Python syntax errors and bare `except` findings appear in **Problems** as you ed
 
 Go files and untitled Go documents support **Go to Symbol in Editor** and Outline. The server reads the open source, including unsaved edits. It lists declarations and nested type members. With both Prettiest and gopls providing document symbols, VS Code can display entries from both providers.
 
-Use **Go to Definition** (F12) on a variable, constant, type, function, field or method declared in the open Go file. Imports and declarations in sibling files require package-aware navigation.
+Use **Go to Definition** (F12) on a variable, constant, type, function, field or method declared in the open Go file. **Find All References** lists uses in the same open file, respecting shadowed names and unsaved changes. Imports, definitions and uses in sibling files require package-aware navigation.
 
 ## Terraform Outline
 

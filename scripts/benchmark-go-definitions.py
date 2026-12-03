@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare same-file Go definition targets and stdio latency with gopls.
+"""Compare same-file Go definitions or references and stdio latency with gopls.
 
 The two repository fixtures are copied into a temporary module. The net/http
 fixture is opened from the chosen toolchain so gopls can load its real package.
@@ -46,10 +46,29 @@ PROBES = {
         ("stripHostPort(r.Host)", "stripHostPort"),
     ),
 }
+# These bindings are lexical locals. gopls's complete reference set therefore
+# fits within the one document that Prettiest examines.
+REFERENCE_PROBES = {
+    "syntax": (
+        ("id := children[index].Node", "children"),
+        ("child := t.nodes[id]", "id"),
+        ("return id, child.Named", "child"),
+    ),
+    "textdoc": (
+        ("appendString(ctx, meter, &builder, text[:start])", "builder"),
+        ("appendString(ctx, meter, &builder, change.Text)", "change"),
+        ("end > len(value)", "value"),
+    ),
+    "net-http": (
+        ("host = stripHostPort(r.Host)", "host"),
+        ("path = cleanPath(path)", "path"),
+        ('Error(w, "404 page not found"', "w"),
+    ),
+}
 
 
 def position(source: str, anchor: str, word: str) -> dict[str, int]:
-    offset = source.index(anchor) + anchor.index(word) + 1
+    offset = source.index(anchor) + anchor.index(word) + min(1, len(word) - 1)
     prefix = source[:offset]
     column = len(prefix.rsplit("\n", 1)[-1].encode("utf-16-le")) // 2
     return {"line": prefix.count("\n"), "character": column}
@@ -67,6 +86,19 @@ def target(raw: Any) -> dict[str, Any]:
     return {"uri": uri, "range": list(selection)}
 
 
+def reference_targets(raw: Any) -> list[dict[str, Any]]:
+    if not isinstance(raw, list) or not raw:
+        raise BenchmarkError(f"expected reference locations, got {raw!r}")
+    return sorted((target(item) for item in raw), key=lambda item: (item["uri"], item["range"]))
+
+
+def shifted_target(item: dict[str, Any], uri: str) -> dict[str, Any]:
+    if item["uri"] != uri:
+        raise BenchmarkError(f"probe resolved outside its document: {item!r}")
+    first_line, first_column, last_line, last_column = item["range"]
+    return {"uri": uri, "range": [first_line + 1, first_column, last_line + 1, last_column]}
+
+
 def elapsed(start: int) -> float:
     return (time.perf_counter_ns() - start) / 1_000_000
 
@@ -77,7 +109,10 @@ def run_trial(job: dict[str, Any]) -> dict[str, Any]:
     uri = fixture.as_uri()
     root = Path(job["workspace"])
     root_uri = root.as_uri()
-    probes = [position(source, *probe) for probe in PROBES[job["label"]]]
+    operation = job.get("operation", "definition")
+    find_references = operation == "references"
+    probes_by_fixture = REFERENCE_PROBES if find_references else PROBES
+    probes = [position(source, *probe) for probe in probes_by_fixture[job["label"]]]
 
     started = time.perf_counter_ns()
     proc = subprocess.Popen(
@@ -95,16 +130,18 @@ def run_trial(job: dict[str, Any]) -> dict[str, Any]:
             },
         })
         startup = elapsed(started)
-        if not initialization["result"]["capabilities"].get("definitionProvider"):
-            raise BenchmarkError("server did not advertise Go definition support")
+        if not initialization["result"]["capabilities"].get(operation + "Provider"):
+            raise BenchmarkError(f"server did not advertise Go {operation} support")
         client.notify("initialized", {})
 
-        def lookup(index: int, shift: int = 0) -> dict[str, Any]:
+        def lookup(index: int, shift: int = 0) -> Any:
             point = probes[index].copy()
             point["line"] += shift
-            return target(client.request("textDocument/definition", {
-                "textDocument": {"uri": uri}, "position": point,
-            })["result"])
+            params: dict[str, Any] = {"textDocument": {"uri": uri}, "position": point}
+            if find_references:
+                params["context"] = {"includeDeclaration": True}
+            raw = client.request("textDocument/" + operation, params)["result"]
+            return reference_targets(raw) if find_references else target(raw)
 
         started = time.perf_counter_ns()
         client.notify("textDocument/didOpen", {"textDocument": {
@@ -136,9 +173,11 @@ def run_trial(job: dict[str, Any]) -> dict[str, Any]:
         changed = elapsed(started)
         edited += [lookup(index, 1) for index in range(1, len(probes))]
         for before, after in zip(initial, edited):
-            old_range = before["range"]
-            expected_range = [old_range[0] + 1, old_range[1], old_range[2] + 1, old_range[3]]
-            if before["uri"] != uri or after != {"uri": uri, "range": expected_range}:
+            expected = (
+                [shifted_target(item, uri) for item in before]
+                if find_references else shifted_target(before, uri)
+            )
+            if after != expected:
                 raise BenchmarkError(f"same-file target failed to follow the edit: {before!r}, {after!r}")
 
         client.request("shutdown", {})
@@ -207,6 +246,7 @@ def main() -> int:
     parser.add_argument("--go-cache", type=Path, help="optional reusable Go build cache")
     parser.add_argument("--scratch-dir", type=Path, help="parent directory for temporary module and caches")
     parser.add_argument("--fixture", action="append", choices=PROBES, help="repeat to select fixtures (default: all)")
+    parser.add_argument("--operation", choices=("definition", "references"), default="definition")
     parser.add_argument("--sessions", type=int, default=5)
     parser.add_argument("--iterations", type=int, default=25)
     parser.add_argument("--timeout", type=float, default=40)
@@ -251,7 +291,7 @@ def main() -> int:
                     job = {
                         "label": label, "fixture": str(fixture), "workspace": str(root),
                         "command": command, "env": env, "timeout": args.timeout,
-                        "iterations": args.iterations,
+                        "iterations": args.iterations, "operation": args.operation,
                     }
                     process = subprocess.run(
                         [sys.executable, str(HERE), "--worker"], input=json.dumps(job),
@@ -265,6 +305,7 @@ def main() -> int:
             mismatched |= not matches
             print(json.dumps({
                 "fixture": label, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
+                "operation": args.operation,
                 "source": str(fixture), "versions": versions,
                 "sessions": args.sessions, "warm_requests_per_session": args.iterations,
                 "matched_initial_and_edited_targets": matches, "results": summary,

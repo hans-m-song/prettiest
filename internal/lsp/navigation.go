@@ -101,8 +101,8 @@ func (s *server) startNavigation() {
 				switch {
 				case r.message.method == "textDocument/documentSymbol":
 					value, err = r.outline()
-				case r.message.method == "textDocument/definition" && r.snapshot != nil:
-					value, err = r.goDefinition(&goDefinitions)
+				case r.snapshot != nil && (r.message.method == "textDocument/definition" || r.message.method == "textDocument/references"):
+					value, err = r.goNavigation(&goDefinitions)
 				case r.message.method == "textDocument/semanticTokens/full":
 					value, err = r.semanticTokens()
 				case r.message.method == "textDocument/completion":
@@ -357,8 +357,8 @@ func (s *server) navigationRequest(m message) error {
 		return s.failure(m.id, invalidParams, "invalid navigation parameters")
 	}
 	d := s.documents[p.TextDocument.URI]
-	if m.method == "textDocument/definition" && d != nil && d.language == "go" {
-		return s.goDefinitionRequest(m, d, *p.Position)
+	if d != nil && d.language == "go" && (m.method == "textDocument/definition" || m.method == "textDocument/references") {
+		return s.goNavigationRequest(m, d, *p.Position, p.Context.IncludeDeclaration)
 	}
 	file := localFilePath(p.TextDocument.URI)
 	extension := filepath.Ext(file)

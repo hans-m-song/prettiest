@@ -33,7 +33,7 @@ For every language, record applicable capabilities individually: formatting, liv
 | --- | --- | --- | --- | --- | --- | --- |
 | Terraform source | Document | Yes | Module-aware | Yes | Yes | Yes |
 | Terraform variables | Document | Open | Open | Scoped completion | Open | Open |
-| Go | Document | Yes | Same file | Open | Open | Open |
+| Go | Document | Yes | Same file | Open | Same-file references, counts open | Open |
 | JSON | Document and range | Yes, bounded | Open | Open, including JSON Schema | Open | Open |
 | TypeScript | Scoped document and range | Open | Open | Open | Open | Open |
 | Python, YAML, Ansible, TOML, Markdown, HTML, CSS, JSX, Swift | Language-specific document formatter | Open | Open | Open | Open | Open |
@@ -48,3 +48,4 @@ The protocol reference for this sprint is the Terraform editing experience liste
 - Go document symbols matched all 385 declarations in the measured gopls fixture, including unsaved edits. [Comparison and resource measurements](../../verification/go-outline-parity.md)
 - JSON document symbols matched the upstream on two lockfiles in both protocol response shapes before and after unsaved edits. The npm lockfile exceeded the response budget. [Comparison and remaining gaps](../../verification/json-outline-parity.md)
 - Go to Definition resolves same-file declarations for local and untitled Go buffers. All nine measured targets matched gopls before and after an unsaved edit. Package and imported declarations remain open. [Verification](../../verification/go-definition-parity.md)
+- Go Find References matched all 52 locations for nine function-local targets before and after unsaved edits. Package-level reference completeness and counts remain open. [Comparison](../../verification/go-references-parity.md)
