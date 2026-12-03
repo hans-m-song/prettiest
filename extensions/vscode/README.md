@@ -37,6 +37,8 @@ Use **Go to Symbol in Editor** (⌘⇧O on macOS) or open **Outline** in Explore
 
 ## Terraform completion
 
+In the first quoted label of a `resource` or `data` declaration, type a prefix such as `aws_iam_` or press **Ctrl+Space** to list matching types from the selected provider schemas. Choosing a type replaces the first label’s text and preserves the instance name.
+
 Press **Ctrl+Space** on a blank argument line, or start typing a name. In a module call with a local source, suggestions include child-module variables from the workspace and show their type and description. In a resource or data source, suggestions draw on the project’s cached provider schemas and include configurable attributes and nested blocks. Terraform meta-arguments depend on the containing block. Required inputs sort first, and selecting a block inserts a snippet.
 
 Inside a `variable` block, try **Ctrl+Space** after the type declaration to insert `description`, `nullable`, or a `validation` block. Inside an `output`, the same shortcut offers `value`, `depends_on`, and other output fields. Core block completions use the module’s `required_version` when it matches a supported release, with Terraform 1.15.8 as the default.
@@ -85,7 +87,7 @@ Install the Darwin ARM64 VSIX locally in desktop VS Code on your Apple Silicon M
 
 Opening a Terraform file in a trusted SSH workspace starts a background scan. The scan reads eligible `.tf` files and module dependency lockfiles through VS Code’s SSH connection into a temporary local directory. VS Code file watcher events update the local copy. If watcher exclusions suppress an external edit, navigation can stay stale. Reload the window to rebuild the copy. Definitions, Cmd-hover and reference counts use the remote workspace, including unsaved edits; selecting a result opens its remote URI. Restricted Mode uses open documents only. Remote Terraform formatting uses the open buffer, and **Prettiest: Lint Saved File** checks the saved `.tf` or `.tfvars` file. Project-tool linting over SSH is outside this version’s scope.
 
-While the mirror is updating, completion uses open Terraform buffers in the same workspace. Built-ins and visible declarations can appear immediately. Suggestions that need unopened modules or provider metadata become available on subsequent completion requests after indexing.
+While the mirror is updating, completion uses open Terraform buffers in the same workspace. Built-ins and visible declarations can appear immediately. Published provider schemas can supply type names while the mirror is still indexing. Suggestions that need unopened module files become available on subsequent completion requests after indexing.
 
 Run **Prettiest: Show Output** to see startup, SSH scan activity, slow completions and failures. Set `"prettiest.trace.server": "messages"` in VS Code Settings to see protocol method names, response timings and completion result counts in that channel. Completion lines identify the `buffer` or `ready` path. Message tracing omits document text and suggestion payloads.
 

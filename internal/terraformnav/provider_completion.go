@@ -9,6 +9,9 @@ import (
 
 // NeedsProviderSchema reports whether the site can use cached provider fields.
 func (site *ArgumentCompletionSite) NeedsProviderSchema() bool {
+	if site.IsTypeLabel() {
+		return true
+	}
 	target, _ := site.providerSite()
 	return target != nil
 }

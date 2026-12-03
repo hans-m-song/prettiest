@@ -450,7 +450,10 @@ func (s *server) navigationRequest(m message) error {
 		r.root = ""
 		r.bufferOnly = true
 		r.reuseSnapshot = false
-	} else if m.method == "textDocument/hover" || completing {
+	}
+	// The extension's published schema cache is independent of the SSH source
+	// mirror. schemaFor checks workspace trust before selecting a binding.
+	if m.method == "textDocument/hover" || completing {
 		r.schema = s.navigation.schemaFor(file)
 	}
 	r.documents[file] = d.document

@@ -2,7 +2,7 @@
   "name": "prettiest",
   "displayName": "Prettiest",
   "description": "Format documents, see live diagnostics, and lint saved files with Prettiest.",
-  "version": "0.0.26",
+  "version": "0.0.27",
   "publisher": "prettiest-local",
   "license": "Apache-2.0",
   "engines": {

@@ -1,6 +1,7 @@
 package lsp
 
 import (
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -42,7 +43,21 @@ func (r *navigationWork) completions(idx *terraformnav.Index) (any, error) {
 		return result, nil
 	}
 	source := doc.Text()
-	span, candidates := r.argumentSite.Candidates(idx, r.file, r.providerCatalog)
+	var span terraformnav.Span
+	var candidates []terraformnav.Candidate
+	if r.argumentSite.IsTypeLabel() {
+		var installed []string
+		for _, binding := range append(slices.Clone(r.schema.callers), r.schema.direct) {
+			if binding != nil {
+				for address := range binding.wanted {
+					installed = append(installed, address)
+				}
+			}
+		}
+		span, candidates = r.argumentSite.TypeLabelCandidates(idx, r.file, installed, r.providerCatalog)
+	} else {
+		span, candidates = r.argumentSite.Candidates(idx, r.file, r.providerCatalog)
+	}
 	if len(candidates) == 0 {
 		return result, r.ctx.Err()
 	}
@@ -67,7 +82,9 @@ func (r *navigationWork) completions(idx *terraformnav.Index) (any, error) {
 			return nil, err
 		}
 		kind := 10 // CompletionItemKind.Property
-		if candidate.Block {
+		if r.argumentSite.IsTypeLabel() {
+			kind = 7 // CompletionItemKind.Class
+		} else if candidate.Block {
 			kind = 15 // CompletionItemKind.Snippet
 		}
 		text, format := candidate.Name, 1

@@ -33,6 +33,7 @@ const (
 
 // ArgumentCompletionSite is a Terraform argument or block-name location.
 type ArgumentCompletionSite struct {
+	typeLabel string
 	span      Span
 	prefix    string
 	source    string
@@ -57,6 +58,9 @@ func ArgumentCompletionAt(file, source string, offset int) *ArgumentCompletionSi
 	}
 
 	tokens, _ := hclsyntax.LexConfig([]byte(source), file, hcl.Pos{Line: 1, Column: 1})
+	if site := declarationTypeLabel(file, source, tokens, offset); site != nil {
+		return site
+	}
 	span, prefix, ok := argumentReplacement(tokens, source, offset)
 	if !ok {
 		return nil
@@ -322,7 +326,7 @@ func (site *ArgumentCompletionSite) NeedsChildModule() bool {
 
 // NameOnly reports whether the key already has a value or a block header.
 func (site *ArgumentCompletionSite) NameOnly() bool {
-	return site != nil && site.form != newArgument
+	return site != nil && (site.form != newArgument || site.IsTypeLabel())
 }
 
 // Candidates returns matching argument and block suggestions for this site.

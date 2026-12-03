@@ -213,7 +213,9 @@ func (r *navigationWork) providerCatalog(provider, constraint string) (*terrafor
 		}
 		for _, b := range options {
 			if b.canExport {
-				r.schemaUse = providerUse{b, provider, version, true}
+				if !r.bufferOnly {
+					r.schemaUse = providerUse{b, provider, version, true}
+				}
 				return nil, version
 			}
 		}

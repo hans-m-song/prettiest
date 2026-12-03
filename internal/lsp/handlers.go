@@ -85,7 +85,7 @@ func (s *server) receive(in input) (bool, int, error) {
 		return false, 0, s.reply(m.id, map[string]any{
 			"capabilities": map[string]any{"positionEncoding": "utf-16", "textDocumentSync": map[string]any{"openClose": true, "change": 2}, "documentFormattingProvider": true, "documentRangeFormattingProvider": true,
 				"hoverProvider":      true,
-				"completionProvider": map[string]any{"triggerCharacters": []string{"."}},
+				"completionProvider": map[string]any{"triggerCharacters": []string{".", "\"", "_"}},
 				"semanticTokensProvider": map[string]any{
 					"legend": map[string]any{"tokenTypes": editorTokenTypes, "tokenModifiers": []string{"declaration", "readonly"}},
 					"full":   true,

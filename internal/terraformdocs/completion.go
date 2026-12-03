@@ -5,6 +5,26 @@ import (
 	"strings"
 )
 
+// MatchingTypeNames reads the name index without decoding individual schemas.
+func (catalog *Catalog) MatchingTypeNames(provider, kind, prefix string) []string {
+	if catalog == nil {
+		return nil
+	}
+	group := "resource_schemas"
+	if kind == "data" {
+		group = "data_source_schemas"
+	} else if kind != "resource" {
+		return nil
+	}
+	var names []string
+	for name := range catalog.providers[normalizeProviderAddress(provider)].types[group] {
+		if strings.HasPrefix(name, prefix) {
+			names = append(names, name)
+		}
+	}
+	return names
+}
+
 // SchemaCandidate describes a configurable provider argument or nested block
 // at one schema path.
 type SchemaCandidate struct {
