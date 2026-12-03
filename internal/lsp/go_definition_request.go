@@ -83,6 +83,9 @@ func (r *navigationWork) bufferNavigation(cache *documentBindingCache) (any, err
 		}
 	}
 	if r.message.method == "textDocument/hover" {
+		if r.snapshot.LanguageID() == "json" {
+			return r.jsonSchemaHover(table)
+		}
 		if r.snapshot.LanguageID() == "python" {
 			return r.pythonHover(table)
 		}

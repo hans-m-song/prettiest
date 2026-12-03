@@ -28,7 +28,8 @@ type bindingOccurrence struct {
 // documentBindings is immutable after construction and stores only compact byte
 // spans. It retains no source, AST, package, or go/types state.
 type documentBindings struct {
-	entries []bindingOccurrence
+	entries    []bindingOccurrence
+	schemaDocs []jsonSchemaAnnotations
 }
 
 type goDefinitionImportDenied struct{}
@@ -186,7 +187,7 @@ func (definitions *documentBindings) retainedBytes() int64 {
 	if definitions == nil {
 		return 0
 	}
-	return int64(unsafe.Sizeof(*definitions)) + int64(cap(definitions.entries))*int64(unsafe.Sizeof(bindingOccurrence{}))
+	return int64(unsafe.Sizeof(*definitions)) + int64(cap(definitions.entries))*int64(unsafe.Sizeof(bindingOccurrence{})) + int64(cap(definitions.schemaDocs))*int64(unsafe.Sizeof(jsonSchemaAnnotations{}))
 }
 
 func goDefinitionObject(object types.Object) bool {

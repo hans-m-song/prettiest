@@ -97,6 +97,7 @@ func buildJSONBindings(ctx context.Context, source string) (*documentBindings, e
 
 	rows := make([]bindingOccurrence, 0, min(len(builder.references)*2, maxJSONBindingRows))
 	declarations := make(map[outlineSpan]struct{})
+	var docs []jsonSchemaAnnotations
 	for index, reference := range builder.references {
 		if index&255 == 0 {
 			if err := ctx.Err(); err != nil {
@@ -133,6 +134,9 @@ func buildJSONBindings(ctx context.Context, source string) (*documentBindings, e
 				targetStart: int32(target.Start), targetEnd: int32(target.End),
 			})
 			declarations[target] = struct{}{}
+			if doc := builder.annotations(targetID, target); doc.title.End > 0 || doc.valueType.End > 0 || doc.description.End > 0 {
+				docs = append(docs, doc)
+			}
 		}
 		if len(rows) >= maxJSONBindingRows {
 			return nil, fmt.Errorf("JSON navigation exceeds %d binding rows", maxJSONBindingRows)
@@ -147,7 +151,8 @@ func buildJSONBindings(ctx context.Context, source string) (*documentBindings, e
 	}
 	slices.SortFunc(rows, compareJSONBindingOccurrence)
 	rows = deduplicateJSONBindings(rows)
-	return &documentBindings{entries: rows}, nil
+	slices.SortFunc(docs, func(a, b jsonSchemaAnnotations) int { return int(a.target - b.target) })
+	return &documentBindings{entries: rows, schemaDocs: docs}, nil
 }
 
 func (b *jsonBindingBuilder) schemaRootTarget(object *jsonBindingObject) (outlineSpan, bool) {
