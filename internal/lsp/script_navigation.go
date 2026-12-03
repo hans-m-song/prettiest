@@ -44,7 +44,8 @@ type scriptBinding struct {
 }
 
 type scriptBindingDeclaration struct {
-	span outlineSpan
+	tokenKind uint8
+	span      outlineSpan
 }
 
 type scriptBindingUse struct {
@@ -136,7 +137,7 @@ func buildScriptBindings(ctx context.Context, source, language string) (*documen
 		}
 		return left.targetEnd < right.targetEnd
 	})
-	return &documentBindings{entries: entries}, nil
+	return &documentBindings{entries: entries, classes: scriptTokenClasses(builder.declarations)}, nil
 }
 
 func newScriptBindingScope(parent *scriptBindingScope, kind scriptScopeKind) *scriptBindingScope {
@@ -404,7 +405,7 @@ func (b *scriptBindingBuilder) declareName(scope *scriptBindingScope, node *ts.N
 	if namespace&scriptTypeNamespace != 0 {
 		registerScriptBinding(scope.types, name, binding)
 	}
-	b.declarations = append(b.declarations, scriptBindingDeclaration{span: span})
+	b.declarations = append(b.declarations, scriptBindingDeclaration{span: span, tokenKind: scriptTokenClass(node, b.grammar)})
 	return binding
 }
 

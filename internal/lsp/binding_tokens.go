@@ -23,7 +23,8 @@ func (r *navigationWork) bindingTokens(b *documentBindings) (any, error) {
 			}
 		}
 		start, end := int(row.originStart), int(row.originEnd)
-		if r.snapshot.LanguageID() == "python" {
+		switch r.snapshot.LanguageID() {
+		case "python", "javascript", "javascriptreact", "typescript":
 			kind = b.tokenClassAt(row.targetStart)
 		}
 		if r.snapshot.LanguageID() == "json" {

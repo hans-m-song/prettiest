@@ -7,7 +7,7 @@ import (
 
 // Keep Terraform's existing legend index stable for clients using its custom
 // address token. The remaining entries are standard protocol classifications.
-var editorTokenTypes = []string{"terraformAddress", "namespace", "type", "typeParameter", "interface", "struct", "function", "method", "variable", "property", "label", "class", "parameter"}
+var editorTokenTypes = []string{"terraformAddress", "namespace", "type", "typeParameter", "interface", "struct", "function", "method", "variable", "property", "label", "class", "parameter", "enum"}
 
 func (r *navigationWork) goTokens() (any, error) {
 	source := r.snapshot.Text()
