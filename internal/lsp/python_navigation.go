@@ -36,13 +36,15 @@ const (
 )
 
 type pythonBindingScope struct {
-	kind     pythonBindingScopeKind
-	parent   *pythonBindingScope
-	bindings map[string]*pythonLexicalBinding
-	blocked  map[string]struct{}
-	globals  map[string]struct{}
-	nonlocal map[string]struct{}
-	wildcard bool
+	kind         pythonBindingScopeKind
+	parent       *pythonBindingScope
+	bindings     map[string]*pythonLexicalBinding
+	blocked      map[string]struct{}
+	globals      map[string]struct{}
+	nonlocal     map[string]struct{}
+	deletes      map[string]struct{}
+	genericNames map[string]struct{}
+	wildcard     bool
 }
 
 type pythonLexicalBinding struct {
@@ -129,7 +131,7 @@ func buildPythonBindings(ctx context.Context, source string) (*documentBindings,
 				return nil, err
 			}
 		}
-		if site.member {
+		if site.member && !site.scope.hasDirective(site.name) {
 			if err := appendRow(site.span, site.span); err != nil {
 				return nil, err
 			}
@@ -183,10 +185,12 @@ func buildPythonBindings(ctx context.Context, source string) (*documentBindings,
 func (b *pythonBindingBuilder) newScope(kind pythonBindingScopeKind, parent *pythonBindingScope) *pythonBindingScope {
 	return &pythonBindingScope{
 		kind: kind, parent: parent,
-		bindings: make(map[string]*pythonLexicalBinding),
-		blocked:  make(map[string]struct{}),
-		globals:  make(map[string]struct{}),
-		nonlocal: make(map[string]struct{}),
+		bindings:     make(map[string]*pythonLexicalBinding),
+		blocked:      make(map[string]struct{}),
+		globals:      make(map[string]struct{}),
+		nonlocal:     make(map[string]struct{}),
+		deletes:      make(map[string]struct{}),
+		genericNames: make(map[string]struct{}),
 	}
 }
 
@@ -247,9 +251,7 @@ func (b *pythonBindingBuilder) visit(node *gotreesitter.Node, scope *pythonBindi
 	case "assignment", "augmented_assignment":
 		return b.visitAssignment(node, scope, depth)
 	case "type_alias_statement":
-		name := node.ChildByFieldName("name", b.language)
-		b.addBinding(scope, name, pythonBindingDefinition)
-		return b.visitNamedChildrenExcept(node, scope, depth, name)
+		return b.visitTypeAlias(node, scope, depth)
 	case "for_statement":
 		b.bindingTarget(scope, node.ChildByFieldName("left", b.language), pythonBindingAssignment)
 		return b.visitNamedChildren(node, scope, depth)
@@ -270,7 +272,7 @@ func (b *pythonBindingBuilder) visit(node *gotreesitter.Node, scope *pythonBindi
 		for i := 0; i < node.ChildCount(); i++ {
 			child := node.Child(i)
 			if child != nil && child.IsNamed() {
-				b.bindingTarget(scope, child, pythonBindingAssignment)
+				b.deleteTarget(scope, child)
 			}
 		}
 		return b.visitNamedChildren(node, scope, depth)
@@ -311,9 +313,25 @@ func (b *pythonBindingBuilder) visitFunction(node *gotreesitter.Node, parent *py
 		bodyParent = bodyParent.parent
 	}
 	function := b.newScope(pythonBindingFunctionScope, bodyParent)
+	signature := parent
+	if parent != nil && parent.kind == pythonBindingClassScope {
+		for genericName := range parent.genericNames {
+			function.blocked[genericName] = struct{}{}
+		}
+	}
+	typeParameters := pythonTypeParameters(node, b.language)
+	if len(typeParameters) > 0 {
+		for _, parameter := range typeParameters {
+			b.blockTypeParameters(parameter, function)
+		}
+		signature = b.newScope(pythonBindingComprehensionScope, parent)
+		for _, parameter := range typeParameters {
+			b.blockTypeParameters(parameter, signature)
+		}
+	}
 	parameters := node.ChildByFieldName("parameters", b.language)
 	if parameters != nil {
-		if err := b.visitParameters(parameters, function, parent, depth+1); err != nil {
+		if err := b.visitParameters(parameters, function, signature, depth+1); err != nil {
 			return err
 		}
 	}
@@ -323,10 +341,10 @@ func (b *pythonBindingBuilder) visitFunction(node *gotreesitter.Node, parent *py
 		if child == nil || !child.IsNamed() || samePythonNode(child, name) || samePythonNode(child, parameters) || samePythonNode(child, body) {
 			continue
 		}
-		if child.Type(b.language) == "type_parameter_list" {
+		if isPythonTypeParameterNode(child, b.language) {
 			continue
 		}
-		if err := b.visit(child, parent, depth+1); err != nil {
+		if err := b.visit(child, signature, depth+1); err != nil {
 			return err
 		}
 	}
@@ -337,16 +355,27 @@ func (b *pythonBindingBuilder) visitClass(node *gotreesitter.Node, parent *pytho
 	name := node.ChildByFieldName("name", b.language)
 	b.addBinding(parent, name, pythonBindingDefinition)
 	class := b.newScope(pythonBindingClassScope, parent)
+	signature := parent
+	typeParameters := pythonTypeParameters(node, b.language)
+	if len(typeParameters) > 0 {
+		for _, parameter := range typeParameters {
+			b.blockTypeParameters(parameter, class)
+		}
+		signature = b.newScope(pythonBindingComprehensionScope, parent)
+		for _, parameter := range typeParameters {
+			b.blockTypeParameters(parameter, signature)
+		}
+	}
 	body := node.ChildByFieldName("body", b.language)
 	for i := 0; i < node.ChildCount(); i++ {
 		child := node.Child(i)
 		if child == nil || !child.IsNamed() || samePythonNode(child, name) || samePythonNode(child, body) {
 			continue
 		}
-		if child.Type(b.language) == "type_parameter_list" {
+		if isPythonTypeParameterNode(child, b.language) {
 			continue
 		}
-		if err := b.visit(child, parent, depth+1); err != nil {
+		if err := b.visit(child, signature, depth+1); err != nil {
 			return err
 		}
 	}
@@ -369,6 +398,86 @@ func (b *pythonBindingBuilder) visitParameters(parameters *gotreesitter.Node, sc
 		}
 	}
 	return nil
+}
+
+func pythonTypeParameters(node *gotreesitter.Node, language *gotreesitter.Language) []*gotreesitter.Node {
+	if node == nil {
+		return nil
+	}
+	var parameters []*gotreesitter.Node
+	for i := 0; i < node.ChildCount(); i++ {
+		child := node.Child(i)
+		if child != nil && isPythonTypeParameterNode(child, language) {
+			if child.Type(language) == "type_parameter_list" {
+				for childIndex := 0; childIndex < child.ChildCount(); childIndex++ {
+					parameter := child.Child(childIndex)
+					if parameter != nil && parameter.Type(language) == "type_parameter" {
+						parameters = append(parameters, parameter)
+					}
+				}
+			} else {
+				parameters = append(parameters, child)
+			}
+		}
+	}
+	return parameters
+}
+
+func isPythonTypeParameterNode(node *gotreesitter.Node, language *gotreesitter.Language) bool {
+	if node == nil {
+		return false
+	}
+	typ := node.Type(language)
+	return typ == "type_parameter" || typ == "type_parameter_list"
+}
+
+func (b *pythonBindingBuilder) visitTypeAlias(node *gotreesitter.Node, scope *pythonBindingScope, depth int) error {
+	name := node.ChildByFieldName("name", b.language)
+	b.addBinding(scope, name, pythonBindingDefinition)
+	valueScope := scope
+	typeParameters := pythonTypeParameters(node, b.language)
+	if len(typeParameters) > 0 {
+		valueScope = b.newScope(pythonBindingComprehensionScope, scope)
+		for _, parameter := range typeParameters {
+			b.blockTypeParameters(parameter, valueScope)
+		}
+	}
+	for i := 0; i < node.ChildCount(); i++ {
+		child := node.Child(i)
+		if child == nil || !child.IsNamed() || samePythonNode(child, name) || isPythonTypeParameterNode(child, b.language) {
+			continue
+		}
+		if err := b.visit(child, valueScope, depth+1); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (b *pythonBindingBuilder) blockTypeParameters(node *gotreesitter.Node, scope *pythonBindingScope) {
+	if node == nil || scope == nil {
+		return
+	}
+	stack := []*gotreesitter.Node{node}
+	for len(stack) > 0 {
+		last := len(stack) - 1
+		current := stack[last]
+		stack = stack[:last]
+		if current.Type(b.language) == "identifier" {
+			name := b.sourceName(pythonOutlineSpan(current))
+			if name != "" {
+				scope.blocked[name] = struct{}{}
+				scope.genericNames[name] = struct{}{}
+				b.skipped[pythonOutlineSpan(current)] = struct{}{}
+			}
+			continue
+		}
+		for i := current.ChildCount() - 1; i >= 0; i-- {
+			if child := current.Child(i); child != nil && child.IsNamed() {
+				stack = append(stack, child)
+			}
+		}
+	}
 }
 
 func pythonParameterName(parameter *gotreesitter.Node, language *gotreesitter.Language) *gotreesitter.Node {
@@ -521,11 +630,34 @@ func (b *pythonBindingBuilder) bindingTarget(scope *pythonBindingScope, target *
 		return
 	}
 	if scope.kind == pythonBindingClassScope {
-		b.blockTarget(scope, target)
+		for _, name := range pythonTargetNames(target, b.language) {
+			b.addBinding(scope, name, kind)
+		}
 		return
 	}
 	for _, name := range pythonTargetNames(target, b.language) {
 		b.addBinding(scope, name, kind)
+	}
+}
+
+func (b *pythonBindingBuilder) deleteTarget(scope *pythonBindingScope, target *gotreesitter.Node) {
+	if scope == nil {
+		return
+	}
+	for _, name := range pythonTargetNames(target, b.language) {
+		span := pythonOutlineSpan(name)
+		identifier := b.sourceName(span)
+		if identifier == "" {
+			continue
+		}
+		b.skipped[span] = struct{}{}
+		if scope.kind == pythonBindingFunctionScope {
+			scope.deletes[identifier] = struct{}{}
+		} else if scope.kind == pythonBindingClassScope {
+			// Class locals are deliberately unsupported, and a deletion in a
+			// class body must not fall through to a same-named module binding.
+			scope.blocked[identifier] = struct{}{}
+		}
 	}
 }
 
@@ -569,6 +701,10 @@ func (b *pythonBindingBuilder) addBinding(scope *pythonBindingScope, node *gotre
 	if scope.kind == pythonBindingClassScope {
 		if kind == pythonBindingDefinition {
 			site := &pythonBindingSite{scope: scope, name: name, span: span, kind: kind, member: true, definition: true}
+			b.sites = append(b.sites, site)
+			b.roles[span] = site
+		} else {
+			site := &pythonBindingSite{scope: scope, name: name, span: span, kind: kind}
 			b.sites = append(b.sites, site)
 			b.roles[span] = site
 		}
@@ -703,7 +839,7 @@ func (b *pythonBindingBuilder) assignmentExpressionScope(scope *pythonBindingSco
 
 func (b *pythonBindingBuilder) resolve(scope *pythonBindingScope, name string) (outlineSpan, bool) {
 	for current := scope; current != nil; current = current.parent {
-		if current.kind == pythonBindingFunctionScope {
+		if current.kind == pythonBindingFunctionScope || current.kind == pythonBindingClassScope {
 			if _, ok := current.globals[name]; ok {
 				return b.moduleBinding(current, name)
 			}
@@ -725,6 +861,11 @@ func (b *pythonBindingBuilder) resolve(scope *pythonBindingScope, name string) (
 				return outlineSpan{}, false
 			}
 			return binding.target, true
+		}
+		if current.kind == pythonBindingFunctionScope {
+			if _, deleted := current.deletes[name]; deleted {
+				return outlineSpan{}, false
+			}
 		}
 	}
 	return outlineSpan{}, false
@@ -752,11 +893,20 @@ func (b *pythonBindingBuilder) nonlocalBinding(scope *pythonBindingScope, name s
 		if _, global := current.globals[name]; global {
 			return outlineSpan{}, false
 		}
+		if _, nonlocal := current.nonlocal[name]; nonlocal {
+			continue
+		}
 		if current.isBlocked(name) {
 			return outlineSpan{}, false
 		}
 		binding := current.bindings[name]
-		if binding == nil || binding.ambiguous {
+		if binding == nil {
+			if _, deleted := current.deletes[name]; deleted {
+				return outlineSpan{}, false
+			}
+			continue
+		}
+		if binding.ambiguous {
 			return outlineSpan{}, false
 		}
 		return binding.target, true

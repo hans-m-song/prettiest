@@ -91,6 +91,63 @@ func TestBuildPythonBindingsScopesComprehensionsAndDirectives(t *testing.T) {
 	assertPythonBindingTo(t, source, bindings, occurrenceOffset(t, source, "global_value", 5), occurrenceOffset(t, source, "global_value", 1))
 }
 
+func TestPythonNestedNonlocalReferencesUseTheEnclosingDeclaration(t *testing.T) {
+	const source = "def outer():\n" +
+		"    value = 0\n" +
+		"    def middle():\n" +
+		"        nonlocal value\n" +
+		"        value = 1\n" +
+		"        def inner():\n" +
+		"            nonlocal value\n" +
+		"            value = 2\n" +
+		"            return value\n" +
+		"        return inner()\n" +
+		"    return middle()\n" +
+		"def skipped_scope():\n" +
+		"    distant = 0\n" +
+		"    def empty_middle():\n" +
+		"        def inner():\n" +
+		"            nonlocal distant\n" +
+		"            return distant\n" +
+		"        return inner()\n" +
+		"    return empty_middle()\n"
+	bindings := buildPythonBindingsForTest(t, source)
+	for _, occurrence := range []int{3, 5, 6} {
+		assertPythonBindingTo(t, source, bindings, occurrenceOffset(t, source, "value", occurrence), occurrenceOffset(t, source, "value", 1))
+	}
+	assertPythonBindingTo(t, source, bindings, occurrenceOffset(t, source, "distant", 3), occurrenceOffset(t, source, "distant", 1))
+}
+
+func TestPythonDeleteBlocksOuterCaptureWithoutBecomingTarget(t *testing.T) {
+	const source = "module_value = 0\n" +
+		"def delete_only():\n" +
+		"    del module_value\n" +
+		"    return module_value\n" +
+		"def delete_local():\n" +
+		"    local_value = 1\n" +
+		"    del local_value\n" +
+		"    return local_value\n"
+	bindings := buildPythonBindingsForTest(t, source)
+	assertNoPythonBinding(t, source, bindings, occurrenceOffset(t, source, "module_value", 2))
+	assertNoPythonBinding(t, source, bindings, occurrenceOffset(t, source, "module_value", 3))
+	assertNoPythonBinding(t, source, bindings, occurrenceOffset(t, source, "local_value", 2))
+	assertPythonBindingTo(t, source, bindings, occurrenceOffset(t, source, "local_value", 3), occurrenceOffset(t, source, "local_value", 1))
+}
+
+func TestPythonClassBodyShadowingDoesNotFallThroughToModule(t *testing.T) {
+	const source = "shadowed = 0\n" +
+		"class Container:\n" +
+		"    before = shadowed\n" +
+		"    shadowed = 1\n" +
+		"    after = shadowed\n" +
+		"    def method(self):\n" +
+		"        return shadowed\n"
+	bindings := buildPythonBindingsForTest(t, source)
+	assertNoPythonBinding(t, source, bindings, occurrenceOffset(t, source, "shadowed", 2))
+	assertNoPythonBinding(t, source, bindings, occurrenceOffset(t, source, "shadowed", 4))
+	assertPythonBindingTo(t, source, bindings, occurrenceOffset(t, source, "shadowed", 5), occurrenceOffset(t, source, "shadowed", 1))
+}
+
 func TestBuildPythonBindingsKeepsGoodDeclarationsBeforeSyntaxErrors(t *testing.T) {
 	const source = "def available(): pass\n\ndef unfinished(\n"
 	bindings := buildPythonBindingsForTest(t, source)
@@ -105,6 +162,31 @@ func TestPythonComprehensionFirstIterableUsesOuterScope(t *testing.T) {
 	assertPythonBindingTo(t, source, bindings, occurrenceOffset(t, source, "item", 2), occurrenceOffset(t, source, "item", 3))
 	assertPythonBindingTo(t, source, bindings, occurrenceOffset(t, source, "item", 3), occurrenceOffset(t, source, "item", 3))
 	assertPythonBindingTo(t, source, bindings, occurrenceOffset(t, source, "item", 4), occurrenceOffset(t, source, "item", 1))
+}
+
+func TestPythonGenericParametersDoNotCaptureOuterNames(t *testing.T) {
+	const source = "T = 0\n" +
+		"def identity[T](value: T) -> T:\n" +
+		"    return T\n"
+	bindings := buildPythonBindingsForTest(t, source)
+	assertPythonBindingTarget(t, source, bindings, occurrenceOffset(t, source, "T", 1), "T")
+	assertNoPythonBinding(t, source, bindings, occurrenceOffset(t, source, "T", 2))
+	assertNoPythonBinding(t, source, bindings, occurrenceOffset(t, source, "T", 3))
+	assertNoPythonBinding(t, source, bindings, occurrenceOffset(t, source, "T", 4))
+	assertNoPythonBinding(t, source, bindings, occurrenceOffset(t, source, "T", 5))
+}
+
+func TestPythonGenericClassAndAliasParametersDoNotCaptureOuterNames(t *testing.T) {
+	const source = "T = 0\n" +
+		"type Alias[T] = list[T]\n" +
+		"class Box[T]:\n" +
+		"    def get(self, value: T) -> T:\n" +
+		"        return T\n"
+	bindings := buildPythonBindingsForTest(t, source)
+	assertPythonBindingTarget(t, source, bindings, occurrenceOffset(t, source, "T", 1), "T")
+	for occurrence := 2; occurrence <= 7; occurrence++ {
+		assertNoPythonBinding(t, source, bindings, occurrenceOffset(t, source, "T", occurrence))
+	}
 }
 
 func TestBuildPythonBindingsHonorsCancellationAndSourceLimit(t *testing.T) {
@@ -185,4 +267,10 @@ func assertNoPythonBinding(t *testing.T, source string, bindings *documentBindin
 	if origin, target, ok := bindings.lookup(offset); ok {
 		t.Fatalf("unexpected Python binding at %d: %q -> %q", offset, source[origin.Start:origin.End], source[target.Start:target.End])
 	}
+}
+
+func TestPythonNonlocalCannotCrossGlobalDirective(t *testing.T) {
+	const s = "def outer():\n x=1\n def middle():\n  global x\n  def inner():\n   nonlocal x\n   return x\n"
+	b := buildPythonBindingsForTest(t, s)
+	assertNoPythonBinding(t, s, b, strings.LastIndex(s, "x"))
 }
