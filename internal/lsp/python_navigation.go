@@ -82,7 +82,7 @@ type pythonBindingBuilder struct {
 
 // buildPythonBindings resolves unambiguous Python lexical names in one source
 // snapshot. Imports, attributes and unsupported binding forms remain unmapped.
-func buildPythonBindings(ctx context.Context, source string) (*documentBindings, error) {
+func analyzePythonBindings(ctx context.Context, source string) (*pythonBindingBuilder, error) {
 	if ctx == nil {
 		return nil, fmt.Errorf("Python navigation requires a context")
 	}
@@ -117,6 +117,14 @@ func buildPythonBindings(ctx context.Context, source string) (*documentBindings,
 		return nil, err
 	}
 
+	return &b, nil
+}
+
+func buildPythonBindings(ctx context.Context, source string) (*documentBindings, error) {
+	b, err := analyzePythonBindings(ctx, source)
+	if err != nil {
+		return nil, err
+	}
 	entries := make([]bindingOccurrence, 0, min(len(b.sites)+len(b.uses), 16_384))
 	appendRow := func(origin, target outlineSpan) error {
 		if len(entries) >= maxPythonBindingRows {

@@ -119,6 +119,8 @@ func (s *server) startNavigation() {
 					switch r.snapshot.LanguageID() {
 					case "go":
 						value, err = r.goCompletions()
+					case "python":
+						value, err = r.pythonCompletions()
 					case "markdown":
 						value, err = r.markdownCompletions()
 					case "yaml", "ansible":
