@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"os"
 	"reflect"
 	"strings"
 	"testing"
@@ -192,6 +193,176 @@ func TestJSONOutlineContainerDetailHonorsCancellationAndWorkLimit(t *testing.T) 
 	}
 }
 
+func TestJSONOutlineUpperBoundCoversJSONMarshal(t *testing.T) {
+	const source = `{"<tag>&": "\u2028", "line\nkey": {"inner\uD800": 3}, "emoji": "🚀"}`
+	for _, hierarchical := range []bool{true, false} {
+		t.Run(map[bool]string{true: "hierarchical", false: "flat"}[hierarchical], func(t *testing.T) {
+			doc, result := mapJSONOutlineForTest(t, source, hierarchical)
+			actual, err := json.Marshal(result)
+			if err != nil {
+				t.Fatal(err)
+			}
+			bound, err := jsonOutlineResponseUpperBound(context.Background(), result, doc.URI())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if bound < int64(len(actual)) {
+				t.Fatalf("JSON outline bound %d is below json.Marshal size %d", bound, len(actual))
+			}
+		})
+	}
+}
+
+func TestJSONOutlineUpperBoundCoversInvalidUTF8(t *testing.T) {
+	container := "package"
+	result := []symbolInformation{{Name: string([]byte{0xff}), Kind: 1, ContainerName: &container}}
+	result[0].Location.URI = "file:///workspace/invalid.json"
+	actual, err := json.Marshal(result)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bound, err := jsonOutlineResponseUpperBound(context.Background(), result, result[0].Location.URI)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bound != int64(len(actual)) {
+		t.Fatalf("populated symbol with invalid UTF-8: bound=%d, json.Marshal=%d (%s)", bound, len(actual), actual)
+	}
+	t.Logf("populated symbol encoding: %s", actual)
+}
+
+func TestJSONOutlineNpmLockfileFitsActualResponseBudget(t *testing.T) {
+	const path = "../format/testdata/json-fixtures/npm-cli-lock/input.json.txt"
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := string(data)
+	for _, uriCase := range []struct{ name, uri string }{
+		{"benchmark-uri", "file:///prettiest-benchmark/npm.json"},
+		{"long-file-uri", "file:///Users/axatol/Workspace/hans-m-song/prettiest/node_modules/@example/deep-package/package-lock.json"},
+	} {
+		t.Run(uriCase.name, func(t *testing.T) {
+			for _, hierarchical := range []bool{true, false} {
+				shape := "flat"
+				if hierarchical {
+					shape = "hierarchical"
+				}
+				t.Run(shape, func(t *testing.T) {
+					doc, result := mapJSONOutlineForTestWithURI(t, source, hierarchical, uriCase.uri)
+					actual, err := json.Marshal(result)
+					if err != nil {
+						t.Fatal(err)
+					}
+					bound, err := jsonOutlineResponseUpperBound(context.Background(), result, doc.URI())
+					if err != nil {
+						t.Fatal(err)
+					}
+					if bound < int64(len(actual)) {
+						t.Fatalf("JSON outline bound %d is below json.Marshal size %d", bound, len(actual))
+					}
+					if len(actual) > maxOutlineResponseBytes || bound > maxOutlineResponseBytes {
+						t.Fatalf("npm outline actual/bound sizes are %d/%d bytes, above %d-byte response budget", len(actual), bound, maxOutlineResponseBytes)
+					}
+					t.Logf("npm %s URI(%d bytes) actual=%d upper-bound=%d bytes", shape, len(uriCase.uri), len(actual), bound)
+				})
+			}
+		})
+	}
+}
+
+func TestJSONOutlineBudgetFallbackAcceptsNearLimitResponse(t *testing.T) {
+	baseSymbol := documentSymbol{Name: "x", Kind: 1}
+	baseResult := []documentSymbol{baseSymbol}
+	baseJSON, err := json.Marshal(baseResult)
+	if err != nil {
+		t.Fatal(err)
+	}
+	nameBytes := maxOutlineResponseBytes - len(baseJSON)
+	if nameBytes > maxJSONOutlineStringBytes {
+		t.Fatalf("near-limit symbol name is %d bytes, above the symbol-string bound", nameBytes)
+	}
+	baseSymbol.Name = strings.Repeat("a", nameBytes)
+	result := []documentSymbol{baseSymbol}
+	actual, err := json.Marshal(result)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const uri = "untitled:outline-size.json"
+	doc, err := textdoc.New(context.Background(), uri, "json", "{}", 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	upperBound, omissionAllowance, err := jsonOutlineResponseBounds(context.Background(), result, doc.URI())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(actual) > maxOutlineResponseBytes || upperBound <= maxOutlineResponseBytes || upperBound-omissionAllowance > maxOutlineResponseBytes {
+		t.Fatalf("actual=%d bound=%d omitted=%d; want actual within budget but bound to require fallback", len(actual), upperBound, omissionAllowance)
+	}
+	if upperBound-int64(len(actual)) != omissionAllowance {
+		t.Fatalf("bound slack %d differs from omission allowance %d", upperBound-int64(len(actual)), omissionAllowance)
+	}
+	mapping := outlineMapping{ctx: context.Background(), snapshot: doc, label: "JSON", checkEncodedJSONSize: true}
+	if err := mapping.checkJSONResponse(result); err != nil {
+		t.Fatalf("near-limit response rejected: %v", err)
+	}
+	t.Logf("near-limit actual=%d upper-bound=%d fallback-allocation-cap=%d bytes", len(actual), upperBound, upperBound)
+}
+
+func TestJSONOutlineActualResponseBudgetRejectsOversizedEncoding(t *testing.T) {
+	source := `{"` + strings.Repeat("<", maxOutlineResponseBytes/6) + `":0}`
+	doc, result := mapJSONOutlineForTest(t, source, true)
+	actual, err := json.Marshal(result)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bound, err := jsonOutlineResponseUpperBound(context.Background(), result, doc.URI())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if int64(len(actual)) <= maxOutlineResponseBytes || bound < int64(len(actual)) || bound <= maxOutlineResponseBytes {
+		t.Fatalf("actual size %d, upper-bound %d; want both to exceed %d and bound to cover actual", len(actual), bound, maxOutlineResponseBytes)
+	}
+	mapping := outlineMapping{ctx: context.Background(), snapshot: doc, label: "JSON", checkEncodedJSONSize: true}
+	if err := mapping.checkJSONResponse(result); err == nil || !strings.Contains(err.Error(), "response exceeds 4 MiB") {
+		t.Fatalf("checkJSONResponse error = %v, want response-budget rejection", err)
+	}
+
+	work := navigationWork{ctx: context.Background(), snapshot: doc, documentURI: doc.URI(), hierarchicalSymbols: true}
+	if result, err := work.outline(); err == nil || result != nil || !strings.Contains(err.Error(), "response exceeds 4 MiB") {
+		t.Fatalf("navigationWork.outline = %T, %v; want response-budget rejection", result, err)
+	}
+}
+
+func mapJSONOutlineForTest(t *testing.T, source string, hierarchical bool) (*textdoc.Document, any) {
+	return mapJSONOutlineForTestWithURI(t, source, hierarchical, "untitled:outline-size.json")
+}
+
+func mapJSONOutlineForTestWithURI(t *testing.T, source string, hierarchical bool, uri string) (*textdoc.Document, any) {
+	t.Helper()
+	ctx := context.Background()
+	doc, err := textdoc.New(ctx, uri, "json", source, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	symbols, err := jsonOutline(ctx, source, nil, hierarchical)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mapping := outlineMapping{ctx: ctx, snapshot: doc, label: "JSON", checkEncodedJSONSize: true}
+	var result any
+	if hierarchical {
+		result, err = mapping.documentSymbols(symbols)
+	} else {
+		result, err = mapping.flatSymbols(uri, symbols, false)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	return doc, result
+}
+
 func TestJSONOutlineCleanTree(t *testing.T) {
 	ctx := context.Background()
 	const original = "[{\"old\":null},{\"old\":true}]"
@@ -224,7 +395,6 @@ func TestJSONOutlineLimits(t *testing.T) {
 	}{
 		{"source", strings.Repeat(" ", maxOutlineSourceBytes+1), "source exceeds 4 MiB"},
 		{"nesting", deep, "exceeds 64 nested containers"},
-		{"response", "{\"" + strings.Repeat("a", maxOutlineResponseBytes/6) + "\":0}", "response exceeds 4 MiB"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got, err := jsonOutline(context.Background(), tc.source, nil, true)

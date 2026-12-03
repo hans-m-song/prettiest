@@ -1,25 +1,30 @@
 # JSON document symbols
 
-Prettiest and VS Code 1.149.0's bundled JSON language server received the same open buffers and incremental edit over stdio on Darwin arm64 on 3 December 2026. The comparator ran with Node 24.19.0. The edit renamed the first `"version"` key to `"revision"`. Both servers returned identical canonical symbols before and after the edit on the two fixtures below, including names, kinds, hierarchy, both ranges and scalar details. The comparison normalized omitted empty children and detail fields.
+On Darwin arm64 on 3 December 2026 the installed Prettiest 0.0.23 VSIX and VS Code 1.149.0's bundled JSON server (Node 24.19.0) returned matching canonical symbols for three lockfiles in both response shapes. The comparison checked every location, range, name, kind, hierarchy and scalar detail before and after an unsaved edit renaming a key. It normalized omitted empty children and detail fields. [Per-fixture hashes, counts and measurements](json-outline-0.0.23.jsonl)
 
-| Hierarchical outline | Symbols | Open and request, ms | Warm request, ms | Edit and request, ms | Peak RSS, MiB |
+| Fixture and response shape | Symbols | First outline, ms | Warm, ms | Edit and outline, ms | Peak RSS, MiB |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Extension lockfile, Prettiest | 74 | 0.99 | 0.25 | 1.09 | 17.5 |
-| Extension lockfile, VS Code | 74 | 1.81 | 0.90 | 2.60 | 62.2 |
-| Tree-sitter lockfile, Prettiest | 2,873 | 21.01 | 8.04 | 18.72 | 51.0 |
-| Tree-sitter lockfile, VS Code | 2,873 | 13.18 | 7.98 | 11.91 | 87.5 |
+| extension, 3,495 B, hierarchical | 74 | 1.56 / 2.45 | 0.27 / 1.08 | 1.24 / 2.46 | 17.67 / 62.11 |
+| extension, 3,495 B, flat | 74 | 1.00 / 1.94 | 0.20 / 1.03 | 1.22 / 2.30 | 17.55 / 62.30 |
+| tree-sitter, 124,947 B, hierarchical | 2,873 | 22.77 / 14.93 | 9.28 / 9.92 | 21.80 / 14.75 | 53.25 / 87.97 |
+| tree-sitter, 124,947 B, flat | 2,765 | 20.99 / 11.56 | 6.95 / 6.68 | 19.03 / 11.75 | 53.27 / 86.36 |
+| npm, 437,638 B, hierarchical | 11,970 | 95.02 / 57.26 | 40.96 / 41.34 | 84.95 / 49.84 | 174.08 / 126.22 |
+| npm, 437,638 B, flat | 11,760 | 82.96 / 41.97 | 31.67 / 28.79 | 74.65 / 37.27 | 163.69 / 133.39 |
 
-Results are medians over five fresh sessions with ten warm requests each. Peak RSS is the direct child high-water mark in a separate measurement process for each session. The small fixture was 3,495 bytes and the medium fixture was 124,947 bytes. The flat legacy response also matched, with 2,765 symbols on the medium fixture. Flat open/edit times on that fixture were 18.22/16.59 ms for Prettiest and 10.34/9.98 ms for VS Code.
+Cells give Prettiest followed by VS Code. RSS is the direct server process's peak. The extension and Tree-sitter fixtures used five fresh sessions with ten warm calls each. The npm fixture used three sessions with four warm calls each.
 
-The first candidate ran the recovery parser on every uncached request. It took 32.01 ms to open the medium fixture and 27.91 ms after an edit. Using the strict parser on valid snapshots and invoking recovery on incomplete syntax reduced both costs. The final candidate was measured in a separate run using the same fixtures and host.
+## Resource findings
 
-## Scope and gaps
+The initial implementation ran the recovery parser on valid uncached documents. Trying the strict parser first reduced the Tree-sitter hierarchical edited request from 27.91 to 18.92 ms in the development comparison. The first response-size estimate also rejected the entire npm lockfile. The final implementation bounds symbol and string construction, accounts for JSON escaping and shared URIs, and checks the encoded length near the 4 MiB boundary. The flat npm result was 2,766,813 bytes with the benchmark URI and 3,578,253 with a 105-byte file URI. Both fit.
 
-- On the 437,638-byte npm CLI lockfile Prettiest rejected the projected response at its 4 MiB bound. VS Code returned 11,970 hierarchical or 11,760 flat symbols. These outcomes are functionally different, so a timing ratio would be misleading.
-- Both response modes matched on six of seven small differential fixtures. On one truncated nested object, Prettiest returned the completed sibling and omitted the unfinished property. VS Code retained that property's partially parsed structure.
-- The implementation covers ordinary JSON documents. VS Code has special behavior for its keybindings documents. The two extensions may both contribute outlines when enabled. [VS Code JSON language service](https://github.com/microsoft/vscode-json-languageservice/blob/main/src/services/jsonDocumentSymbols.ts)
-- Test fixtures are in [the formatter corpus](../../internal/format/testdata/json-fixtures/) and [the extension lockfile](../../extensions/vscode/package-lock.json). The native extraction and protocol regression cases are in [the JSON outline tests](../../internal/lsp/json_outline_test.go).
+Warm and changed-buffer costs diverge on large inputs. A warm request can reuse the analyzed tree. On an open or changed document the outline can parse its own snapshot while background diagnostics are still processing that generation. This is a candidate for eliminating duplicate parse work. Its contribution to time and RSS has not been isolated. Profile both workers together before changing scheduling. Large JSON remains open for performance qualification.
 
-Run the comparison from the repository root with a release-tagged binary and the JSON server supplied by your VS Code installation.
+## Scope
+
+- Six of seven small differential fixtures matched in both shapes. On a truncated nested object, Prettiest omitted an unfinished property that VS Code kept. Special handling for VS Code keybindings documents remains open.
+- The extension and built-in JSON language provider can both contribute an outline. The VS Code integration check disabled the built-in provider. [Editor verification](vscode-navigation-0.0.23.md)
+- The normal release-tagged Go suite and vet passed. The focused race-instrumented navigation tests passed. The full race-instrumented LSP suite timed out on the pre-existing nested JSON range-format test's five-second frame deadline. The same timeout reproduced on the pre-sprint commit.
+
+Run from the checkout using the installed extension's binary and the JSON server supplied by VS Code.
 
     python3 scripts/benchmark-json-document-symbols.py --prettiest /path/to/prettiest --json-server /path/to/jsonServerMain.js

@@ -15,17 +15,20 @@ import (
 )
 
 const (
-	maxJSONOutlineDepth  = 64
-	maxJSONOutlineDetail = 4096
-	maxJSONOutlineWork   = 250_000
+	maxJSONOutlineDepth       = 64
+	maxJSONOutlineDetail      = 4096
+	maxJSONOutlineWork        = 250_000
+	maxJSONOutlineSymbols     = 32_768
+	maxJSONOutlineStringBytes = 4 << 20
 )
 
 type jsonOutlineBuilder struct {
-	ctx       context.Context
-	tree      *syntax.Tree
-	source    string
-	projected int
-	work      int
+	ctx         context.Context
+	tree        *syntax.Tree
+	source      string
+	stringBytes int
+	symbols     int
+	work        int
 }
 
 type jsonOutlineValue struct {
@@ -424,10 +427,14 @@ func (b *jsonOutlineBuilder) step() error {
 }
 
 func (b *jsonOutlineBuilder) charge(symbol outlineSymbol, container string) error {
-	size := 512 + 6*(len(symbol.Name)+len(symbol.Detail)+len(container))
-	if size > maxOutlineResponseBytes-b.projected {
-		return fmt.Errorf("JSON outline response exceeds 4 MiB")
+	if b.symbols >= maxJSONOutlineSymbols {
+		return fmt.Errorf("JSON outline exceeds %d symbols", maxJSONOutlineSymbols)
 	}
-	b.projected += size
+	strings := len(symbol.Name) + len(symbol.Detail) + len(container)
+	if strings > maxJSONOutlineStringBytes-b.stringBytes {
+		return fmt.Errorf("JSON outline strings exceed 4 MiB")
+	}
+	b.symbols++
+	b.stringBytes += strings
 	return nil
 }

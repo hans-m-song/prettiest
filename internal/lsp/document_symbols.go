@@ -139,11 +139,22 @@ func (r *navigationWork) outline() (any, error) {
 		return nil, err
 	}
 
-	mapping := outlineMapping{ctx: r.ctx, snapshot: r.snapshot, label: label}
+	mapping := outlineMapping{ctx: r.ctx, snapshot: r.snapshot, label: label, checkEncodedJSONSize: language == "json"}
+	var result any
 	if r.hierarchicalSymbols {
-		return mapping.documentSymbols(symbols)
+		result, err = mapping.documentSymbols(symbols)
+	} else {
+		result, err = mapping.flatSymbols(r.documentURI, symbols, language == "terraform")
 	}
-	return mapping.flatSymbols(r.documentURI, symbols, language == "terraform")
+	if err != nil {
+		return nil, err
+	}
+	if language == "json" {
+		if err := mapping.checkJSONResponse(result); err != nil {
+			return nil, err
+		}
+	}
+	return result, nil
 }
 
 func terraformOutline(ctx context.Context, source string) ([]outlineSymbol, error) {
@@ -165,11 +176,12 @@ func terraformOutline(ctx context.Context, source string) ([]outlineSymbol, erro
 }
 
 type outlineMapping struct {
-	ctx      context.Context
-	snapshot *textdoc.Document
-	label    string
-	scanned  int
-	response int
+	ctx                  context.Context
+	snapshot             *textdoc.Document
+	label                string
+	scanned              int
+	response             int
+	checkEncodedJSONSize bool
 }
 
 func (m *outlineMapping) documentSymbols(symbols []outlineSymbol) ([]documentSymbol, error) {
@@ -235,6 +247,9 @@ func (m *outlineMapping) checkSymbol(symbol outlineSymbol, uriBytes, detailBytes
 	}
 	if !symbol.Range.contains(symbol.Selection, len(m.snapshot.Text())) {
 		return fmt.Errorf("%s outline contains an invalid source range", m.label)
+	}
+	if m.checkEncodedJSONSize {
+		return nil
 	}
 	// Six bytes per input byte safely bounds JSON string escaping. The fixed
 	// allowance covers field names, integer positions and separators.

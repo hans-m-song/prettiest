@@ -8,7 +8,7 @@ The reference experience is the Terraform provider in Prettiest 0.0.22. A langua
 | Python | Native subset formatter and live lint | Ruff for lint/format, Pyright for intelligence | Scope/import-aware symbols and references, completions, hover, tokens and counts |
 | TypeScript | Accepted syntax inspection and scalar-formatting candidate | TypeScript language service | Project-aware intelligence, semantic navigation and counts |
 | JavaScript and JSX | Saved lint for JavaScript, JSX opening-tag formatter | TypeScript language service, ESLint, Prettier | Intelligent editing for both IDs and explicit JSX contexts |
-| JSON | Accepted syntax, diagnostics, whole-document and range formatting | VS Code JSON language service | Property navigation, large-outline coverage, schema association, validation, completions and documentation |
+| JSON | Accepted syntax, diagnostics, whole-document and range formatting | VS Code JSON language service | Property navigation, schema association, validation, completions and documentation |
 | YAML and Ansible | Plain and templated formatting slices | YAML Language Server, Ansible Language Server | Keys, anchors and aliases, schemas and the separately scoped template dialect |
 | TOML | Assignment formatter candidate | Taplo | Tables, keys, schema-aware editing and diagnostics |
 | Markdown | Heading and JSON code-fence formatting candidate | VS Code Markdown language service | Headings, links, references and document navigation |
@@ -46,6 +46,6 @@ The protocol reference for this sprint is the Terraform editing experience liste
 ## Verified slices
 
 - Go document symbols matched all 385 declarations in the measured gopls fixture, including unsaved edits. [Comparison and resource measurements](../../verification/go-outline-parity.md)
-- JSON document symbols matched the upstream on two lockfiles in both protocol response shapes before and after unsaved edits. The npm lockfile exceeded the response budget. [Comparison and remaining gaps](../../verification/json-outline-parity.md)
+- JSON document symbols matched all three lockfiles in both protocol response shapes before and after unsaved edits, including the 437,638-byte npm lockfile within the 4 MiB response budget. Large-input resource costs remain open. [Comparison and remaining gaps](../../verification/json-outline-parity.md)
 - Go to Definition resolves same-file declarations for local and untitled Go buffers. All nine measured targets matched gopls before and after an unsaved edit. Package and imported declarations remain open. [Verification](../../verification/go-definition-parity.md)
 - Go Find References matched all 52 locations for nine function-local targets before and after unsaved edits. Package-level reference completeness and counts remain open. [Comparison](../../verification/go-references-parity.md)
