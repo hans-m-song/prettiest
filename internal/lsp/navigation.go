@@ -82,6 +82,7 @@ func (s *server) startNavigation() {
 	n.results = make(chan navigationResult)
 	go func() {
 		var workspace, completionWorkspace terraformnav.Workspace
+		var goDefinitions goDefinitionCache
 		var reader schemaReader
 		var cached *terraformnav.Index
 		var root, scope string
@@ -97,12 +98,14 @@ func (s *server) startNavigation() {
 				var err error
 				var value any
 				r.schemaReader = &reader
-				switch r.message.method {
-				case "textDocument/documentSymbol":
+				switch {
+				case r.message.method == "textDocument/documentSymbol":
 					value, err = r.outline()
-				case "textDocument/semanticTokens/full":
+				case r.message.method == "textDocument/definition" && r.snapshot != nil:
+					value, err = r.goDefinition(&goDefinitions)
+				case r.message.method == "textDocument/semanticTokens/full":
 					value, err = r.semanticTokens()
-				case "textDocument/completion":
+				case r.message.method == "textDocument/completion":
 					if filepath.Ext(r.file) == ".tf" {
 						r.argumentSite = terraformnav.ArgumentCompletionAt(r.file, r.documents[r.file].Text(), r.offset)
 					}
@@ -294,7 +297,7 @@ func (s *server) navigationChanged() error {
 		n.refresh = n.refreshTimer.C
 	}
 	for _, request := range s.navigation.pending {
-		if request.directOutline {
+		if request.snapshot != nil {
 			continue
 		}
 		if err := s.stopNavigation(request, -32801, "Terraform documents changed"); err != nil {
@@ -304,9 +307,9 @@ func (s *server) navigationChanged() error {
 	return nil
 }
 
-func (s *server) cancelDocumentOutline(uri string) error {
+func (s *server) cancelDocumentNavigation(uri string) error {
 	for _, request := range s.navigation.pending {
-		if request.directOutline && request.documentURI == uri {
+		if request.snapshot != nil && request.documentURI == uri {
 			if err := s.stopNavigation(request, -32801, outlineLabel(request.snapshot.LanguageID())+" document changed"); err != nil {
 				return err
 			}
@@ -351,9 +354,12 @@ func (s *server) navigationRequest(m message) error {
 		} `json:"context"`
 	}
 	if params(m.params, &p) != nil || p.TextDocument.URI == "" || (m.method != "textDocument/codeLens" && m.method != "textDocument/semanticTokens/full" && p.Position == nil) {
-		return s.failure(m.id, invalidParams, "invalid Terraform navigation parameters")
+		return s.failure(m.id, invalidParams, "invalid navigation parameters")
 	}
 	d := s.documents[p.TextDocument.URI]
+	if m.method == "textDocument/definition" && d != nil && d.language == "go" {
+		return s.goDefinitionRequest(m, d, *p.Position)
+	}
 	file := localFilePath(p.TextDocument.URI)
 	extension := filepath.Ext(file)
 	completing := m.method == "textDocument/completion"
@@ -525,10 +531,14 @@ func (s *server) finishNavigation(result navigationResult) error {
 	}
 	delete(s.navigation.pending, r.message.key)
 	defer r.cancel()
-	if r.directOutline {
+	if r.snapshot != nil {
 		d := s.documents[r.documentURI]
 		if d == nil || d.document != r.snapshot || d.generation != r.documentGeneration || d.desynced {
-			return s.failure(r.message.id, -32801, outlineLabel(r.snapshot.LanguageID())+" document changed while producing symbols")
+			reason := outlineLabel(r.snapshot.LanguageID()) + " document changed"
+			if r.directOutline {
+				reason += " while producing symbols"
+			}
+			return s.failure(r.message.id, -32801, reason)
 		}
 	}
 	if errors.Is(result.err, context.Canceled) {

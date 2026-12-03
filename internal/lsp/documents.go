@@ -31,7 +31,7 @@ func (s *server) documentLanguage(d *documentState) (string, bool) {
 }
 
 func (s *server) invalidate(d *documentState) error {
-	if err := s.cancelDocumentOutline(d.uri); err != nil {
+	if err := s.cancelDocumentNavigation(d.uri); err != nil {
 		return err
 	}
 	file := localFilePath(d.uri)

@@ -17,9 +17,11 @@ Open a saved or untitled document and choose **Format Document With… → Prett
 
 Python syntax errors and bare `except` findings appear in **Problems** as you edit. Formatting can reuse the result for the current buffer version. Prettiest registers **Terraform** for `.tf` and **Terraform Variables** for `.tfvars`, including `.auto.tfvars`. Both use the bundled Terraform syntax highlighting. Terraform JSON files continue to use VS Code’s JSON mode.
 
-## Go Outline
+## Go Outline and Go to Definition
 
 Go files and untitled Go documents support **Go to Symbol in Editor** and Outline. The server reads the open source, including unsaved edits. It lists declarations and nested type members. With both Prettiest and gopls providing document symbols, VS Code can display entries from both providers.
+
+Use **Go to Definition** (F12) on a variable, constant, type, function, field or method declared in the open Go file. Imports and declarations in sibling files require package-aware navigation.
 
 ## Terraform Outline
 

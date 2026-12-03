@@ -31,3 +31,4 @@ For every language, record applicable capabilities individually: formatting, liv
 
 - Go document symbols matched all 385 declarations in the measured gopls fixture, including unsaved edits. [Comparison and resource measurements](../../verification/go-outline-parity.md)
 - JSON document symbols matched the upstream on two lockfiles in both protocol response shapes before and after unsaved edits. The npm lockfile exceeded the response budget. [Comparison and remaining gaps](../../verification/json-outline-parity.md)
+- Go to Definition resolves same-file declarations for local and untitled Go buffers. All nine measured targets matched gopls before and after an unsaved edit. Package and imported declarations remain open. [Verification](../../verification/go-definition-parity.md)

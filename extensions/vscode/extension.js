@@ -133,6 +133,9 @@ async function activate(context) {
           return next(document, position, token);
         },
         async provideDefinition(document, position, token, next) {
+          if (document.languageId === "go") {
+            return token?.isCancellationRequested ? null : next(document, position, token);
+          }
           if (!(await ensureNavigationReady(document.uri, token))) return null;
           return next(document, position, token);
         },
@@ -176,7 +179,7 @@ async function activate(context) {
         ["documentSymbol", capabilities.documentSymbolProvider, languageSelector(["terraform", "go", "json"], !!mirror)],
         ["hover", capabilities.hoverProvider, terraform],
         ["semanticTokens", capabilities.semanticTokensProvider, terraform],
-        ["definition", capabilities.definitionProvider, terraform],
+        ["definition", capabilities.definitionProvider, [...terraform, ...languageSelector(["go"], false)]],
         ["references", capabilities.referencesProvider, terraform],
         ["codeLens", capabilities.codeLensProvider, terraform],
       ];
