@@ -70,6 +70,8 @@ func (r *navigationWork) bufferNavigation(cache *documentBindingCache) (any, err
 			table, err = buildScriptBindings(r.ctx, r.snapshot.Text(), r.snapshot.LanguageID())
 		case "json":
 			table, err = buildJSONBindings(r.ctx, r.snapshot.Text())
+		case "toml":
+			table, err = buildTOMLBindings(r.ctx, r.snapshot.Text())
 		case "html":
 			table, err = buildHTMLBindings(r.ctx, r.snapshot.Text())
 		case "yaml", "ansible":
