@@ -7,6 +7,8 @@ func (r *navigationWork) bindingTokens(b *documentBindings) (any, error) {
 	switch r.snapshot.LanguageID() {
 	case "yaml", "ansible":
 		kind = 8 // variable
+	case "toml":
+		kind = 1 // table namespace
 	case "css":
 		kind = 9 // property
 	case "json":
@@ -22,6 +24,9 @@ func (r *navigationWork) bindingTokens(b *documentBindings) (any, error) {
 				return nil, err
 			}
 		}
+		if r.snapshot.LanguageID() == "markdown" && row.targetStart == row.originStart {
+			continue
+		} // Preserve heading styling.
 		start, end := int(row.originStart), int(row.originEnd)
 		switch r.snapshot.LanguageID() {
 		case "python", "javascript", "javascriptreact", "typescript":

@@ -93,6 +93,8 @@ func (r *navigationWork) bufferNavigation(cache *documentBindingCache) (any, err
 		switch r.snapshot.LanguageID() {
 		case "json":
 			return r.jsonSchemaHover(table)
+		case "markdown":
+			return r.markdownHeadingHover(table)
 		case "python":
 			return r.pythonHover(table)
 		case "javascript", "javascriptreact", "typescript":
