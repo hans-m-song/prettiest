@@ -91,6 +91,8 @@ func (r *navigationWork) bufferNavigation(cache *documentBindingCache) (any, err
 	}
 	if r.message.method == "textDocument/hover" {
 		switch r.snapshot.LanguageID() {
+		case "html", "css":
+			return r.htmlCSSHover(table)
 		case "json":
 			return r.jsonSchemaHover(table)
 		case "markdown":
