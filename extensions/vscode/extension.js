@@ -173,6 +173,7 @@ async function activate(context) {
         ["completion", capabilities.completionProvider,
           [...terraform, { language: "terraform-vars", scheme: "file" },
             ...(mirror ? [{ language: "terraform-vars", scheme: "vscode-remote", pattern: "**/*.tfvars" }] : [])]],
+        ["documentSymbol", capabilities.documentSymbolProvider, languageSelector(["terraform"], !!mirror)],
         ["hover", capabilities.hoverProvider, terraform],
         ["semanticTokens", capabilities.semanticTokensProvider, terraform],
         ["definition", capabilities.definitionProvider, terraform],

@@ -21,44 +21,50 @@ type workspaceFolder struct {
 }
 
 type navigationSession struct {
-	schemaDirectory    string
-	schemas            map[string]*schemaBinding
-	schemaPools        map[string][]*schemaBinding
-	lastProviderUse    map[string]providerUse
-	completionSnippets bool
-	definitionLinks    bool
-	roots              map[string]bool
-	mirrorBase         string
-	readWorkspace      bool
-	watchedFiles       bool
-	revision           uint64
-	canRefresh         bool
-	refreshTimer       *time.Timer
-	refresh            <-chan time.Time
-	refreshID          uint64
-	queue              chan *navigationWork
-	results            chan navigationResult
-	pending            map[string]*navigationWork
+	schemaDirectory     string
+	schemas             map[string]*schemaBinding
+	schemaPools         map[string][]*schemaBinding
+	lastProviderUse     map[string]providerUse
+	completionSnippets  bool
+	definitionLinks     bool
+	hierarchicalSymbols bool
+	roots               map[string]bool
+	mirrorBase          string
+	readWorkspace       bool
+	watchedFiles        bool
+	revision            uint64
+	canRefresh          bool
+	refreshTimer        *time.Timer
+	refresh             <-chan time.Time
+	refreshID           uint64
+	queue               chan *navigationWork
+	results             chan navigationResult
+	pending             map[string]*navigationWork
 }
 
 type navigationWork struct {
-	schema             schemaSelection
-	schemaUse          providerUse
-	schemaReader       *schemaReader
-	argumentSite       *terraformnav.ArgumentCompletionSite
-	completionSnippets bool
-	definitionLinks    bool
-	ctx                context.Context
-	cancel             context.CancelFunc
-	message            message
-	root, file         string
-	overlayScope       string
-	offset             int
-	reuseSnapshot      bool
-	revision           uint64
-	includeDeclaration bool
-	overlays           map[string]string
-	documents          map[string]*textdoc.Document
+	schema              schemaSelection
+	schemaUse           providerUse
+	schemaReader        *schemaReader
+	argumentSite        *terraformnav.ArgumentCompletionSite
+	completionSnippets  bool
+	definitionLinks     bool
+	ctx                 context.Context
+	cancel              context.CancelFunc
+	message             message
+	documentURI         string
+	documentGeneration  uint64
+	snapshot            *textdoc.Document
+	directOutline       bool
+	hierarchicalSymbols bool
+	root, file          string
+	overlayScope        string
+	offset              int
+	reuseSnapshot       bool
+	revision            uint64
+	includeDeclaration  bool
+	overlays            map[string]string
+	documents           map[string]*textdoc.Document
 }
 
 type navigationResult struct {
@@ -90,6 +96,8 @@ func (s *server) startNavigation() {
 				var value any
 				r.schemaReader = &reader
 				switch r.message.method {
+				case "textDocument/documentSymbol":
+					value, err = r.outline()
 				case "textDocument/semanticTokens/full":
 					value, err = r.semanticTokens()
 				case "textDocument/completion":
@@ -283,7 +291,26 @@ func (s *server) navigationChanged() error {
 		}
 		n.refresh = n.refreshTimer.C
 	}
-	return s.cancelNavigation(-32801, "Terraform documents changed")
+	for _, request := range s.navigation.pending {
+		if request.directOutline {
+			continue
+		}
+		if err := s.stopNavigation(request, -32801, "Terraform documents changed"); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (s *server) cancelDocumentOutline(uri string) error {
+	for _, request := range s.navigation.pending {
+		if request.directOutline && request.documentURI == uri {
+			if err := s.stopNavigation(request, -32801, "Terraform document changed"); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
 
 func (s *server) stopNavigation(r *navigationWork, code int, reason string) error {
@@ -309,6 +336,9 @@ func (s *server) emptyNavigationReply(m message) error {
 }
 
 func (s *server) navigationRequest(m message) error {
+	if m.method == "textDocument/documentSymbol" {
+		return s.documentSymbolRequest(m)
+	}
 	var p struct {
 		TextDocument struct {
 			URI string `json:"uri"`
@@ -493,6 +523,12 @@ func (s *server) finishNavigation(result navigationResult) error {
 	}
 	delete(s.navigation.pending, r.message.key)
 	defer r.cancel()
+	if r.directOutline {
+		d := s.documents[r.documentURI]
+		if d == nil || d.document != r.snapshot || d.generation != r.documentGeneration || d.desynced {
+			return s.failure(r.message.id, -32801, "Terraform document changed while producing symbols")
+		}
+	}
 	if errors.Is(result.err, context.Canceled) {
 		return s.failure(r.message.id, requestCancelled, "request cancelled")
 	}

@@ -15,6 +15,16 @@ The extension supplies the agreed Prettier-like workflow, with every baseline fe
 
 Add format code actions on save, force-format commands, status/error visibility, and the supported remote-workspace behavior. A create-config command applies only if a later configuration feature is explicitly approved; it is not required by the initial fixed-defaults product. Review the pinned extension manifest and documentation feature by feature. Explicitly record differences for configuration features, npm modules/plugins, executable config, unsupported languages, browser-only environments, or other unapproved items.
 
+## Terraform document symbols, 3 December 2026
+
+Version 0.0.22 adds document symbols for Terraform Outline and Go to Symbol in Editor. This batch covers managed resources, data sources, module calls, variables, outputs and individual locals in one open Terraform document.
+
+The local macOS ARM64 installation reports 0.0.22. Build and vet passed across the release grammar set. In a manual stdio session with the bundled binary, an untitled buffer returned all six declaration kinds. The resource and data source named main had distinct label ranges. A local following a non-BMP character had the expected UTF-16 offset, and renaming it in an unsaved change updated the result. VSIX SHA-256 is `a4d09b66d85b0b381221788c91cb2f717d452e4d258d9585ec23b92ee5be3bea`.
+
+Syntax errors can limit what the native HCL parser recovers. For example, a repeated local name in the same block can yield just the first entry. Distinct resource and data declarations retain their individual addresses.
+
+To verify, open a file declaring both `resource "aws_vpc" "main"` and `data "aws_vpc" "main"`. In the Outline or ⌘⇧O picker, select each address and check its destination. Rename a local without saving and check that its new name appears. The user confirmed Outline was working on 3 December 2026 with 0.0.22 installed. The editor environment was unspecified. Explicit Remote SSH verification remains open. Automated extraction and stdio regressions cover declaration identities, label ranges, UTF-16 coordinates, both LSP response formats and an unsaved rename.
+
 ## User verification
 
 User verifies command palette actions, default formatter selection, format-on-save/code actions without duplicate edits, and the approved workspace environments. The final parity matrix marks each feature accepted, deferred, or intentionally different; it does not claim unrestricted parity.

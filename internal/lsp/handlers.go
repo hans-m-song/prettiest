@@ -61,8 +61,11 @@ func (s *server) receive(in input) (bool, int, error) {
 			Capabilities          *struct {
 				Workspace    struct{ CodeLens struct{ RefreshSupport bool } }
 				TextDocument struct {
-					Completion         struct{ CompletionItem struct{ SnippetSupport bool } }
-					Definition         struct{ LinkSupport bool }
+					Completion     struct{ CompletionItem struct{ SnippetSupport bool } }
+					Definition     struct{ LinkSupport bool }
+					DocumentSymbol struct {
+						HierarchicalDocumentSymbolSupport bool `json:"hierarchicalDocumentSymbolSupport"`
+					} `json:"documentSymbol"`
 					PublishDiagnostics struct {
 						VersionSupport bool `json:"versionSupport"`
 					} `json:"publishDiagnostics"`
@@ -75,6 +78,7 @@ func (s *server) receive(in input) (bool, int, error) {
 		s.versionDiagnostics = p.Capabilities.TextDocument.PublishDiagnostics.VersionSupport
 		s.navigation.completionSnippets = p.Capabilities.TextDocument.Completion.CompletionItem.SnippetSupport
 		s.navigation.definitionLinks = p.Capabilities.TextDocument.Definition.LinkSupport
+		s.navigation.hierarchicalSymbols = p.Capabilities.TextDocument.DocumentSymbol.HierarchicalDocumentSymbolSupport
 		s.navigation.canRefresh = p.Capabilities.Workspace.CodeLens.RefreshSupport
 		s.navigation.initialize(p.RootURI, p.WorkspaceFolders, p.InitializationOptions)
 		s.stage = 1
@@ -86,7 +90,7 @@ func (s *server) receive(in input) (bool, int, error) {
 					"legend": map[string]any{"tokenTypes": []string{"terraformAddress"}, "tokenModifiers": []string{}},
 					"full":   true,
 				},
-				"definitionProvider": true, "referencesProvider": true, "codeLensProvider": map[string]bool{"resolveProvider": false},
+				"definitionProvider": true, "referencesProvider": true, "codeLensProvider": map[string]bool{"resolveProvider": false}, "documentSymbolProvider": true,
 				"workspace": map[string]any{"workspaceFolders": map[string]bool{"supported": true, "changeNotifications": true}}},
 			"serverInfo": map[string]string{"name": "prettiest"},
 		})
@@ -162,7 +166,7 @@ func (s *server) receive(in input) (bool, int, error) {
 				return false, 0, s.failure(m.id, invalidParams, "invalid Terraform dependency lockfile")
 			}
 			return false, 0, s.reply(m.id, versions)
-		case "textDocument/completion", "textDocument/hover", "textDocument/semanticTokens/full", "textDocument/definition", "textDocument/references", "textDocument/codeLens":
+		case "textDocument/completion", "textDocument/hover", "textDocument/semanticTokens/full", "textDocument/definition", "textDocument/references", "textDocument/codeLens", "textDocument/documentSymbol":
 			return false, 0, s.navigationRequest(m)
 		case "textDocument/formatting", "textDocument/rangeFormatting":
 			return false, 0, s.formatRequest(m)
