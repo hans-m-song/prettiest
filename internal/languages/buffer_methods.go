@@ -6,7 +6,7 @@ func SupportsBufferMethod(id, method string) bool {
 	switch method {
 	case "textDocument/definition", "textDocument/references", "textDocument/codeLens":
 		switch id {
-		case "css", "go", "yaml", "ansible", "html", "markdown", "python":
+		case "json", "css", "go", "yaml", "ansible", "html", "markdown", "python":
 			return true
 		}
 	case "textDocument/hover":
