@@ -82,7 +82,7 @@ func (s *server) startNavigation() {
 	n.results = make(chan navigationResult)
 	go func() {
 		var workspace, completionWorkspace terraformnav.Workspace
-		var goDefinitions goDefinitionCache
+		var bindings documentBindingCache
 		var reader schemaReader
 		var cached *terraformnav.Index
 		var root, scope string
@@ -101,8 +101,8 @@ func (s *server) startNavigation() {
 				switch {
 				case r.message.method == "textDocument/documentSymbol":
 					value, err = r.outline()
-				case r.snapshot != nil && (r.message.method == "textDocument/definition" || r.message.method == "textDocument/references"):
-					value, err = r.goNavigation(&goDefinitions)
+				case r.snapshot != nil && (r.message.method == "textDocument/definition" || r.message.method == "textDocument/references" || r.message.method == "textDocument/codeLens"):
+					value, err = r.bufferNavigation(&bindings)
 				case r.message.method == "textDocument/semanticTokens/full":
 					value, err = r.semanticTokens()
 				case r.message.method == "textDocument/completion":
@@ -357,8 +357,12 @@ func (s *server) navigationRequest(m message) error {
 		return s.failure(m.id, invalidParams, "invalid navigation parameters")
 	}
 	d := s.documents[p.TextDocument.URI]
-	if d != nil && d.language == "go" && (m.method == "textDocument/definition" || m.method == "textDocument/references") {
-		return s.goNavigationRequest(m, d, *p.Position, p.Context.IncludeDeclaration)
+	if d != nil && (d.language == "go" || d.language == "yaml" || d.language == "ansible") && (m.method == "textDocument/definition" || m.method == "textDocument/references" || m.method == "textDocument/codeLens") {
+		var position textdoc.Position
+		if p.Position != nil {
+			position = *p.Position
+		}
+		return s.bufferNavigationRequest(m, d, position, p.Context.IncludeDeclaration)
 	}
 	file := localFilePath(p.TextDocument.URI)
 	extension := filepath.Ext(file)

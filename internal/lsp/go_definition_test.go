@@ -162,7 +162,7 @@ func TestGoDefinitionHonorsCancellationAndResourceLimits(t *testing.T) {
 	}
 }
 
-func buildGoDefinitionTestTable(t *testing.T, source string) *goDefinitions {
+func buildGoDefinitionTestTable(t *testing.T, source string) *documentBindings {
 	t.Helper()
 	definitions, err := buildGoDefinitions(context.Background(), source)
 	if err != nil {

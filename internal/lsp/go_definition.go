@@ -18,17 +18,17 @@ const (
 	maxGoDefinitionASTDepth    = 128
 )
 
-type goDefinitionEntry struct {
+type bindingOccurrence struct {
 	originStart int32
 	originEnd   int32
 	targetStart int32
 	targetEnd   int32
 }
 
-// goDefinitions is immutable after construction and stores only compact byte
+// documentBindings is immutable after construction and stores only compact byte
 // spans. It retains no source, AST, package, or go/types state.
-type goDefinitions struct {
-	entries []goDefinitionEntry
+type documentBindings struct {
+	entries []bindingOccurrence
 }
 
 type goDefinitionImportDenied struct{}
@@ -41,7 +41,7 @@ type goDefinitionWalkAbort struct{ err error }
 
 // buildGoDefinitions resolves identifiers against one open document snapshot.
 // Imports are deliberately unavailable: no package or filesystem lookup occurs.
-func buildGoDefinitions(ctx context.Context, source string) (*goDefinitions, error) {
+func buildGoDefinitions(ctx context.Context, source string) (*documentBindings, error) {
 	if ctx == nil {
 		return nil, fmt.Errorf("Go definition requires a context")
 	}
@@ -51,7 +51,7 @@ func buildGoDefinitions(ctx context.Context, source string) (*goDefinitions, err
 	if len(source) > maxGoDefinitionSourceBytes {
 		return nil, fmt.Errorf("Go definition source exceeds 4 MiB")
 	}
-	empty := &goDefinitions{}
+	empty := &documentBindings{}
 	if !utf8.ValidString(source) {
 		return empty, nil
 	}
@@ -123,7 +123,7 @@ func buildGoDefinitions(ctx context.Context, source string) (*goDefinitions, err
 		return nil, err
 	}
 
-	entries := make([]goDefinitionEntry, 0, min(len(info.Defs)+len(info.Uses), 16384))
+	entries := make([]bindingOccurrence, 0, min(len(info.Defs)+len(info.Uses), 16384))
 	for index, ident := range identifiers {
 		if index&255 == 0 {
 			if err := ctx.Err(); err != nil {
@@ -150,7 +150,7 @@ func buildGoDefinitions(ctx context.Context, source string) (*goDefinitions, err
 		if !goDefinitionValidIdentSpan(source, ident, origin) || !target.contains(target, len(source)) {
 			continue
 		}
-		entries = append(entries, goDefinitionEntry{
+		entries = append(entries, bindingOccurrence{
 			originStart: int32(origin.Start), originEnd: int32(origin.End),
 			targetStart: int32(target.Start), targetEnd: int32(target.End),
 		})
@@ -159,7 +159,7 @@ func buildGoDefinitions(ctx context.Context, source string) (*goDefinitions, err
 		return nil, err
 	}
 
-	slices.SortFunc(entries, func(left, right goDefinitionEntry) int {
+	slices.SortFunc(entries, func(left, right bindingOccurrence) int {
 		if left.originStart < right.originStart {
 			return -1
 		}
@@ -196,12 +196,12 @@ func buildGoDefinitions(ctx context.Context, source string) (*goDefinitions, err
 
 	// Retain exactly the live rows; construction growth slack should not count
 	// against the cache after the builder's temporary state becomes unreachable.
-	compact := make([]goDefinitionEntry, len(entries))
+	compact := make([]bindingOccurrence, len(entries))
 	copy(compact, entries)
-	return &goDefinitions{entries: compact}, nil
+	return &documentBindings{entries: compact}, nil
 }
 
-func (definitions *goDefinitions) lookup(offset int) (origin, target outlineSpan, ok bool) {
+func (definitions *documentBindings) lookup(offset int) (origin, target outlineSpan, ok bool) {
 	if definitions == nil || offset < 0 || int64(offset) > int64(maxGoDefinitionSourceBytes) {
 		return outlineSpan{}, outlineSpan{}, false
 	}
@@ -225,7 +225,7 @@ func (definitions *goDefinitions) lookup(offset int) (origin, target outlineSpan
 		outlineSpan{Start: int(entry.targetStart), End: int(entry.targetEnd)}, true
 }
 
-func (definitions *goDefinitions) entryCount() int {
+func (definitions *documentBindings) entryCount() int {
 	if definitions == nil {
 		return 0
 	}
@@ -234,11 +234,11 @@ func (definitions *goDefinitions) entryCount() int {
 
 // retainedBytes estimates the table object and its exact-capacity entry slice.
 // The source snapshot belongs to the document and is not included.
-func (definitions *goDefinitions) retainedBytes() int64 {
+func (definitions *documentBindings) retainedBytes() int64 {
 	if definitions == nil {
 		return 0
 	}
-	return int64(unsafe.Sizeof(*definitions)) + int64(cap(definitions.entries))*int64(unsafe.Sizeof(goDefinitionEntry{}))
+	return int64(unsafe.Sizeof(*definitions)) + int64(cap(definitions.entries))*int64(unsafe.Sizeof(bindingOccurrence{}))
 }
 
 func goDefinitionObject(object types.Object) bool {
@@ -262,7 +262,7 @@ func goDefinitionValidIdentSpan(source string, ident *ast.Ident, span outlineSpa
 		source[span.Start:span.End] == ident.Name
 }
 
-func deduplicateGoDefinitionEntries(entries []goDefinitionEntry) []goDefinitionEntry {
+func deduplicateGoDefinitionEntries(entries []bindingOccurrence) []bindingOccurrence {
 	if len(entries) < 2 {
 		return entries
 	}

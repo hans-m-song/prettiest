@@ -11,7 +11,7 @@ const (
 	maxGoReferencePositionBytes = 16 << 20
 )
 
-func (definitions *goDefinitions) references(ctx context.Context, offset int, includeDeclaration bool) ([]outlineSpan, error) {
+func (definitions *documentBindings) references(ctx context.Context, offset int, includeDeclaration bool) ([]outlineSpan, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -39,7 +39,7 @@ func (definitions *goDefinitions) references(ctx context.Context, offset int, in
 			continue
 		}
 		if len(result) == maxGoReferenceResults {
-			return nil, fmt.Errorf("Go references exceed %d locations", maxGoReferenceResults)
+			return nil, fmt.Errorf("Document references exceed %d locations", maxGoReferenceResults)
 		}
 		result = append(result, origin)
 	}
@@ -49,7 +49,7 @@ func (definitions *goDefinitions) references(ctx context.Context, offset int, in
 	return result, nil
 }
 
-func (r *navigationWork) goReferences(table *goDefinitions) (any, error) {
+func (r *navigationWork) goReferences(table *documentBindings) (any, error) {
 	spans, err := table.references(r.ctx, r.offset, r.includeDeclaration)
 	if err != nil {
 		return nil, err
@@ -57,7 +57,7 @@ func (r *navigationWork) goReferences(table *goDefinitions) (any, error) {
 	// The fixed cost bounds Location syntax, numeric positions and separators.
 	// A JSON string may need six bytes per byte of the original URI.
 	if len(spans)*(192+6*len(r.documentURI)) > maxGoReferenceResponseBytes {
-		return nil, fmt.Errorf("Go references response exceeds 4 MiB")
+		return nil, fmt.Errorf("Document references response exceeds 4 MiB")
 	}
 
 	locations := make([]navigationLocation, 0, len(spans))
@@ -69,11 +69,11 @@ func (r *navigationWork) goReferences(table *goDefinitions) (any, error) {
 				return nil, err
 			}
 			if work > remaining {
-				return nil, fmt.Errorf("Go references position mapping exceeds 16 MiB")
+				return nil, fmt.Errorf("Document references position mapping exceeds 16 MiB")
 			}
 			remaining -= work
 		}
-		location, err := goNavigationRange(r.ctx, r.snapshot, span)
+		location, err := bufferNavigationRange(r.ctx, r.snapshot, span)
 		if err != nil {
 			return nil, err
 		}

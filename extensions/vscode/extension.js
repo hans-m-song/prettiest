@@ -133,20 +133,21 @@ async function activate(context) {
           return next(document, position, token);
         },
         async provideDefinition(document, position, token, next) {
-          if (document.languageId === "go") {
+          if (["go", "yaml", "ansible"].includes(document.languageId)) {
             return token?.isCancellationRequested ? null : next(document, position, token);
           }
           if (!(await ensureNavigationReady(document.uri, token))) return null;
           return next(document, position, token);
         },
         async provideReferences(document, position, options, token, next) {
-          if (document.languageId === "go") {
+          if (["go", "yaml", "ansible"].includes(document.languageId)) {
             return token?.isCancellationRequested ? null : next(document, position, options, token);
           }
           if (!(await ensureNavigationReady(document.uri, token))) return null;
           return next(document, position, options, token);
         },
         async provideCodeLenses(document, token, next) {
+          if (["go", "yaml", "ansible"].includes(document.languageId)) return token?.isCancellationRequested ? null : next(document, token);
           if (!(await ensureNavigationReady(document.uri, token))) return null;
           return next(document, token);
         },
@@ -173,7 +174,7 @@ async function activate(context) {
     fillClientCapabilities() {},
     initialize(capabilities) {
       const terraform = remoteFeatureSelector;
-      const definitionsAndReferences = [...terraform, ...languageSelector(["go"], false)];
+      const definitionsAndReferences = [...terraform, ...languageSelector(["go", "yaml", "ansible"], false)];
       const providers = [
         ["formatting", capabilities.documentFormattingProvider, languageSelector(context.extension.packageJSON.prettiestFormattingLanguages || languages, !!mirror)],
         ["rangeFormatting", capabilities.documentRangeFormattingProvider,
@@ -186,7 +187,7 @@ async function activate(context) {
         ["semanticTokens", capabilities.semanticTokensProvider, terraform],
         ["definition", capabilities.definitionProvider, definitionsAndReferences],
         ["references", capabilities.referencesProvider, definitionsAndReferences],
-        ["codeLens", capabilities.codeLensProvider, terraform],
+        ["codeLens", capabilities.codeLensProvider, definitionsAndReferences],
       ];
       for (const [method, supported, documentSelector] of providers) {
         if (!supported) continue;
@@ -241,7 +242,11 @@ async function activate(context) {
       client.sendNotification("prettiest/terraformWorkspaceTrust", { trusted: true }).then(() => vscode.workspace.textDocuments.forEach(observe)).catch(error => {
         outputChannel.appendLine(`Could not update Terraform workspace trust: ${error.message || error}`);
       })),
-    vscode.commands.registerCommand("prettiest.showTerraformReferences", async (uri, position) => {
+    vscode.commands.registerCommand("prettiest.showTerraformReferences", showDocumentReferences),
+    vscode.commands.registerCommand("prettiest.showDocumentReferences", showDocumentReferences),
+  );
+
+  async function showDocumentReferences(uri, position) {
       if (typeof uri !== "string" || !Number.isInteger(position?.line) ||
           !Number.isInteger(position?.character)) return;
       const source = uriFromProtocol(uri);
@@ -257,8 +262,7 @@ async function activate(context) {
       await vscode.commands.executeCommand("editor.action.showReferences",
         source, new vscode.Position(position.line, position.character),
         (locations || []).map(location => client.protocol2CodeConverter.asLocation(location)));
-    }),
-  );
+  }
 
   await client.start();
   vscode.workspace.textDocuments.forEach(observe);
