@@ -124,3 +124,16 @@ func TestRunGoIntelligenceOnUnsavedBuffer(t *testing.T) {
 	}
 	shutdownSession(t, s)
 }
+
+func TestGoFieldHoverOnSelector(t *testing.T) {
+	const src = "package demo\ntype Box struct {\n // Width in pixels.\n Width int\n}\nfunc read(b Box) int { return b.Width }"
+	d, err := textdoc.New(context.Background(), "untitled:box.go", "go", src, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := navigationWork{ctx: context.Background(), snapshot: d, offset: strings.LastIndex(src, "Width")}
+	v, err := w.goHover()
+	if err != nil || v == nil || !strings.Contains(v.(map[string]any)["contents"].(completionMarkup).Value, "Width in pixels.") {
+		t.Fatal(v, err)
+	}
+}

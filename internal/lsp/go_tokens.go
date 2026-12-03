@@ -26,7 +26,7 @@ func (r *navigationWork) goTokens() (any, error) {
 				return nil, err
 			}
 		}
-		obj := a.info.ObjectOf(id)
+		obj := a.objectOf(id)
 		kind, mod := 0, 0
 		if a.info.Defs[id] != nil {
 			mod = 1

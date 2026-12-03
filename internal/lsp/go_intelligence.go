@@ -24,7 +24,7 @@ func (r *navigationWork) goHover() (any, error) {
 		if id.Pos() > pos || pos >= id.End() {
 			continue
 		}
-		obj := a.info.ObjectOf(id)
+		obj := a.objectOf(id)
 		if obj == nil || !obj.Pos().IsValid() || !goDefinitionObject(obj) {
 			return nil, nil
 		}

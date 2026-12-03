@@ -50,7 +50,7 @@ func buildGoDefinitions(ctx context.Context, source string) (*documentBindings, 
 	if analysis == nil {
 		return empty, nil
 	}
-	fset, info, identifiers, selectors := analysis.fset, analysis.info, analysis.identifiers, analysis.selectors
+	fset, info, identifiers := analysis.fset, analysis.info, analysis.identifiers
 
 	declarations := make(map[types.Object]outlineSpan)
 	ambiguous := make(map[types.Object]bool)
@@ -86,15 +86,7 @@ func buildGoDefinitions(ctx context.Context, source string) (*documentBindings, 
 				return nil, err
 			}
 		}
-		object := info.Defs[ident]
-		if selector := selectors[ident]; selector != nil {
-			if selection := info.Selections[selector]; selection != nil {
-				object = selection.Obj()
-			}
-		}
-		if object == nil {
-			object = info.Uses[ident]
-		}
+		object := analysis.objectOf(ident)
 		if object == nil || !goDefinitionObject(object) || ambiguous[object] {
 			continue
 		}
@@ -290,6 +282,15 @@ type goBufferAnalysis struct {
 	pkg         *types.Package
 	identifiers []*ast.Ident
 	selectors   map[*ast.Ident]*ast.SelectorExpr
+}
+
+func (a *goBufferAnalysis) objectOf(id *ast.Ident) types.Object {
+	if selector := a.selectors[id]; selector != nil {
+		if selection := a.info.Selections[selector]; selection != nil {
+			return selection.Obj()
+		}
+	}
+	return a.info.ObjectOf(id)
 }
 
 func analyzeGoBuffer(ctx context.Context, source string, mode parser.Mode, scopes bool) (*goBufferAnalysis, error) {
