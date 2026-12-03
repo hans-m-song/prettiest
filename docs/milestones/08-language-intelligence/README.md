@@ -27,6 +27,22 @@ For every language, record applicable capabilities individually: formatting, liv
 - Give peak memory and allocations priority on millisecond work. Investigate ratios above 2×, including sub-100 ms cases, and report absolute values. A benchmark for one feature cannot close a whole language. Repeat comparisons on representative projects before language completion.
 - Commit each verified slice on the primary branch before the next slice. Record independent verification and user acceptance separately.
 
+## Editor coverage at sprint entry and first verified slices
+
+| Language | Formatting in VS Code | Outline | Definition | Completion and hover | References and counts | Semantic tokens |
+| --- | --- | --- | --- | --- | --- | --- |
+| Terraform source | Document | Yes | Module-aware | Yes | Yes | Yes |
+| Terraform variables | Document | Open | Open | Scoped completion | Open | Open |
+| Go | Document | Yes | Same file | Open | Open | Open |
+| JSON | Document and range | Yes, bounded | Open | Open, including JSON Schema | Open | Open |
+| TypeScript | Scoped document and range | Open | Open | Open | Open | Open |
+| Python, YAML, Ansible, TOML, Markdown, HTML, CSS, JSX, Swift | Language-specific document formatter | Open | Open | Open | Open | Open |
+| JavaScript | Saved lint only | Open | Open | Open | Open | Open |
+
+The table describes Prettiest's own providers. VS Code and other installed extensions can offer additional features. Compare applicable behavior separately for each language before closing its row. For example, Python needs import-aware resolution and diagnostics, while JSON needs schema-aware completion, validation and descriptions. Diagnostics and saved-file checkers have distinct lifecycles. Go templates remain CLI inspection only.
+
+The protocol reference for this sprint is the Terraform editing experience listed above. Additional LSP methods such as rename, signature help, workspace symbols, code actions, folding ranges and inlay hints require their own applicability and upstream checks. Track them separately from the Terraform-equivalent baseline.
+
 ## Verified slices
 
 - Go document symbols matched all 385 declarations in the measured gopls fixture, including unsaved edits. [Comparison and resource measurements](../../verification/go-outline-parity.md)
