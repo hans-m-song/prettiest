@@ -1,5 +1,10 @@
 # Current handoff
 
+## 3 December 2026 — cross-language LSP sprint
+
+M08 tracks language-specific parity and upstream measurements. M09 carries unfinished work from the closed baseline milestones. The user authorized independent unit/protocol testing, benchmarks, adversarial review and commits between verified slices. Go document symbols (354d658), same-file definitions (f52aef8, regression 78a6e89), same-file references (3f1f926) and JSON document symbols (c0a9960) are committed. An isolated VS Code window exercised those features with an untitled buffer and the built-in JSON language provider disabled. Commit 1464793 closes the npm outline size gap. All six document/response-shape comparisons matched in the final VSIX. The flat npm edit measured 74.65 ms versus 37.27 ms; large JSON RSS and edit overhead remain open. Next Go scope is package-aware definitions and references, followed by hover, completion, semantic tokens and accurate reference-count lenses. Other language rows remain open in M08. The 0.0.23 macOS ARM64 VSIX was installed and verified in an isolated VS Code profile. The full normal Go suite and vet passed. A pre-existing range-format test timed out under the race detector on both the baseline and candidate. See the M08 verification links. The existing dirty work predates this sprint.
+
+
 Updated: 2026-11-17.
 
 ## Completed phase: accepted CLI and Go formatter protection

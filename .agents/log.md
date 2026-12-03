@@ -355,3 +355,7 @@
 - Protection complete: migrated CLI old exits/check and misleading stderr failure test; added nine new public-seam test functions (one CLI, six formatter, two existing-harness LSP). Exact tag columns, ragged/repeated keys, outer cleanup/quoted and singleton gaps, idempotence, malformed identity/physical positions, snapshot nil cache, entry cancellation/source cap and unsaved Go edit/apply paths. Root repaired test-only fixture syntax/layout after taking over formatter file; no production changes.
 - Targeted CLI/formatter/LSP and final full `go test ./...` passed with Go 1.27.1 CGO0. Independent read-only review closed after binding each batch path to its exact report line. Gofmt/diff checks passed; all 91 original non-test manifest inputs and bin/prettiest8266aca7 remain hash-identical. No rebuild/promotion required.
 - Recorded scoped M07-T01/T11 complete and M06-T03 format-only accepted/protected; broader tasks/milestones and all unimplemented languages/tools remain open. No new source batch active. Unrelated .DS_Store retained untouched.
+
+## 3 December 2026 — language parity verification
+
+Compare per-method semantics before interpreting latency and memory. M08 records the applicable Terraform-equivalent capabilities per language and uses real upstream editor processes. Verify both unsaved edits and equivalent results before committing. gopls loads the package on first navigation while the current Go provider resolves the open buffer only.
