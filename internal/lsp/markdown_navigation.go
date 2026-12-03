@@ -11,12 +11,9 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/ast"
-	"github.com/yuin/goldmark/extension"
 	"github.com/yuin/goldmark/parser"
 	"github.com/yuin/goldmark/text"
-	"github.com/yuin/goldmark/util"
 )
 
 const (
@@ -57,12 +54,7 @@ func buildMarkdownBindings(ctx context.Context, source string) (*documentBinding
 		return table, nil
 	}
 
-	links := goldmark.New(
-		goldmark.WithExtensions(extension.GFM),
-		goldmark.WithParserOptions(parser.WithInlineParsers(
-			util.Prioritized(markdownNavigationLinkParser{delegate: parser.NewLinkParser()}, 199),
-		)),
-	).Parser().Parse(text.NewReader([]byte(source)))
+	links := markdownNavigationParser().Parse(text.NewReader([]byte(source)))
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}

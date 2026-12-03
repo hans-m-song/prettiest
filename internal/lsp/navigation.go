@@ -112,9 +112,12 @@ func (s *server) startNavigation() {
 						value, err = r.bufferNavigation(&bindings)
 					}
 				case r.snapshot != nil && r.message.method == "textDocument/completion":
-					if r.snapshot.LanguageID() == "go" {
+					switch r.snapshot.LanguageID() {
+					case "go":
 						value, err = r.goCompletions()
-					} else {
+					case "markdown":
+						value, err = r.markdownCompletions()
+					case "yaml", "ansible":
 						value, err = r.yamlAliasCompletions()
 					}
 				case r.snapshot != nil && (r.message.method == "textDocument/definition" || r.message.method == "textDocument/references" || r.message.method == "textDocument/codeLens"):

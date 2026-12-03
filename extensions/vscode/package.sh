@@ -65,6 +65,9 @@ node -e '
     if (ids.includes("terraform")) ids.push("terraform-vars");
     const rangeIds = capabilities.filter(c => c.lspRangeFormat).map(c => c.language);
     if (!ids.length || !capabilities.some(c => c.lintProviders?.length)) throw new Error("The server must support formatting and saved-file lint");
+    const buffers = capabilities.filter(c => c.language !== "terraform" && c.language !== "terraform-vars");
+    manifest.prettiestBufferLanguages = Object.fromEntries(["lspCompletion", "lspHover", "lspDefinition", "lspSemanticTokens"].map(op =>
+      [op, buffers.filter(c => c[op]).map(c => c.language)]));
     manifest.prettiestRangeLanguages = rangeIds;
     manifest.prettiestFormattingLanguages = ids;
     manifest.prettiestOutlineLanguages = capabilities.filter(c => c.lspDocumentSymbols).map(c => c.language);

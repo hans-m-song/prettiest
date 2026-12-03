@@ -40,11 +40,11 @@ function uriFromProtocol(uri) {
   return mirror ? mirror.fromProtocol(uri) : vscode.Uri.parse(uri);
 }
 
-const bufferCompletionLanguages = ["go", "yaml", "ansible"];
-const bufferHoverLanguages = [...bufferCompletionLanguages, "python", "toml", "json"];
-const bufferNavigationLanguages = ["json", "css", ...bufferCompletionLanguages, "html", "markdown", "python"];
-
 async function activate(context) {
+  const buffer = context.extension.packageJSON.prettiestBufferLanguages || {};
+  const bufferCompletionLanguages = buffer.lspCompletion || [];
+  const bufferHoverLanguages = buffer.lspHover || [];
+  const bufferNavigationLanguages = buffer.lspDefinition || [];
   const outputChannel = vscode.window.createOutputChannel("Prettiest");
   context.subscriptions.push(
     outputChannel,
@@ -180,18 +180,18 @@ async function activate(context) {
     fillClientCapabilities() {},
     initialize(capabilities) {
       const terraform = remoteFeatureSelector;
-      const completionAndHover = [...terraform, ...languageSelector(bufferCompletionLanguages, false)];
+      const completions = [...terraform, ...languageSelector(bufferCompletionLanguages, false)];
       const definitionsAndReferences = [...terraform, ...languageSelector(bufferNavigationLanguages, false)];
       const providers = [
         ["formatting", capabilities.documentFormattingProvider, languageSelector(context.extension.packageJSON.prettiestFormattingLanguages || languages, !!mirror)],
         ["rangeFormatting", capabilities.documentRangeFormattingProvider,
           languageSelector(context.extension.packageJSON.prettiestRangeLanguages || ["json"], !!mirror)],
         ["completion", capabilities.completionProvider,
-          [...completionAndHover, { language: "terraform-vars", scheme: "file" },
+          [...completions, { language: "terraform-vars", scheme: "file" },
             ...(mirror ? [{ language: "terraform-vars", scheme: "vscode-remote", pattern: "**/*.tfvars" }] : [])]],
         ["documentSymbol", capabilities.documentSymbolProvider, languageSelector(context.extension.packageJSON.prettiestOutlineLanguages || ["terraform", "go", "json"], !!mirror)],
         ["hover", capabilities.hoverProvider, [...terraform, ...languageSelector(bufferHoverLanguages, false)]],
-        ["semanticTokens", capabilities.semanticTokensProvider, [...terraform, ...languageSelector(["go"], false)]],
+        ["semanticTokens", capabilities.semanticTokensProvider, [...terraform, ...languageSelector(buffer.lspSemanticTokens || [], false)]],
         ["definition", capabilities.definitionProvider, definitionsAndReferences],
         ["references", capabilities.referencesProvider, definitionsAndReferences],
         ["codeLens", capabilities.codeLensProvider, definitionsAndReferences],
