@@ -23,6 +23,9 @@ func (r *navigationWork) bindingTokens(b *documentBindings) (any, error) {
 			}
 		}
 		start, end := int(row.originStart), int(row.originEnd)
+		if r.snapshot.LanguageID() == "python" {
+			kind = b.tokenClassAt(row.targetStart)
+		}
 		if r.snapshot.LanguageID() == "json" {
 			// Object punctuation marking an array-item schema is not a name.
 			if end-start <= 2 || source[start] != '"' || source[end-1] != '"' {

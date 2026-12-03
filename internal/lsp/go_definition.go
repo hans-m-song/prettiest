@@ -30,6 +30,7 @@ type bindingOccurrence struct {
 type documentBindings struct {
 	entries    []bindingOccurrence
 	schemaDocs []jsonSchemaAnnotations
+	classes    []bindingClass
 }
 
 type goDefinitionImportDenied struct{}
@@ -187,7 +188,7 @@ func (definitions *documentBindings) retainedBytes() int64 {
 	if definitions == nil {
 		return 0
 	}
-	return int64(unsafe.Sizeof(*definitions)) + int64(cap(definitions.entries))*int64(unsafe.Sizeof(bindingOccurrence{})) + int64(cap(definitions.schemaDocs))*int64(unsafe.Sizeof(jsonSchemaAnnotations{}))
+	return int64(unsafe.Sizeof(*definitions)) + int64(cap(definitions.entries))*int64(unsafe.Sizeof(bindingOccurrence{})) + int64(cap(definitions.schemaDocs))*int64(unsafe.Sizeof(jsonSchemaAnnotations{})) + int64(cap(definitions.classes))*int64(unsafe.Sizeof(bindingClass{}))
 }
 
 func goDefinitionObject(object types.Object) bool {

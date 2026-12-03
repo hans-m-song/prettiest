@@ -18,7 +18,7 @@ func SupportsBufferMethod(id, method string) bool {
 		return id == "python" || id == "go" || id == "yaml" || id == "ansible" || id == "markdown"
 	case "textDocument/semanticTokens/full":
 		switch id {
-		case "go", "yaml", "ansible", "css", "json", "html":
+		case "go", "yaml", "ansible", "css", "json", "html", "python":
 			return true
 		}
 	}

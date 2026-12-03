@@ -187,7 +187,17 @@ func buildPythonBindings(ctx context.Context, source string) (*documentBindings,
 	}
 	compact := make([]bindingOccurrence, len(entries))
 	copy(compact, entries)
-	return &documentBindings{entries: compact}, nil
+	bindings := &documentBindings{entries: compact}
+	for _, row := range compact {
+		if row.originStart != row.targetStart {
+			continue
+		}
+		kind := b.tokenClass(outlineSpan{int(row.originStart), int(row.originEnd)})
+		if kind != tokenVariable {
+			bindings.classes = append(bindings.classes, bindingClass{row.targetStart, uint8(kind)})
+		}
+	}
+	return bindings, nil
 }
 
 func (b *pythonBindingBuilder) newScope(kind pythonBindingScopeKind, parent *pythonBindingScope) *pythonBindingScope {

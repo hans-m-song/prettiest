@@ -75,13 +75,13 @@ func (r *navigationWork) pythonCompletions() (any, error) {
 				return nil, fmt.Errorf("Python lexical completion exceeds response budget")
 			}
 			kind := 6
-			if site := analysis.roles[target]; site != nil && site.kind == pythonBindingDefinition {
-				before := strings.TrimRight(analysis.source[:target.Start], " \t")
-				if strings.HasSuffix(before, "class") {
-					kind = 7
-				} else if strings.HasSuffix(before, "def") {
-					kind = 3
-				}
+			switch analysis.tokenClass(target) {
+			case tokenClass:
+				kind = 7
+			case tokenFunction:
+				kind = 3
+			case tokenMethod:
+				kind = 2
 			}
 			items = append(items, moduleCompletionItem{Label: name, Kind: kind, Detail: "Python lexical binding", Edit: textEdit{Range: replace, NewText: name}})
 		}
