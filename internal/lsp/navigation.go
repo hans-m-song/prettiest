@@ -123,6 +123,8 @@ func (s *server) startNavigation() {
 						value, err = r.pythonCompletions()
 					case "json":
 						value, err = r.jsonPointerCompletion()
+					case "javascript", "javascriptreact", "typescript":
+						value, err = r.scriptCompletions()
 					case "markdown":
 						value, err = r.markdownCompletions()
 					case "yaml", "ansible":

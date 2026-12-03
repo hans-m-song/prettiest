@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"sort"
 	"strings"
-	"unicode"
 
 	ts "github.com/odvcencio/gotreesitter"
 	"github.com/odvcencio/gotreesitter/grammars/javascript"
@@ -52,6 +51,7 @@ type scriptBindingUse struct {
 	span      outlineSpan
 	scope     *scriptBindingScope
 	namespace scriptNamespace
+	jsx       bool
 }
 
 type scriptBindingBuilder struct {
@@ -447,14 +447,12 @@ func (b *scriptBindingBuilder) useJSXComponent(node *ts.Node, scope *scriptBindi
 		return
 	}
 	name := scriptNodeText(node, b.source)
-	for _, r := range name {
-		if r == '$' || r == '_' {
-			continue
+	if scriptJSXComponentName(name) {
+		before := len(b.uses)
+		b.use(node, scope)
+		if len(b.uses) > before {
+			b.uses[len(b.uses)-1].jsx = true
 		}
-		if unicode.IsUpper(r) {
-			b.use(node, scope)
-		}
-		return
 	}
 }
 

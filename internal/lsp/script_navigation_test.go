@@ -3,6 +3,7 @@ package lsp
 import (
 	"context"
 	"errors"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -89,6 +90,14 @@ value;
 	paramTitle := strings.Index(source, "title})")
 	checkScriptBinding(t, bindings, source, strings.LastIndex(source, "{title}")+1, paramTitle)
 	checkScriptBinding(t, bindings, source, strings.Index(source, "<Widget")+1, strings.Index(source, "function Widget")+len("function "))
+	assertScriptReferences(t, bindings, innerValue, false, []outlineSpan{{Start: strings.Index(source, "value;"), End: strings.Index(source, "value;") + len("value")}})
+	assertScriptReferences(t, bindings, rootValue, false, []outlineSpan{
+		{Start: strings.Index(source, "value}") + 1 - 1, End: strings.Index(source, "value}") + len("value")},
+		{Start: strings.LastIndex(source, "value;"), End: strings.LastIndex(source, "value;") + len("value")},
+	})
+	titleUse := strings.LastIndex(source, "{title}") + 1
+	assertScriptReferences(t, bindings, paramTitle, false, []outlineSpan{{Start: titleUse, End: titleUse + len("title")}})
+	assertScriptReferences(t, bindings, strings.Index(source, "function Widget")+len("function "), false, []outlineSpan{{Start: strings.Index(source, "<Widget") + 1, End: strings.Index(source, "<Widget") + 1 + len("Widget")}})
 	if _, _, ok := bindings.lookup(strings.Index(source, "<div") + 1); ok {
 		t.Error("lowercase intrinsic JSX tag resolved to a same-named variable")
 	}
@@ -110,14 +119,16 @@ const result: Box<string> = identity("x");
 	shapeDeclaration := strings.Index(source, "Shape")
 	boxDeclaration := strings.Index(source, "Box<T>")
 	boxTypeParameter := strings.Index(source, "Box<T>") + len("Box<")
+	boxTypeUse := strings.Index(source, "item: T") + len("item: ")
 	functionTypeParameter := strings.Index(source, "identity<T>") + len("identity<")
 	checkScriptBinding(t, bindings, source, strings.Index(source, "Shape {"), shapeDeclaration)
 	checkScriptBinding(t, bindings, source, strings.Index(source, "type Box")+len("type "), boxDeclaration)
-	checkScriptBinding(t, bindings, source, strings.Index(source, "item: T")+len("item: "), boxTypeParameter)
+	checkScriptBinding(t, bindings, source, boxTypeUse, boxTypeParameter)
 	checkScriptBinding(t, bindings, source, strings.Index(source, "value: T")+len("value: "), functionTypeParameter)
 	checkScriptBinding(t, bindings, source, strings.Index(source, ": Box<T>")+2, boxDeclaration)
 	checkScriptBinding(t, bindings, source, strings.Index(source, ": Box<T>")+len(": Box<"), functionTypeParameter)
 	checkScriptBinding(t, bindings, source, strings.LastIndex(source, "Box<string>"), boxDeclaration)
+	assertScriptReferences(t, bindings, boxTypeParameter, false, []outlineSpan{{Start: boxTypeUse, End: boxTypeUse + 1}})
 	if _, _, ok := bindings.lookup(strings.Index(source, "value: string")); ok {
 		t.Error("interface property name resolved as a lexical reference")
 	}
@@ -141,6 +152,8 @@ export { Foo } from "module";
 	valueUse := strings.LastIndex(source, "return T") + len("return ")
 	checkScriptBinding(t, bindings, source, typeUse, typeDeclaration)
 	checkScriptBinding(t, bindings, source, valueUse, valueParameter)
+	assertScriptReferences(t, bindings, typeDeclaration, false, []outlineSpan{{Start: typeUse, End: typeUse + 1}})
+	assertScriptReferences(t, bindings, valueParameter, false, []outlineSpan{{Start: valueUse, End: valueUse + 1}})
 	if _, _, ok := bindings.lookup(strings.Index(source, "Foo")); ok {
 		t.Error("re-export from an external module resolved as a local reference")
 	}
@@ -180,6 +193,14 @@ func checkScriptBinding(t *testing.T, bindings *documentBindings, source string,
 	origin, target, ok := bindings.lookup(originStart)
 	if !ok || origin != wantOrigin || target != wantTarget {
 		t.Errorf("lookup(%d) = (%+v, %+v, %t), want (%+v, %+v, true); entries=%+v", originStart, origin, target, ok, wantOrigin, wantTarget, bindings.entries)
+	}
+}
+
+func assertScriptReferences(t *testing.T, bindings *documentBindings, declarationOffset int, includeDeclaration bool, want []outlineSpan) {
+	t.Helper()
+	got, err := bindings.references(context.Background(), declarationOffset, includeDeclaration)
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Errorf("references(%d, %t) = %+v, %v; want %+v", declarationOffset, includeDeclaration, got, err, want)
 	}
 }
 
