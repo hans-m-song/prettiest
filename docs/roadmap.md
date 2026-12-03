@@ -14,6 +14,8 @@ Closing a baseline recognizes delivered and verified behavior. Outstanding featu
 
 ## Prior roadmap and evidence
 
+<details><summary>Original plans and dependencies, superseded by the current milestone boundaries above</summary>
+
 Design baseline — 2026-11-16; delivery updated 2026-11-17. M00 and M01 are complete. The JSON CLI is accepted/protected with its initial performance baseline recorded. M02 is accepted/protected; implemented portions of M03, M04 and M06 are accepted/protected. M07 tracks requested language expansion; scoped Go formatting and tag alignment are accepted/protected. This roadmap documents the delivery sequence; it does not itself authorize source implementation or establish user acceptance.
 
 All project planning and tracking are local Markdown. This file is the milestone index; each task file owns its detailed scope, dependencies, status, and acceptance evidence. No external tracker is used.
@@ -103,3 +105,5 @@ The target has no separate check command or flag. The format-only candidate
 implements that migration; retained older binaries use their earlier interface.
 [M06-T03](milestones/06-release/M06-T03-cli-contract.md) owns its pending acceptance.
 Lint/fix/provider and capability-discovery implementation remain separate work.
+
+</details>

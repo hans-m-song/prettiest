@@ -305,7 +305,7 @@ func (s *server) navigationChanged() error {
 func (s *server) cancelDocumentOutline(uri string) error {
 	for _, request := range s.navigation.pending {
 		if request.directOutline && request.documentURI == uri {
-			if err := s.stopNavigation(request, -32801, "Terraform document changed"); err != nil {
+			if err := s.stopNavigation(request, -32801, outlineLabel(request.snapshot.LanguageID())+" document changed"); err != nil {
 				return err
 			}
 		}
@@ -526,7 +526,7 @@ func (s *server) finishNavigation(result navigationResult) error {
 	if r.directOutline {
 		d := s.documents[r.documentURI]
 		if d == nil || d.document != r.snapshot || d.generation != r.documentGeneration || d.desynced {
-			return s.failure(r.message.id, -32801, "Terraform document changed while producing symbols")
+			return s.failure(r.message.id, -32801, outlineLabel(r.snapshot.LanguageID())+" document changed while producing symbols")
 		}
 	}
 	if errors.Is(result.err, context.Canceled) {

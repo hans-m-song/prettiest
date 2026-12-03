@@ -4,7 +4,7 @@ The reference experience is the Terraform provider in Prettiest 0.0.22. A langua
 
 | Language or mode | Existing foundation | Upstream comparison target | Remaining intelligence scope |
 | --- | --- | --- | --- |
-| Go | Accepted formatting and struct-tag alignment, saved-file checkers | gopls, gofmt | Document symbols first, then package-aware completion, hover, definitions, references, counts and semantic tokens |
+| Go | Verified document symbols, accepted formatting and struct-tag alignment, saved-file checkers | gopls, gofmt | Package-aware completion, hover, definitions, references, counts and semantic tokens |
 | Python | Native subset formatter and live lint | Ruff for lint/format, Pyright for intelligence | Scope/import-aware symbols and references, completions, hover, tokens and counts |
 | TypeScript | Accepted syntax inspection and scalar-formatting candidate | TypeScript language service | Project-aware intelligence, semantic navigation and counts |
 | JavaScript and JSX | Saved lint for JavaScript, JSX opening-tag formatter | TypeScript language service, ESLint, Prettier | Intelligent editing for both IDs and explicit JSX contexts |
@@ -26,3 +26,7 @@ For every language, record applicable capabilities individually: formatting, liv
 - Compare matching upstream versions on the same source and edit sequence. Record semantic differences, startup, warm and changed-buffer latency, peak memory, fixture scale and method. Keep semantic coverage and performance results separate.
 - Give peak memory and allocations priority on millisecond work. Investigate ratios above 2×, including sub-100 ms cases, and report absolute values. A benchmark for one feature cannot close a whole language. Repeat comparisons on representative projects before language completion.
 - Commit each verified slice on the primary branch before the next slice. Record independent verification and user acceptance separately.
+
+## Verified slices
+
+- Go document symbols matched all 385 declarations in the measured gopls fixture, including unsaved edits. [Comparison and resource measurements](../../verification/go-outline-parity.md)

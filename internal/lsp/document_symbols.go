@@ -9,16 +9,30 @@ import (
 )
 
 const (
-	maxTerraformOutlineSourceBytes   = 4 << 20
-	maxTerraformOutlineResponseBytes = 4 << 20
-	maxTerraformOutlinePositionBytes = 16 << 20
+	maxOutlineSourceBytes   = 4 << 20
+	maxOutlineResponseBytes = 4 << 20
+	maxOutlinePositionBytes = 16 << 20
 )
 
+// Outline providers return half-open byte ranges into the open snapshot.
+type outlineSpan struct{ Start, End int }
+
+type outlineSymbol struct {
+	Name      string
+	Kind      int
+	Range     outlineSpan
+	Selection outlineSpan
+	Detail    string
+	Children  []outlineSymbol
+}
+
 type documentSymbol struct {
-	Name           string        `json:"name"`
-	Kind           int           `json:"kind"`
-	Range          textdoc.Range `json:"range"`
-	SelectionRange textdoc.Range `json:"selectionRange"`
+	Name           string           `json:"name"`
+	Detail         string           `json:"detail,omitempty"`
+	Kind           int              `json:"kind"`
+	Range          textdoc.Range    `json:"range"`
+	SelectionRange textdoc.Range    `json:"selectionRange"`
+	Children       []documentSymbol `json:"children,omitempty"`
 }
 
 type symbolInformation struct {
@@ -40,14 +54,15 @@ func (s *server) documentSymbolRequest(m message) error {
 		return s.failure(m.id, invalidParams, "invalid document symbol parameters")
 	}
 	d := s.documents[p.TextDocument.URI]
-	if d == nil || !terraformOutlineDocument(d) {
+	if d == nil || (d.language != "terraform" && d.language != "go") {
 		return s.reply(m.id, []any{})
 	}
 	if d.desynced || d.document == nil {
 		return s.failure(m.id, requestFailed, "document synchronization lost")
 	}
-	if len(d.document.Text()) > maxTerraformOutlineSourceBytes {
-		return s.failure(m.id, requestFailed, "Terraform outline source exceeds 4 MiB")
+	label := outlineLabel(d.language)
+	if len(d.document.Text()) > maxOutlineSourceBytes {
+		return s.failure(m.id, requestFailed, label+" outline source exceeds 4 MiB")
 	}
 	if s.requests[m.key] != nil || s.navigation.pending[m.key] != nil {
 		return s.failure(m.id, invalidRequest, "request id already in flight")
@@ -69,140 +84,184 @@ func (s *server) documentSymbolRequest(m message) error {
 		return nil
 	default:
 		cancel()
-		return s.failure(m.id, requestFailed, "too many pending Terraform navigation requests")
+		if d.language == "terraform" {
+			return s.failure(m.id, requestFailed, "too many pending Terraform navigation requests")
+		}
+		return s.failure(m.id, requestFailed, "too many pending document symbol requests")
 	}
 }
 
-func terraformOutlineDocument(d *documentState) bool {
-	return d != nil && d.language == "terraform"
+func outlineLabel(language string) string {
+	switch language {
+	case "terraform":
+		return "Terraform"
+	case "go":
+		return "Go"
+	default:
+		return "document"
+	}
 }
 
 func (r *navigationWork) outline() (any, error) {
 	if r.snapshot == nil {
-		return nil, fmt.Errorf("Terraform outline has no open document snapshot")
+		return nil, fmt.Errorf("document outline has no open document snapshot")
 	}
 	source := r.snapshot.Text()
-	if len(source) > maxTerraformOutlineSourceBytes {
-		return nil, fmt.Errorf("Terraform outline source exceeds 4 MiB")
+	language := r.snapshot.LanguageID()
+	label := outlineLabel(language)
+	if len(source) > maxOutlineSourceBytes {
+		return nil, fmt.Errorf("%s outline source exceeds 4 MiB", label)
 	}
-	symbols, err := terraformnav.Outline(r.ctx, source)
+
+	var symbols []outlineSymbol
+	var err error
+	switch language {
+	case "terraform":
+		symbols, err = terraformOutline(r.ctx, source)
+	case "go":
+		symbols, err = goOutline(r.ctx, source)
+	default:
+		return []any{}, nil
+	}
 	if err != nil {
 		return nil, err
 	}
 	if err := r.ctx.Err(); err != nil {
 		return nil, err
 	}
+
+	mapping := outlineMapping{ctx: r.ctx, snapshot: r.snapshot, label: label}
+	if r.hierarchicalSymbols {
+		return mapping.documentSymbols(symbols)
+	}
+	return mapping.flatSymbols(r.documentURI, symbols, language == "terraform")
+}
+
+func terraformOutline(ctx context.Context, source string) ([]outlineSymbol, error) {
+	symbols, err := terraformnav.Outline(ctx, source)
+	if err != nil {
+		return nil, err
+	}
 	if len(symbols) > terraformnav.MaxOutlineSymbols {
 		return nil, fmt.Errorf("Terraform outline exceeds %d symbols", terraformnav.MaxOutlineSymbols)
 	}
+	result := make([]outlineSymbol, 0, len(symbols))
 	for _, symbol := range symbols {
-		if symbol.Name == "" || symbol.Kind < 1 || symbol.Kind > 26 {
-			return nil, fmt.Errorf("Terraform outline contains an invalid symbol")
-		}
-	}
-	if r.hierarchicalSymbols {
-		if err := checkOutlineResponseSize("", symbols, false); err != nil {
-			return nil, err
-		}
-		result := make([]documentSymbol, 0, len(symbols))
-		positionBytes := 0
-		for _, symbol := range symbols {
-			outlineRange, selectionRange, err := r.outlineRanges(symbol.Range, symbol.Selection, &positionBytes)
-			if err != nil {
-				return nil, err
-			}
-			result = append(result, documentSymbol{
-				Name:           symbol.Name,
-				Kind:           symbol.Kind,
-				Range:          outlineRange,
-				SelectionRange: selectionRange,
-			})
-		}
-		return result, nil
-	}
-	if err := checkOutlineResponseSize(r.documentURI, symbols, true); err != nil {
-		return nil, err
-	}
-	result := make([]symbolInformation, 0, len(symbols))
-	positionBytes := 0
-	for _, symbol := range symbols {
-		if !outlineSpan(symbol.Range, len(source)) || !outlineSpan(symbol.Selection, len(source)) || symbol.Range.Start > symbol.Selection.Start || symbol.Selection.End > symbol.Range.End {
-			return nil, fmt.Errorf("Terraform outline contains an invalid source range")
-		}
-		outlineRange, err := r.outlineRange(symbol.Selection, &positionBytes)
-		if err != nil {
-			return nil, err
-		}
-		entry := symbolInformation{Name: symbol.Name, Kind: symbol.Kind}
-		entry.Location.URI = r.documentURI
-		entry.Location.Range = outlineRange
-		result = append(result, entry)
+		result = append(result, outlineSymbol{
+			Name: symbol.Name, Kind: symbol.Kind,
+			Range: outlineSpan(symbol.Range), Selection: outlineSpan(symbol.Selection),
+		})
 	}
 	return result, nil
 }
 
-func checkOutlineResponseSize(uri string, symbols []terraformnav.OutlineSymbol, flat bool) error {
-	projected := 0
-	uriBytes := 0
-	if flat {
-		uriBytes = len(uri)
-	}
+type outlineMapping struct {
+	ctx      context.Context
+	snapshot *textdoc.Document
+	label    string
+	scanned  int
+	response int
+}
+
+func (m *outlineMapping) documentSymbols(symbols []outlineSymbol) ([]documentSymbol, error) {
+	result := make([]documentSymbol, 0, len(symbols))
 	for _, symbol := range symbols {
-		// Six bytes per input byte safely bounds JSON string escaping. The fixed
-		// allowance covers field names, integer positions and separators.
-		item := 512 + 6*(uriBytes+len(symbol.Name))
-		if item > maxTerraformOutlineResponseBytes-projected {
-			return fmt.Errorf("Terraform outline response exceeds 4 MiB")
+		if err := m.checkSymbol(symbol, 0, len(symbol.Detail)); err != nil {
+			return nil, err
 		}
-		projected += item
+		outer, err := m.convertRange(symbol.Range)
+		if err != nil {
+			return nil, err
+		}
+		selection, err := m.convertRange(symbol.Selection)
+		if err != nil {
+			return nil, err
+		}
+		item := documentSymbol{
+			Name: symbol.Name, Kind: symbol.Kind, Detail: symbol.Detail, Range: outer, SelectionRange: selection,
+		}
+		if len(symbol.Children) > 0 {
+			item.Children, err = m.documentSymbols(symbol.Children)
+			if err != nil {
+				return nil, err
+			}
+		}
+		result = append(result, item)
 	}
+	return result, nil
+}
+
+func (m *outlineMapping) flatSymbols(uri string, symbols []outlineSymbol, useSelection bool) ([]symbolInformation, error) {
+	result := make([]symbolInformation, 0, len(symbols))
+	for _, symbol := range symbols {
+		if err := m.checkSymbol(symbol, len(uri), 0); err != nil {
+			return nil, err
+		}
+		span := symbol.Range
+		if useSelection {
+			span = symbol.Selection
+		}
+		location, err := m.convertRange(span)
+		if err != nil {
+			return nil, err
+		}
+		item := symbolInformation{Name: symbol.Name, Kind: symbol.Kind}
+		item.Location.URI = uri
+		item.Location.Range = location
+		result = append(result, item)
+	}
+	return result, nil
+}
+
+func (m *outlineMapping) checkSymbol(symbol outlineSymbol, uriBytes, detailBytes int) error {
+	if err := m.ctx.Err(); err != nil {
+		return err
+	}
+	if symbol.Name == "" || symbol.Kind < 1 || symbol.Kind > 26 {
+		return fmt.Errorf("%s outline contains an invalid symbol", m.label)
+	}
+	if !symbol.Range.contains(symbol.Selection, len(m.snapshot.Text())) {
+		return fmt.Errorf("%s outline contains an invalid source range", m.label)
+	}
+	// Six bytes per input byte safely bounds JSON string escaping. The fixed
+	// allowance covers field names, integer positions and separators.
+	size := 512 + 6*(uriBytes+len(symbol.Name)+detailBytes)
+	if size > maxOutlineResponseBytes-m.response {
+		return fmt.Errorf("%s outline response exceeds 4 MiB", m.label)
+	}
+	m.response += size
 	return nil
 }
 
-func (r *navigationWork) outlineRanges(outer, selection terraformnav.Span, scanned *int) (textdoc.Range, textdoc.Range, error) {
-	sourceLength := len(r.snapshot.Text())
-	if !outlineSpan(outer, sourceLength) || !outlineSpan(selection, sourceLength) || outer.Start > selection.Start || selection.End > outer.End {
-		return textdoc.Range{}, textdoc.Range{}, fmt.Errorf("Terraform outline contains an invalid source range")
-	}
-	outlineRange, err := r.outlineRange(outer, scanned)
-	if err != nil {
-		return textdoc.Range{}, textdoc.Range{}, err
-	}
-	selectionRange, err := r.outlineRange(selection, scanned)
-	if err != nil {
-		return textdoc.Range{}, textdoc.Range{}, err
-	}
-	return outlineRange, selectionRange, nil
+func (span outlineSpan) contains(selection outlineSpan, sourceLength int) bool {
+	return 0 <= span.Start && span.Start <= selection.Start && selection.Start <= selection.End &&
+		selection.End <= span.End && span.End <= sourceLength
 }
 
-func (r *navigationWork) outlineRange(span terraformnav.Span, scanned *int) (textdoc.Range, error) {
-	start, err := r.outlinePosition(span.Start, scanned)
+func (m *outlineMapping) convertRange(span outlineSpan) (textdoc.Range, error) {
+	start, err := m.position(span.Start)
 	if err != nil {
 		return textdoc.Range{}, err
 	}
-	end, err := r.outlinePosition(span.End, scanned)
+	end, err := m.position(span.End)
 	if err != nil {
 		return textdoc.Range{}, err
 	}
 	return textdoc.Range{Start: start, End: end}, nil
 }
 
-func outlineSpan(span terraformnav.Span, sourceLength int) bool {
-	return span.Start >= 0 && span.Start <= span.End && span.End <= sourceLength
-}
-
-func (r *navigationWork) outlinePosition(offset int, scanned *int) (textdoc.Position, error) {
-	work, err := r.snapshot.PositionScanBytes(offset)
+func (m *outlineMapping) position(offset int) (textdoc.Position, error) {
+	work, err := m.snapshot.PositionScanBytes(offset)
 	if err != nil {
-		return textdoc.Position{}, fmt.Errorf("Terraform outline contains an invalid source position: %w", err)
+		return textdoc.Position{}, fmt.Errorf("%s outline contains an invalid source position: %w", m.label, err)
 	}
-	if work > maxTerraformOutlinePositionBytes-*scanned {
-		return textdoc.Position{}, fmt.Errorf("Terraform outline position mapping exceeds 16 MiB")
+	if work > maxOutlinePositionBytes-m.scanned {
+		return textdoc.Position{}, fmt.Errorf("%s outline position mapping exceeds 16 MiB", m.label)
 	}
-	*scanned += work
-	position, err := r.snapshot.Position(r.ctx, offset)
+	m.scanned += work
+	position, err := m.snapshot.Position(m.ctx, offset)
 	if err != nil {
-		return textdoc.Position{}, fmt.Errorf("convert Terraform outline position: %w", err)
+		return textdoc.Position{}, fmt.Errorf("convert %s outline position: %w", m.label, err)
 	}
 	return position, nil
 }
