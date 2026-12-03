@@ -102,7 +102,11 @@ func (s *server) startNavigation() {
 				case r.message.method == "textDocument/documentSymbol":
 					value, err = r.outline()
 				case r.snapshot != nil && r.message.method == "textDocument/semanticTokens/full":
-					value, err = r.goTokens()
+					if r.snapshot.LanguageID() == "go" {
+						value, err = r.goTokens()
+					} else {
+						value, err = r.bufferNavigation(&bindings)
+					}
 				case r.snapshot != nil && r.message.method == "textDocument/hover" && r.snapshot.LanguageID() == "toml":
 					value, err = r.tomlHover()
 				case r.snapshot != nil && r.message.method == "textDocument/hover":

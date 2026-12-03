@@ -82,6 +82,9 @@ func (r *navigationWork) bufferNavigation(cache *documentBindingCache) (any, err
 			*cache = documentBindingCache{generation: r.documentGeneration, table: table}
 		}
 	}
+	if r.message.method == "textDocument/semanticTokens/full" {
+		return r.bindingTokens(table)
+	}
 	if r.message.method == "textDocument/hover" {
 		if r.snapshot.LanguageID() == "json" {
 			return r.jsonSchemaHover(table)
