@@ -96,3 +96,7 @@ To build the CLI archives and extension on GitHub, select **Actions → release 
 GitHub Actions runs GoReleaser on Ubuntu. The VSIX bundles the same Darwin ARM64 executable as the CLI archive. A host-native build supplies the capability list used to generate the extension manifest.
 
 On macOS ARM64, run `extensions/vscode/package.sh` from the checkout. It builds the current server with the project candidate packager, verifies the payload checksums and writes the versioned VSIX under `bin/`. An optional argument selects an existing verified server package directory. Packaging requires the project Go toolchain and dependencies, Python 3, Node.js and npm.
+
+## JSON Outline
+
+Prettiest provides JSON properties and array entries in Outline and Go to Symbol in Editor for local and untitled JSON documents. The built-in JSON extension can contribute a second outline when both providers are enabled.

@@ -13,6 +13,7 @@ import (
 	"prettiest/internal/files"
 	"prettiest/internal/languages"
 	"prettiest/internal/lsp/textdoc"
+	"prettiest/internal/syntax"
 	"prettiest/internal/terraformnav"
 )
 
@@ -43,6 +44,7 @@ type navigationSession struct {
 }
 
 type navigationWork struct {
+	outlineTree         *syntax.Tree
 	schema              schemaSelection
 	schemaUse           providerUse
 	schemaReader        *schemaReader

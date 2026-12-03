@@ -18,12 +18,13 @@ const (
 type outlineSpan struct{ Start, End int }
 
 type outlineSymbol struct {
-	Name      string
-	Kind      int
-	Range     outlineSpan
-	Selection outlineSpan
-	Detail    string
-	Children  []outlineSymbol
+	Name          string
+	Kind          int
+	Range         outlineSpan
+	Selection     outlineSpan
+	Detail        string
+	ContainerName *string
+	Children      []outlineSymbol
 }
 
 type documentSymbol struct {
@@ -36,9 +37,10 @@ type documentSymbol struct {
 }
 
 type symbolInformation struct {
-	Name     string `json:"name"`
-	Kind     int    `json:"kind"`
-	Location struct {
+	ContainerName *string `json:"containerName,omitempty"`
+	Name          string  `json:"name"`
+	Kind          int     `json:"kind"`
+	Location      struct {
 		URI   string        `json:"uri"`
 		Range textdoc.Range `json:"range"`
 	} `json:"location"`
@@ -54,7 +56,7 @@ func (s *server) documentSymbolRequest(m message) error {
 		return s.failure(m.id, invalidParams, "invalid document symbol parameters")
 	}
 	d := s.documents[p.TextDocument.URI]
-	if d == nil || (d.language != "terraform" && d.language != "go") {
+	if d == nil || (d.language != "terraform" && d.language != "go" && d.language != "json") {
 		return s.reply(m.id, []any{})
 	}
 	if d.desynced || d.document == nil {
@@ -78,6 +80,9 @@ func (s *server) documentSymbolRequest(m message) error {
 		directOutline:       true,
 		hierarchicalSymbols: s.navigation.hierarchicalSymbols,
 	}
+	if d.language == "json" && d.parsed != nil && d.parsedGeneration == d.generation {
+		r.outlineTree = d.parsed.Tree
+	}
 	select {
 	case s.navigation.queue <- r:
 		s.navigation.pending[m.key] = r
@@ -97,6 +102,8 @@ func outlineLabel(language string) string {
 		return "Terraform"
 	case "go":
 		return "Go"
+	case "json":
+		return "JSON"
 	default:
 		return "document"
 	}
@@ -120,6 +127,8 @@ func (r *navigationWork) outline() (any, error) {
 		symbols, err = terraformOutline(r.ctx, source)
 	case "go":
 		symbols, err = goOutline(r.ctx, source)
+	case "json":
+		symbols, err = jsonOutline(r.ctx, source, r.outlineTree, r.hierarchicalSymbols)
 	default:
 		return []any{}, nil
 	}
@@ -194,7 +203,11 @@ func (m *outlineMapping) documentSymbols(symbols []outlineSymbol) ([]documentSym
 func (m *outlineMapping) flatSymbols(uri string, symbols []outlineSymbol, useSelection bool) ([]symbolInformation, error) {
 	result := make([]symbolInformation, 0, len(symbols))
 	for _, symbol := range symbols {
-		if err := m.checkSymbol(symbol, len(uri), 0); err != nil {
+		containerBytes := 0
+		if symbol.ContainerName != nil {
+			containerBytes = len(*symbol.ContainerName)
+		}
+		if err := m.checkSymbol(symbol, len(uri), containerBytes); err != nil {
 			return nil, err
 		}
 		span := symbol.Range
@@ -205,7 +218,7 @@ func (m *outlineMapping) flatSymbols(uri string, symbols []outlineSymbol, useSel
 		if err != nil {
 			return nil, err
 		}
-		item := symbolInformation{Name: symbol.Name, Kind: symbol.Kind}
+		item := symbolInformation{Name: symbol.Name, Kind: symbol.Kind, ContainerName: symbol.ContainerName}
 		item.Location.URI = uri
 		item.Location.Range = location
 		result = append(result, item)
