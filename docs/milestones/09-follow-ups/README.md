@@ -12,3 +12,24 @@ The original task IDs retain their implementation and acceptance evidence. This 
 | Previously proposed editor features | Markdown-rendered Terraform comments, broader schema-backed language UX | Confirm scope and source semantics; JSON Schema instance editing belongs to M08 JSON |
 
 M06 stays open for comparative performance and release qualification, saved-project lint/capabilities and larger inputs. A release must name the exact included language and formatter slices and verify those promises. Platform builds or a scoped baseline alone do not qualify broader coverage.
+
+## Requested language backlog
+
+Each row requests both linting and formatting. The first implementation slice for each language needs a fixture from a real project, a named upstream comparator, and a native Go integration assessment.
+
+| Language | Scope to elaborate |
+| --- | --- |
+| Vector Remap Language (VRL) | Standalone VRL scripts and embedded configuration expressions |
+| Apache Velocity Template Language (VTL) | Template directives, references and preservation of host text |
+| templ | Go components with templ markup |
+| SQL | Track each dialect separately. Dialect list and order are open |
+| Shell | Bash first. Track further shell dialects separately |
+| LaTeX | Document commands, environments and compile-independent lint |
+| Jinja | Template expressions, blocks, whitespace control and host text |
+| Ansible | Extend existing YAML and quoted-substitution coverage to playbook-aware lint and formatting, including Jinja integration |
+| GraphQL | Operations, fragments and schema definitions |
+| Protocol Buffers | Protocol definition files. Record syntax and edition coverage per slice |
+
+## Proposed cross-language text utilities
+
+Case conversion is a candidate for an explicitly invoked editing command. A native Go function would accept text and a target case and return the transformed text. The CLI could expose it on stdin/stdout as `prettiest transform case --to snake`. An optional `prettiest.transformCase` command under standard LSP `workspace/executeCommand` would let the extension reuse its running server and apply results to selected text in one undo step. Define acronym, digit, Unicode, separator and multiline behavior before implementation. This entry records a proposal.
