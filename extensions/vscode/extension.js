@@ -125,10 +125,12 @@ async function activate(context) {
           },
         },
         async provideCompletionItem(document, position, context, token, next) {
+          if (["go", "yaml", "ansible"].includes(document.languageId)) return token?.isCancellationRequested ? null : next(document, position, context, token);
           if (!(await ensureNavigationReady(document.uri, token, true))) return null;
           return next(document, position, context, token);
         },
         async provideHover(document, position, token, next) {
+          if (["go", "yaml", "ansible"].includes(document.languageId)) return token?.isCancellationRequested ? null : next(document, position, token);
           if (!(await ensureNavigationReady(document.uri, token))) return null;
           return next(document, position, token);
         },
@@ -180,11 +182,11 @@ async function activate(context) {
         ["rangeFormatting", capabilities.documentRangeFormattingProvider,
           languageSelector(context.extension.packageJSON.prettiestRangeLanguages || ["json"], !!mirror)],
         ["completion", capabilities.completionProvider,
-          [...terraform, { language: "terraform-vars", scheme: "file" },
+          [...definitionsAndReferences, { language: "terraform-vars", scheme: "file" },
             ...(mirror ? [{ language: "terraform-vars", scheme: "vscode-remote", pattern: "**/*.tfvars" }] : [])]],
         ["documentSymbol", capabilities.documentSymbolProvider, languageSelector(context.extension.packageJSON.prettiestOutlineLanguages || ["terraform", "go", "json"], !!mirror)],
-        ["hover", capabilities.hoverProvider, terraform],
-        ["semanticTokens", capabilities.semanticTokensProvider, terraform],
+        ["hover", capabilities.hoverProvider, definitionsAndReferences],
+        ["semanticTokens", capabilities.semanticTokensProvider, [...terraform, ...languageSelector(["go"], false)]],
         ["definition", capabilities.definitionProvider, definitionsAndReferences],
         ["references", capabilities.referencesProvider, definitionsAndReferences],
         ["codeLens", capabilities.codeLensProvider, definitionsAndReferences],

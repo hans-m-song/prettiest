@@ -87,7 +87,7 @@ func (s *server) receive(in input) (bool, int, error) {
 				"hoverProvider":      true,
 				"completionProvider": map[string]any{"triggerCharacters": []string{"."}},
 				"semanticTokensProvider": map[string]any{
-					"legend": map[string]any{"tokenTypes": []string{"terraformAddress"}, "tokenModifiers": []string{}},
+					"legend": map[string]any{"tokenTypes": editorTokenTypes, "tokenModifiers": []string{"declaration", "readonly"}},
 					"full":   true,
 				},
 				"definitionProvider": true, "referencesProvider": true, "codeLensProvider": map[string]bool{"resolveProvider": false}, "documentSymbolProvider": true,

@@ -101,6 +101,20 @@ func (s *server) startNavigation() {
 				switch {
 				case r.message.method == "textDocument/documentSymbol":
 					value, err = r.outline()
+				case r.snapshot != nil && r.message.method == "textDocument/semanticTokens/full":
+					value, err = r.goTokens()
+				case r.snapshot != nil && r.message.method == "textDocument/hover":
+					if r.snapshot.LanguageID() == "go" {
+						value, err = r.goHover()
+					} else {
+						value, err = r.bufferNavigation(&bindings)
+					}
+				case r.snapshot != nil && r.message.method == "textDocument/completion":
+					if r.snapshot.LanguageID() == "go" {
+						value, err = r.goCompletions()
+					} else {
+						value, err = r.yamlAliasCompletions()
+					}
 				case r.snapshot != nil && (r.message.method == "textDocument/definition" || r.message.method == "textDocument/references" || r.message.method == "textDocument/codeLens"):
 					value, err = r.bufferNavigation(&bindings)
 				case r.message.method == "textDocument/semanticTokens/full":
@@ -357,6 +371,12 @@ func (s *server) navigationRequest(m message) error {
 		return s.failure(m.id, invalidParams, "invalid navigation parameters")
 	}
 	d := s.documents[p.TextDocument.URI]
+	if d != nil && d.language == "go" && m.method == "textDocument/semanticTokens/full" {
+		return s.bufferNavigationRequest(m, d, textdoc.Position{}, false)
+	}
+	if d != nil && (d.language == "go" || d.language == "yaml" || d.language == "ansible") && (m.method == "textDocument/hover" || m.method == "textDocument/completion") {
+		return s.bufferNavigationRequest(m, d, *p.Position, false)
+	}
 	if d != nil && (d.language == "go" || d.language == "yaml" || d.language == "ansible") && (m.method == "textDocument/definition" || m.method == "textDocument/references" || m.method == "textDocument/codeLens") {
 		var position textdoc.Position
 		if p.Position != nil {

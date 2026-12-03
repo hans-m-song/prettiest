@@ -46,7 +46,7 @@ func runCapabilities(args []string, stdout, stderr io.Writer) int {
 		formatterID, format := languages.ResolveCLIFormatting(id, "")
 		inspect := languages.SupportsInspection(id)
 		providers := lint.Providers(lint.Language(id))
-		completion := languages.SupportsCompletion(id, "")
+		completion := languages.SupportsCompletion(id, "") || id == "go" || id == "yaml" || id == "ansible"
 		if !format && !inspect && !completion && len(providers) == 0 {
 			return fail(stderr, fmt.Sprintf("unknown language %q", id))
 		}

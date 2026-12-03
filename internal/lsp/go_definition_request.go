@@ -69,6 +69,9 @@ func (r *navigationWork) bufferNavigation(cache *documentBindingCache) (any, err
 			*cache = documentBindingCache{generation: r.documentGeneration, table: table}
 		}
 	}
+	if r.message.method == "textDocument/hover" {
+		return r.yamlAliasHover(table)
+	}
 	if r.message.method == "textDocument/codeLens" {
 		return r.bindingLenses(table)
 	}

@@ -42,59 +42,15 @@ type goDefinitionWalkAbort struct{ err error }
 // buildGoDefinitions resolves identifiers against one open document snapshot.
 // Imports are deliberately unavailable: no package or filesystem lookup occurs.
 func buildGoDefinitions(ctx context.Context, source string) (*documentBindings, error) {
-	if ctx == nil {
-		return nil, fmt.Errorf("Go definition requires a context")
-	}
-	if err := ctx.Err(); err != nil {
+	analysis, err := analyzeGoBuffer(ctx, source, 0, false)
+	if err != nil {
 		return nil, err
-	}
-	if len(source) > maxGoDefinitionSourceBytes {
-		return nil, fmt.Errorf("Go definition source exceeds 4 MiB")
 	}
 	empty := &documentBindings{}
-	if !utf8.ValidString(source) {
+	if analysis == nil {
 		return empty, nil
 	}
-
-	fset := token.NewFileSet()
-	file, parseErr := parser.ParseFile(fset, "buffer.go", source, parser.SkipObjectResolution|parser.AllErrors)
-	if err := ctx.Err(); err != nil {
-		return nil, err
-	}
-	if file == nil || parseErr != nil {
-		return empty, nil
-	}
-
-	identifiers := make([]*ast.Ident, 0, 1024)
-	selectors := make(map[*ast.Ident]*ast.SelectorExpr)
-	if err := inspectGoDefinitionAST(ctx, file, func(node ast.Node) bool {
-		switch node := node.(type) {
-		case *ast.Ident:
-			identifiers = append(identifiers, node)
-		case *ast.SelectorExpr:
-			selectors[node.Sel] = node
-		}
-		return true
-	}); err != nil {
-		return nil, err
-	}
-	if err := ctx.Err(); err != nil {
-		return nil, err
-	}
-
-	info := &types.Info{
-		Defs:       make(map[*ast.Ident]types.Object),
-		Uses:       make(map[*ast.Ident]types.Object),
-		Selections: make(map[*ast.SelectorExpr]*types.Selection),
-	}
-	config := types.Config{
-		Importer: goDefinitionImportDenied{},
-		Error:    func(error) {},
-	}
-	_, _ = config.Check(file.Name.Name, fset, []*ast.File{file}, info)
-	if err := ctx.Err(); err != nil {
-		return nil, err
-	}
+	fset, info, identifiers, selectors := analysis.fset, analysis.info, analysis.identifiers, analysis.selectors
 
 	declarations := make(map[types.Object]outlineSpan)
 	ambiguous := make(map[types.Object]bool)
@@ -325,4 +281,74 @@ func inspectGoDefinitionAST(ctx context.Context, root ast.Node, visit func(ast.N
 		return true
 	})
 	return ctx.Err()
+}
+
+type goBufferAnalysis struct {
+	fset        *token.FileSet
+	file        *ast.File
+	info        *types.Info
+	pkg         *types.Package
+	identifiers []*ast.Ident
+	selectors   map[*ast.Ident]*ast.SelectorExpr
+}
+
+func analyzeGoBuffer(ctx context.Context, source string, mode parser.Mode, scopes bool) (*goBufferAnalysis, error) {
+	if ctx == nil {
+		return nil, fmt.Errorf("Go definition requires a context")
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if len(source) > maxGoDefinitionSourceBytes {
+		return nil, fmt.Errorf("Go definition source exceeds 4 MiB")
+	}
+	if !utf8.ValidString(source) {
+		return nil, nil
+	}
+
+	fset := token.NewFileSet()
+	file, parseErr := parser.ParseFile(fset, "buffer.go", source, mode|parser.SkipObjectResolution|parser.AllErrors)
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if file == nil || parseErr != nil {
+		return nil, nil
+	}
+
+	identifiers := make([]*ast.Ident, 0, 1024)
+	selectors := make(map[*ast.Ident]*ast.SelectorExpr)
+	if err := inspectGoDefinitionAST(ctx, file, func(node ast.Node) bool {
+		switch node := node.(type) {
+		case *ast.Ident:
+			identifiers = append(identifiers, node)
+		case *ast.SelectorExpr:
+			selectors[node.Sel] = node
+		}
+		return true
+	}); err != nil {
+		return nil, err
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
+	info := &types.Info{
+		Defs:       make(map[*ast.Ident]types.Object),
+		Uses:       make(map[*ast.Ident]types.Object),
+		Selections: make(map[*ast.SelectorExpr]*types.Selection),
+	}
+	if scopes {
+		info.Scopes = make(map[ast.Node]*types.Scope)
+		info.Types = make(map[ast.Expr]types.TypeAndValue)
+	}
+	config := types.Config{
+		Importer: goDefinitionImportDenied{},
+		Error:    func(error) {},
+	}
+	pkg, _ := config.Check(file.Name.Name, fset, []*ast.File{file}, info)
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
+	return &goBufferAnalysis{fset, file, info, pkg, identifiers, selectors}, nil
 }
