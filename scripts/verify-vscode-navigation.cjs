@@ -87,6 +87,9 @@ exports.run = async function run() {
   assert.deepEqual(lenses.map(item => item.command?.title), ["1 reference"]);
 
   const navigationSamples = [
+    ["javascript", "const engine = 2;\nlet speed = engine;", 1, 13, 0],
+    ["javascriptreact", "function Engine() { return <b/>; }\nconst el = <Engine/>;", 1, 13, 0],
+    ["typescript", "type Engine = number;\nconst size: Engine = 2;", 1, 14, 0],
     ["css", ":root { --engine: red; }\na { color: var(--engine); }", 1, 18, 0],
     ["json", '{"$defs":{"engine":{"type":"integer"}},\n"$ref":"#/$defs/engine"}', 1, 18, 0],
     ["python", "def engine():\n    'Engine docs.'\n    return 42\nresult = engine()", 3, 11, 0],
@@ -113,4 +116,18 @@ exports.run = async function run() {
   const tomlHover = await editorResults("vscode.executeHoverProvider", toml.uri, new vscode.Position(1, 2));
   const hoverText = hover => hover.contents.map(part => (part.value || part).replaceAll("&nbsp;", " ")).join(" ");
   assert.ok(tomlHover.some(hover => hoverText(hover).includes("server") && hoverText(hover).includes("integer")), "TOML path and type");
+
+  const completionSamples = [
+    ["python", "def probe(argument):\n    return argu", 1, 15, "argument"],
+    ["json", '{"$defs":{"engine":{"type":"integer"}},\n"$ref":"#/$defs/en"}', 1, 18, "#/$defs/engine"],
+  ];
+  for (const [language, content, line, col, name] of completionSamples) {
+    const document = await vscode.workspace.openTextDocument({ language, content });
+    await vscode.window.showTextDocument(document);
+    const choices = await vscode.commands.executeCommand("vscode.executeCompletionItemProvider", document.uri, new vscode.Position(line, col));
+    assert.ok(choices.items.some(item => (item.label.label || item.label) === name), language + " completion");
+  }
+  const script = await vscode.workspace.openTextDocument({ language: "typescript", content: "/** Compute speed. */\nfunction speed() { return 7; }\nspeed();" });
+  const scriptHovers = await editorResults("vscode.executeHoverProvider", script.uri, new vscode.Position(2, 2));
+  assert.ok(scriptHovers.some(hover => hoverText(hover).includes("Compute speed.")), "TypeScript JSDoc");
 };

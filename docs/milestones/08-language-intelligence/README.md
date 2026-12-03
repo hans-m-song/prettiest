@@ -34,14 +34,14 @@ For every language, record applicable capabilities individually: formatting, liv
 | Terraform source | Document | Yes | Module-aware | Yes | Yes | Yes |
 | Terraform variables | Document | Open | Open | Scoped completion | Open | Open |
 | Go | Document | Yes | Same file | Lexical and member suggestions, declaration documentation | Same-file references and counts | Resolved identifiers |
-| Python | Scoped document | Declarations and class members | Same-file lexical bindings | Signature and literal docstring hover | Same-file references and counts | Open |
-| JSON | Document and range | Properties and array entries | Local JSON Schema pointers | Referenced schema title, type and description | Local pointer references and counts | Resolved schema names and pointers |
+| Python | Scoped document | Declarations and class members | Same-file lexical bindings | Lexical completion, declaration signatures and literal docstrings | Same-file references and counts | Resolved classes, functions, methods, parameters and variables |
+| JSON | Document and range | Properties and array entries | Local JSON Schema pointers | Local pointer completion, referenced schema title, type and description | Local pointer references and counts | Resolved schema names and pointers |
 | YAML, Ansible | Scoped document | Mapping keys | Anchors within one YAML document | Alias completion and anchor hover | Alias references and counts | Resolved anchors and aliases |
-| Markdown | Scoped document | Heading hierarchy | Same-document heading fragments | Heading-fragment completion | Heading links and counts | Open |
+| Markdown | Scoped document | Heading hierarchy | Same-document heading fragments | Heading-fragment completion and heading preview | Heading links and counts | Resolved link fragments |
 | HTML | Scoped document | Elements | Same-document fragment links to unique IDs | Open | Fragment links and counts | Resolved IDs and fragment links |
 | CSS | Scoped document | Rulesets and keyframes | Unique custom properties in the file | Open | CSS variable uses and counts | Resolved custom properties |
-| TOML | Scoped document | Keys and table sections | Open | Key path and value type hover | Open | Open |
-| JavaScript, JSX, TypeScript | JavaScript saved lint, scoped JSX and TypeScript document formatting, TypeScript range formatting | Named declarations | Open | Open | Open | Open |
+| TOML | Scoped document | Keys and table sections | Parent table headers | Key path and value type hover | Parent table references and counts | Table-header paths |
+| JavaScript, JSX, TypeScript | JavaScript saved lint, scoped JSX and TypeScript document formatting, TypeScript range formatting | Named declarations | Same-file lexical names, including scoped JSX components and TypeScript type names | Declaration and JSDoc hover | Same-file references and counts | Resolved lexical names |
 | Swift | Scoped document | Named declarations and members | Open | Open | Open | Open |
 
 The table describes Prettiest's own providers. VS Code and other installed extensions can offer additional features. Compare applicable behavior separately for each language before closing its row. For example, Python needs import-aware resolution and diagnostics, while JSON needs schema-aware completion, validation and descriptions. Diagnostics and saved-file checkers have distinct lifecycles. Go templates remain CLI inspection only.
@@ -79,3 +79,6 @@ This slice covers document structure. Project-wide resolution, schema features, 
 - TypeScript 6.0.3 returned the same named outline paths on the TypeScript, JavaScript and JSX probes (10, 7 and 8 paths). VS Code CSS language service 6.3.8 and Prettiest selected the same declaration token for a unique custom property. These probes do not measure project-wide or framework behavior.
 - JSON Schema navigation supports same-resource JSON Pointers, including escaped keys and array indices. It omits ambiguous targets and separate resource IDs. External schema association, instance validation, schema-based property and value suggestions, and external references are still open.
 - YAML navigation respects document separators and nearest preceding anchors. The Ansible mode shares YAML navigation. Playbook/action schemas and template semantics remain open. Markdown, HTML and CSS navigation is local to the file. Go and Python do not follow package imports in this release.
+
+
+A TypeScript language service 5.9.3 probe compared definition and reference ranges for two shadowed variables, a JSX component and parameter, and separate type and value uses of `T`. External re-export specifiers are deliberately outside Prettiest’s same-file resolver. TOML path navigation uses the current array-table element for nested table headers and preserves quoted key components. [TOML table semantics](https://toml.io/en/v1.0.0#array-of-tables)

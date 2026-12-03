@@ -107,6 +107,13 @@ func TestJSONPointerCompletionHonorsCancellationAndSourceBounds(t *testing.T) {
 	if _, _, ok := closeJSONPointerCompletionSource("{\"x\": \"a\"", len("{\"x\": \"a\"")-1); !ok {
 		t.Fatal("a closed reference context in an incomplete object was not closable")
 	}
+	large, err := textdoc.New(context.Background(), "untitled:json-pointer-large.json", "json", strings.Repeat(" ", maxOutlineSourceBytes+1), 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := (&navigationWork{ctx: context.Background(), snapshot: large}).jsonPointerCompletion(); err == nil || !strings.Contains(err.Error(), "4 MiB") {
+		t.Fatalf("oversized completion error = %v, want the 4 MiB limit", err)
+	}
 }
 
 func jsonPointerCompletionTest(t *testing.T, source string, offset int) []moduleCompletionItem {
