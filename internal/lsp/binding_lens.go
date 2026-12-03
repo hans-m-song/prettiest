@@ -42,7 +42,7 @@ func (r *navigationWork) bindingLenses(bindings *documentBindings) (any, error) 
 			unit += "s"
 		}
 		title := fmt.Sprintf("%d %s", n, unit)
-		if r.snapshot.LanguageID() == "go" {
+		if r.snapshot.LanguageID() != "yaml" && r.snapshot.LanguageID() != "ansible" {
 			title += " in this file"
 		}
 		lenses = append(lenses, map[string]any{"range": span, "command": map[string]any{"title": title, "command": "prettiest.showDocumentReferences", "arguments": []any{r.documentURI, span.Start}}})

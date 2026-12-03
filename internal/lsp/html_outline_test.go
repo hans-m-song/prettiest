@@ -9,6 +9,8 @@ import (
 )
 
 func TestHTMLOutlineMatchesVSCodeHTMLSymbols(t *testing.T) {
+	// The expected document-symbol shape was observed with
+	// vscode-html-languageservice@5.6.0 findDocumentSymbols2.
 	const source = "<!doctype html>\n" +
 		"<main id=\"app\" class=\"shell app\">\n" +
 		"  <h1 class=\"title\">Café 🚀</h1>\n" +
@@ -49,7 +51,53 @@ func TestHTMLOutlineMatchesVSCodeHTMLSymbols(t *testing.T) {
 	}
 }
 
+func TestHTMLOutlineMatchesVSCodeMismatchedAndVoidElementRanges(t *testing.T) {
+	// The HTML service closes void tags at their opening tag and closes
+	// mismatched descendants at the matching ancestor's end-tag start.
+	const source = "<main><img><section><p>x</p></main><footer />"
+	start := func(text string) int {
+		offset := strings.Index(source, text)
+		if offset < 0 {
+			t.Fatalf("test source is missing %q", text)
+		}
+		return offset
+	}
+	span := func(opening, closing string) outlineSpan {
+		begin := start(opening)
+		end := strings.Index(source[begin:], closing)
+		if end < 0 {
+			t.Fatalf("test source after %q is missing %q", opening, closing)
+		}
+		return outlineSpan{Start: begin, End: begin + end + len(closing)}
+	}
+	whole := func(name string, span outlineSpan, children ...outlineSymbol) outlineSymbol {
+		return outlineSymbol{Name: name, Kind: symbolField, Range: span, Selection: span, Children: children}
+	}
+	mainClose := start("</main>")
+	imgStart := start("<img")
+	imgEnd := start("<img>") + len("<img>")
+	sectionStart := start("<section>")
+	want := []outlineSymbol{
+		whole("main", outlineSpan{Start: start("<main>"), End: mainClose + len("</main>")},
+			whole("img", outlineSpan{Start: imgStart, End: imgEnd}),
+			whole("section", outlineSpan{Start: sectionStart, End: mainClose},
+				whole("p", span("<p>", "</p>")),
+			),
+		),
+		whole("footer", span("<footer", "/>")),
+	}
+
+	got, err := htmlOutline(context.Background(), source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("HTML symbols = %+v, want %+v", got, want)
+	}
+}
+
 func TestHTMLOutlineToleratesIncompleteElements(t *testing.T) {
+	// VS Code HTML language service 5.6.0 retains unclosed elements through EOF.
 	const source = "<main id=\"root\"><section><h1>open"
 	symbols, err := htmlOutline(context.Background(), source)
 	if err != nil {

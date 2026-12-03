@@ -57,10 +57,15 @@ func (r *navigationWork) bufferNavigation(cache *documentBindingCache) (any, err
 		// Drop the older offsets before constructing the new table.
 		*cache = documentBindingCache{}
 		var err error
-		if r.snapshot.LanguageID() == "go" {
+		switch r.snapshot.LanguageID() {
+		case "go":
 			table, err = buildGoDefinitions(r.ctx, r.snapshot.Text())
-		} else {
+		case "html":
+			table, err = buildHTMLBindings(r.ctx, r.snapshot.Text())
+		case "yaml", "ansible":
 			table, err = buildYAMLBindings(r.ctx, r.snapshot.Text())
+		default:
+			return nil, fmt.Errorf("unsupported document bindings for %s", r.snapshot.LanguageID())
 		}
 		if err != nil {
 			return nil, err

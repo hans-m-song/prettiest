@@ -377,7 +377,7 @@ func (s *server) navigationRequest(m message) error {
 	if d != nil && (d.language == "go" || d.language == "yaml" || d.language == "ansible") && (m.method == "textDocument/hover" || m.method == "textDocument/completion") {
 		return s.bufferNavigationRequest(m, d, *p.Position, false)
 	}
-	if d != nil && (d.language == "go" || d.language == "yaml" || d.language == "ansible") && (m.method == "textDocument/definition" || m.method == "textDocument/references" || m.method == "textDocument/codeLens") {
+	if d != nil && (d.language == "go" || d.language == "yaml" || d.language == "ansible" || d.language == "html") && (m.method == "textDocument/definition" || m.method == "textDocument/references" || m.method == "textDocument/codeLens") {
 		var position textdoc.Position
 		if p.Position != nil {
 			position = *p.Position

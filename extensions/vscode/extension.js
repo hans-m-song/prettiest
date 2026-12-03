@@ -40,6 +40,9 @@ function uriFromProtocol(uri) {
   return mirror ? mirror.fromProtocol(uri) : vscode.Uri.parse(uri);
 }
 
+const bufferCompletionLanguages = ["go", "yaml", "ansible"];
+const bufferNavigationLanguages = [...bufferCompletionLanguages, "html"];
+
 async function activate(context) {
   const outputChannel = vscode.window.createOutputChannel("Prettiest");
   context.subscriptions.push(
@@ -125,31 +128,31 @@ async function activate(context) {
           },
         },
         async provideCompletionItem(document, position, context, token, next) {
-          if (["go", "yaml", "ansible"].includes(document.languageId)) return token?.isCancellationRequested ? null : next(document, position, context, token);
+          if (bufferCompletionLanguages.includes(document.languageId)) return token?.isCancellationRequested ? null : next(document, position, context, token);
           if (!(await ensureNavigationReady(document.uri, token, true))) return null;
           return next(document, position, context, token);
         },
         async provideHover(document, position, token, next) {
-          if (["go", "yaml", "ansible"].includes(document.languageId)) return token?.isCancellationRequested ? null : next(document, position, token);
+          if (bufferCompletionLanguages.includes(document.languageId)) return token?.isCancellationRequested ? null : next(document, position, token);
           if (!(await ensureNavigationReady(document.uri, token))) return null;
           return next(document, position, token);
         },
         async provideDefinition(document, position, token, next) {
-          if (["go", "yaml", "ansible"].includes(document.languageId)) {
+          if (bufferNavigationLanguages.includes(document.languageId)) {
             return token?.isCancellationRequested ? null : next(document, position, token);
           }
           if (!(await ensureNavigationReady(document.uri, token))) return null;
           return next(document, position, token);
         },
         async provideReferences(document, position, options, token, next) {
-          if (["go", "yaml", "ansible"].includes(document.languageId)) {
+          if (bufferNavigationLanguages.includes(document.languageId)) {
             return token?.isCancellationRequested ? null : next(document, position, options, token);
           }
           if (!(await ensureNavigationReady(document.uri, token))) return null;
           return next(document, position, options, token);
         },
         async provideCodeLenses(document, token, next) {
-          if (["go", "yaml", "ansible"].includes(document.languageId)) return token?.isCancellationRequested ? null : next(document, token);
+          if (bufferNavigationLanguages.includes(document.languageId)) return token?.isCancellationRequested ? null : next(document, token);
           if (!(await ensureNavigationReady(document.uri, token))) return null;
           return next(document, token);
         },
@@ -176,16 +179,17 @@ async function activate(context) {
     fillClientCapabilities() {},
     initialize(capabilities) {
       const terraform = remoteFeatureSelector;
-      const definitionsAndReferences = [...terraform, ...languageSelector(["go", "yaml", "ansible"], false)];
+      const completionAndHover = [...terraform, ...languageSelector(bufferCompletionLanguages, false)];
+      const definitionsAndReferences = [...terraform, ...languageSelector(bufferNavigationLanguages, false)];
       const providers = [
         ["formatting", capabilities.documentFormattingProvider, languageSelector(context.extension.packageJSON.prettiestFormattingLanguages || languages, !!mirror)],
         ["rangeFormatting", capabilities.documentRangeFormattingProvider,
           languageSelector(context.extension.packageJSON.prettiestRangeLanguages || ["json"], !!mirror)],
         ["completion", capabilities.completionProvider,
-          [...definitionsAndReferences, { language: "terraform-vars", scheme: "file" },
+          [...completionAndHover, { language: "terraform-vars", scheme: "file" },
             ...(mirror ? [{ language: "terraform-vars", scheme: "vscode-remote", pattern: "**/*.tfvars" }] : [])]],
         ["documentSymbol", capabilities.documentSymbolProvider, languageSelector(context.extension.packageJSON.prettiestOutlineLanguages || ["terraform", "go", "json"], !!mirror)],
-        ["hover", capabilities.hoverProvider, definitionsAndReferences],
+        ["hover", capabilities.hoverProvider, completionAndHover],
         ["semanticTokens", capabilities.semanticTokensProvider, [...terraform, ...languageSelector(["go"], false)]],
         ["definition", capabilities.definitionProvider, definitionsAndReferences],
         ["references", capabilities.referencesProvider, definitionsAndReferences],
