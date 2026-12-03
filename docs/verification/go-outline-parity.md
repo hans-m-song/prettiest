@@ -33,7 +33,7 @@ hierarchical LSP symbols:
   is 139,414 bytes and 4,292 lines, SHA-256
   8a46dd48f65aba824366170f8f335417af263fc60b7b4e04ef2a4bba4a21253d.
   The retained fixture is
-  /Volumes/Data/tmp/prettiest-go-outline-8f488lsv/server.go.
+  /Volumes/Data/tmp/prettiest-go-outline-_483wva9/server.go.
 
 ## Method
 
@@ -71,11 +71,11 @@ measurement output is
 
 | Measurement | Prettiest | Installed gopls |
 | --- | ---: | ---: |
-| Process launch to initialize response, median | 5.63 ms | 33.73 ms |
-| First documentSymbol response, median | 4.18 ms | 119.34 ms |
-| Repeated documentSymbol, median / p95 | 2.26 / 2.56 ms | 1.50 / 3.05 ms |
-| Ranged didChange + documentSymbol, median / p95 | 2.98 / 3.26 ms | 4.05 / 6.09 ms |
-| Direct-process peak RSS, median / maximum across sessions | 23.0 / 23.3 MiB | 557.3 / 651.5 MiB |
+| Process launch to initialize response, median | 5.25 ms | 36.56 ms |
+| First documentSymbol response, median | 3.96 ms | 113.72 ms |
+| Repeated documentSymbol, median / p95 | 2.03 / 2.27 ms | 1.37 / 2.97 ms |
+| Ranged didChange + documentSymbol, median / p95 | 2.77 / 3.01 ms | 3.79 / 6.89 ms |
+| Direct-process peak RSS, median / maximum across sessions | 22.6 / 23.2 MiB | 595.5 / 607.3 MiB |
 
 Each latency distribution contains 150 requests or cycles. The harness reports
 p95 by nearest rank.
@@ -96,7 +96,7 @@ Both servers returned 385 symbols; hierarchy, name, kind, both ranges, detail,
 and canonicalized full output matched. The ASCII edit and appended-function
 correctness probe passed for both servers. This is a protocol/position smoke
 check, not another performance sample. Raw report:
-/Volumes/Data/tmp/go-outline-crlf-smoke.json.
+/Volumes/Data/tmp/go-outline-crlf-smoke-final.json.
 
 ## Limits and reproduction
 
