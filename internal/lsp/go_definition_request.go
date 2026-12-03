@@ -60,6 +60,8 @@ func (r *navigationWork) bufferNavigation(cache *documentBindingCache) (any, err
 		switch r.snapshot.LanguageID() {
 		case "go":
 			table, err = buildGoDefinitions(r.ctx, r.snapshot.Text())
+		case "markdown":
+			table, err = buildMarkdownBindings(r.ctx, r.snapshot.Text())
 		case "html":
 			table, err = buildHTMLBindings(r.ctx, r.snapshot.Text())
 		case "yaml", "ansible":

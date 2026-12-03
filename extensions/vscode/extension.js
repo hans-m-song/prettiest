@@ -41,7 +41,7 @@ function uriFromProtocol(uri) {
 }
 
 const bufferCompletionLanguages = ["go", "yaml", "ansible"];
-const bufferNavigationLanguages = [...bufferCompletionLanguages, "html"];
+const bufferNavigationLanguages = [...bufferCompletionLanguages, "html", "markdown"];
 
 async function activate(context) {
   const outputChannel = vscode.window.createOutputChannel("Prettiest");
