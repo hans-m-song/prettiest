@@ -88,13 +88,18 @@ func (r *navigationWork) bufferNavigation(cache *documentBindingCache) (any, err
 		return r.bindingTokens(table)
 	}
 	if r.message.method == "textDocument/hover" {
-		if r.snapshot.LanguageID() == "json" {
+		switch r.snapshot.LanguageID() {
+		case "json":
 			return r.jsonSchemaHover(table)
-		}
-		if r.snapshot.LanguageID() == "python" {
+		case "python":
 			return r.pythonHover(table)
+		case "javascript", "javascriptreact", "typescript":
+			return r.scriptHover(table)
+		case "yaml", "ansible":
+			return r.yamlAliasHover(table)
+		default:
+			return nil, nil
 		}
-		return r.yamlAliasHover(table)
 	}
 	if r.message.method == "textDocument/codeLens" {
 		return r.bindingLenses(table)

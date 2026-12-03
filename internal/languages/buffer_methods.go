@@ -11,7 +11,7 @@ func SupportsBufferMethod(id, method string) bool {
 		}
 	case "textDocument/hover":
 		switch id {
-		case "go", "yaml", "ansible", "python", "toml", "json":
+		case "go", "yaml", "ansible", "python", "toml", "json", "javascript", "javascriptreact", "typescript":
 			return true
 		}
 	case "textDocument/completion":

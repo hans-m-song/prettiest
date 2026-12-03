@@ -42,7 +42,7 @@ func (r *navigationWork) pythonHover(bindings *documentBindings) (any, error) {
 			}
 		}
 		if doc := pythonDocstring(src, parent.ChildByFieldName("body", grammar), grammar); doc != "" {
-			preview = boundedPythonPreview(preview) + "\n\n" + boundedPythonPreview(doc)
+			preview = boundedHoverPreview(preview) + "\n\n" + boundedHoverPreview(doc)
 		}
 	case "typed_parameter", "typed_default_parameter", "default_parameter", "assignment":
 		preview = src[parent.StartByte():parent.EndByte()]
@@ -51,10 +51,10 @@ func (r *navigationWork) pythonHover(bindings *documentBindings) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return map[string]any{"contents": completionMarkup{Kind: "plaintext", Value: boundedPythonPreview(preview)}, "range": span}, nil
+	return map[string]any{"contents": completionMarkup{Kind: "plaintext", Value: boundedHoverPreview(preview)}, "range": span}, nil
 }
 
-func boundedPythonPreview(s string) string {
+func boundedHoverPreview(s string) string {
 	if len(s) <= 4096 {
 		return s
 	}
