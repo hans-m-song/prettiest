@@ -37,6 +37,8 @@ Use **Go to Symbol in Editor** (⌘⇧O on macOS) or open **Outline** in Explore
 
 ## Terraform completion
 
+Inside an object passed to a local module input, press **Ctrl+Space** to list fields from the child variable’s object type. Suggestions include optional fields and omit keys already supplied in that object.
+
 In the first quoted label of a `resource` or `data` declaration, type a prefix such as `aws_iam_` or press **Ctrl+Space** to list matching types from the selected provider schemas. Choosing a type replaces the first label’s text and preserves the instance name.
 
 Press **Ctrl+Space** on a blank argument line, or start typing a name. In a module call with a local source, suggestions include child-module variables from the workspace and show their type and description. In a resource or data source, suggestions draw on the project’s cached provider schemas and include configurable attributes and nested blocks. Terraform meta-arguments depend on the containing block. Required inputs sort first, and selecting a block inserts a snippet.

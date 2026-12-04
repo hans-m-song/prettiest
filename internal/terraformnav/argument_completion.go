@@ -33,6 +33,7 @@ const (
 
 // ArgumentCompletionSite is a Terraform argument or block-name location.
 type ArgumentCompletionSite struct {
+	objectKey *moduleObjectSite
 	typeLabel string
 	span      Span
 	prefix    string
@@ -66,6 +67,9 @@ func ArgumentCompletionAt(file, source string, offset int) *ArgumentCompletionSi
 		return nil
 	}
 
+	if site := moduleObjectKeyAt(file, source, tokens, span, prefix); site != nil {
+		return site
+	}
 	form := argumentNameForm(tokens, span)
 	if form == invalidArgumentName {
 		return nil
@@ -335,6 +339,14 @@ func (site *ArgumentCompletionSite) Candidates(idx *Index, file string, resolver
 		return Span{}, nil
 	}
 
+	if site.objectKey != nil {
+		fields := site.objectCandidates(idx, file)
+		if site.objectKey.empty && site.form == newArgument && strings.HasPrefix("for", site.prefix) {
+			loop := forExpressionSuggestion(hclsyntax.TokenOBrace)
+			fields = append(fields, Candidate{Name: loop.Label, Detail: loop.Detail, PlainText: loop.PlainText, Snippet: loop.Snippet})
+		}
+		return site.span, fields
+	}
 	candidates := site.coreCandidates(idx, file)
 	if site.needsChildModule && idx != nil {
 		candidates = append(candidates, idx.moduleCandidates(file, site.block)...)
