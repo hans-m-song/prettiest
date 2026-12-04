@@ -15,6 +15,8 @@ M06 stays open for comparative performance and release qualification, saved-proj
 
 On 4 December 2026 the user confirmed resource and data-source type-label completion worked in the 0.0.27 fix (8e7fc3c). Broader Terraform LS and Remote SSH coverage remain open.
 
+On 4 December 2026 the user confirmed that 0.0.28 (bdbcde0) completes fields inside a local Terraform module’s object input in VS Code. The reported example was `office_network`, with `public_ip` and `office_cidrs` declared by the child module.
+
 ## Requested language backlog
 
 Each row requests both linting and formatting. The first implementation slice for each language needs a fixture from a real project, a named upstream comparator, and a native Go integration assessment.
