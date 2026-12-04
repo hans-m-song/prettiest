@@ -1,5 +1,7 @@
 # M08 · Cross-language LSP coverage
 
+The [language-by-language roadmap](protocol-roadmap.md) owns delivery order and closure criteria. This page records existing capability evidence.
+
 The reference experience is the Terraform provider in Prettiest 0.0.22. A language finishes M08 when its applicable editor features are implemented, independently verified, compared with its upstream tools on equivalent work, and committed. Each smaller verified feature can ship first. A formatter or grammar alone does not close a language row.
 
 | Language or mode | Existing foundation | Upstream comparison target | Remaining intelligence scope |

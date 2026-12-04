@@ -1,5 +1,7 @@
 # Roadmap
 
+**Current delivery order · 4 December 2026.** Complete Markdown → TOML → JSON → Python → TypeScript, one language at a time. [Protocol slices and language closeout criteria](milestones/08-language-intelligence/protocol-roadmap.md)
+
 ## Current milestone boundaries · 3 December 2026
 
 | State | Milestones |
