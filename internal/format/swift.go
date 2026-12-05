@@ -68,6 +68,16 @@ func formatSwift(ctx context.Context, source string) (*Result, error) {
 	}
 	defer tree.Release()
 
+	return FormatSwiftTree(ctx, source, tree)
+}
+
+// FormatSwiftTree formats the current source using its already-parsed Swift tree.
+// The caller retains ownership through the call.
+func FormatSwiftTree(ctx context.Context, source string, tree *gotreesitter.Tree) (*Result, error) {
+	language := swiftgrammar.Language()
+	if tree == nil || tree.RootNode() == nil || tree.Language() != language {
+		return nil, fmt.Errorf("formatting Swift requires a live Swift syntax tree")
+	}
 	root := tree.RootNode()
 	if root.HasErrorOrMissing() {
 		return recoveredSource(ctx, source, root, language, "Swift")

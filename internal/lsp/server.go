@@ -12,7 +12,6 @@ import (
 	"prettiest/internal/lsp/textdoc"
 	"prettiest/internal/lsp/wire"
 	"prettiest/internal/parse"
-	"prettiest/internal/python"
 )
 
 const (
@@ -38,18 +37,20 @@ type writeResult struct {
 	err  error
 }
 type task struct {
-	job       *job
-	document  *textdoc.Document
-	previous  *parse.Result
-	language  string
-	validated bool
-	largeJSON bool
+	job            *job
+	document       *textdoc.Document
+	previous       *parse.Result
+	previousNative *nativeSnapshot
+	language       string
+	validated      bool
+	largeJSON      bool
 }
 type completion struct {
 	task                 task
 	result               *formatting.Result
 	err                  error
 	parsed               *parse.Result
+	native               *nativeSnapshot
 	rangeEdits           []textEdit
 	rangeProblem         *protocolError
 	publishedDiagnostics []parse.Diagnostic
@@ -73,6 +74,7 @@ type documentState struct {
 	analysis         *job
 	parsed           *parse.Result
 	parsedGeneration uint64
+	native           *nativeSnapshot
 }
 
 type job struct {
@@ -99,6 +101,7 @@ type server struct {
 	generation                uint64
 	liveSource                int
 	cachedSource, cachedNodes int
+	cachedNativeWeight        int64
 	incoming                  chan input
 	readSequence              atomic.Uint64
 	processed                 uint64
@@ -119,7 +122,19 @@ func Run(ctx context.Context, inputStream io.Reader, outputStream, logs io.Write
 	}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	s := &server{ctx: ctx, log: logs, documents: make(map[string]*documentState), requests: make(map[string]*job), incoming: make(chan input, 1), output: make(chan []byte, maxOutputFrames), written: make(chan writeResult, maxOutputFrames), writerDone: make(chan struct{}), tasks: make(chan task, 1), completed: make(chan completion, 1)}
+	s := &server{
+		ctx:        ctx,
+		log:        logs,
+		documents:  make(map[string]*documentState),
+		requests:   make(map[string]*job),
+		incoming:   make(chan input, 1),
+		output:     make(chan []byte, maxOutputFrames),
+		written:    make(chan writeResult, maxOutputFrames),
+		writerDone: make(chan struct{}),
+		// A successful hand-off transfers the snapshot lease to the receiver.
+		tasks:     make(chan task),
+		completed: make(chan completion),
+	}
 	go s.read(inputStream)
 	go s.write(outputStream)
 	go s.work()
@@ -135,6 +150,7 @@ func Run(ctx context.Context, inputStream io.Reader, outputStream, logs io.Write
 		if d.analysis != nil {
 			d.analysis.cancel()
 		}
+		s.forgetNative(d)
 	}
 	// Exit/shutdown is ordered after preceding responses. Flush a bounded
 	// queue, but never hang exit indefinitely on a client that stopped reading.
@@ -200,8 +216,11 @@ func (s *server) work() {
 		select {
 		case t := <-s.tasks:
 			c := completion{task: t}
+			native := nativeLanguage(t.language)
 			if t.job.selection != nil {
 				c.rangeEdits, c.rangeProblem = rangeEdits(t)
+			} else if native != "" && len(t.document.Text()) <= maxNativeCacheSource {
+				c.formatNative(native)
 			} else if t.language == "python" {
 				c.result, c.publishedDiagnostics, c.err = formatAndLintPython(t.job.ctx, t.document.Text())
 			} else if t.largeJSON {
@@ -209,9 +228,13 @@ func (s *server) work() {
 			} else {
 				c.result, c.parsed, c.err = formatting.FormatSnapshot(t.job.ctx, t.language, t.document.Text(), t.previous)
 			}
+			t.previousNative.release()
+			c.task.previousNative = nil
+			// The worker owns c.native until the event loop receives c.
 			select {
 			case s.completed <- c:
 			case <-s.ctx.Done():
+				c.native.release()
 				return
 			}
 		case <-s.ctx.Done():
@@ -260,6 +283,7 @@ func (s *server) loop() int {
 			}
 		case result := <-s.completed:
 			if stop, status := s.consumeInputFrontier(); stop {
+				result.native.release()
 				return status
 			}
 			if err := s.complete(result); err != nil {
@@ -359,18 +383,4 @@ func (s *server) publish(d *documentState, values []diagnostic) error {
 		p.Version = &v
 	}
 	return s.send(map[string]any{"jsonrpc": "2.0", "method": "textDocument/publishDiagnostics", "params": p})
-}
-
-func formatAndLintPython(ctx context.Context, source string) (*formatting.Result, []parse.Diagnostic, error) {
-	doc, err := python.Parse(ctx, []byte(source))
-	if err != nil {
-		return nil, nil, err
-	}
-	defer doc.Release()
-	result, err := formatting.FormatPythonDocument(ctx, source, doc)
-	if err != nil {
-		return nil, nil, err
-	}
-	diagnostics, err := python.LintDocument(ctx, doc)
-	return result, diagnostics, err
 }

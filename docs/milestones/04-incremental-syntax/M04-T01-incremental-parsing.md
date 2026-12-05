@@ -1,6 +1,6 @@
 # M04-T01: Reuse trees after document edits
 
-- Status: partial candidate — real conservative JSON suffix reuse; full scanner-aware M04 incomplete.
+- Status: partial delivery. JSON reuse has accepted coverage. The December cross-language candidate awaits verification. Scanner-aware equivalence across edit sequences remains open.
 - Priority: P1.
 - Dependencies: M03-T02, M02-T01; also subject to the milestone gates.
 - Implementation approval: user authorized unsupervised M04 work on2026-11-17, bounded to04:00Brisbane; JSON foundation proceeds while TypeScript remains incomplete.
@@ -77,6 +77,47 @@ unfinished. Old-snapshot immutability is source-reviewed; no broad automated
 equivalence/cancellation suite has run. User acceptance/protection remain pending.
 See [verification steps](../../verification/overnight-2026-11-17.md).
 
-Before requesting acceptance, record exact manual commands/editor steps, expected results, the identifiable source snapshot, build/static-check evidence, and known limitations here. After explicit batch acceptance, add and run focused unit and functional tests for meaningful accepted behavior and failure cases; record results here.
+## TypeScript incremental inspection candidate — 2026-11-29
+
+The new `internal/typescript` adapter wraps GoTreeSitter v0.57.0 `ParseStrict` and `ParseIncrementalStrict`. `Reparse` finds one changed span by matching the common prefix and suffix, aligns those boundaries to UTF-8 code points, derives Tree-sitter byte points, and applies the edit to a copied previous tree. The previous snapshot remains available to the caller. The copy cost has not been measured and belongs in the final performance phase.
+
+`inspect --language typescript --previous OLD.ts NEW.ts --summary` and `--json` now expose TypeScript incremental metadata. Repeated `--previous` paths are applied oldest first, matching the JSON inspection contract. The summary distinguishes the old-tree route from compact-path reuse counters because the GoTreeSitter runtime reports compact subtree counts only on that path.
+
+Manual observation used 500 valid TypeScript declarations (14,316 bytes), changed one integer literal to a longer literal, then compared incremental and fresh `inspect --json` trees and diagnostics after removing the incremental metadata. They matched. GoTreeSitter reported its old-tree route selected. Compact-path telemetry reported zero subtrees and bytes, which does not measure reuse on its other incremental route. `go build` and `go vet` with the selected grammar tags passed. No automated test was added or run. This sample does not establish broad semantic equivalence, allocation savings, edit latency, or scanner boundary correctness. TypeScript incremental inspection awaits user verification and focused regression coverage after acceptance.
+
+## Cross-language incremental syntax candidate, 2 December 2026
+
+The GoTreeSitter adapter shares edit and snapshot handling across CSS, Go, Swift, Python and TypeScript. On an eligible change it applies the replacement to a private tree copy and requests a strict incremental parse. Each grammar and its external scanner can select a fresh parse. When the previous tree contains recovery syntax, the incremental parser fails, or its output contains recovery syntax, the adapter uses a fresh parse. JSON continues through its existing incremental parser.
+
+| Consumer | What the candidate reuses |
+| --- | --- |
+| CSS live analysis and document formatting | Eligible changed trees can use the pinned CSS scanner and old-tree parser. |
+| Python, Swift and TypeScript editor requests | An eligible unchanged document can reuse its tree, including Python lint and TypeScript selection formatting. Changed contents use a fresh parse under the existing work limits. |
+| CSS, Go and Swift CLI inspection | The inspector passes a prior snapshot when eligible. The Go and Swift grammars can select different routes for the same kind of edit. |
+| Go document formatting and Terraform editor features | Both continue through their existing language-specific paths. |
+
+The editor considers clean trees for documents up to 1 MiB. It charges an estimated maximum of 8 MiB per tree and 32 MiB across cached entries. These budgets govern cache admission, not process RSS. CSS edits can retain an earlier arena, so prior estimated weight counts against the next cache entry. Eviction, close, and cancellation release obsolete snapshots after their active worker has finished using them.
+
+### Candidate evidence
+
+The macOS ARM64 0.0.21 VSIX at `bin/prettiest-local-0.0.21-darwin-arm64.vsix` embeds the same binary as `bin/m04-incremental-2026-12-02/prettiest-darwin-arm64/prettiest` (SHA-256 `1c034dbd9ef218d3793f1fa4170708fa198d865853eeb7fdd882f564ec9db375`). Full release-grammar build and vet passed. The packaged manifest activates on CSS and Python.
+
+Manual CLI inspection changed a numeric literal in a copy of the Go CSS formatter (8,051 bytes, 3,103 nodes) and a width from 10px to 11px in a three-rule CSS document (74 bytes, 44 nodes). Both reported the old-tree route and zero compact subtree counters. For each, removing the incremental metadata yielded identical serialized fresh and incremental trees and diagnostics. Editor verification and broader equivalence and performance evidence are pending. Automated tests were deferred until acceptance.
+
+### Verifying an edit
+
+Save two versions of a CSS, Go or Swift file. Make one change in the middle of a declaration while leaving surrounding declarations intact. With the candidate CLI, compare the tree and diagnostics for the final version (substitute CSS or Swift filenames to repeat).
+
+```sh
+prettiest inspect --summary --previous before.go after.go
+prettiest inspect --json --previous before.go after.go
+prettiest inspect --json after.go
+```
+
+The tree and diagnostics should agree. The incremental report identifies the chosen parser route. The runtime can select a route with no compact-subtree count. Repeat with an unterminated string or comment, then repair it in a third snapshot. Repeated `--previous` flags take the snapshots in chronological order.
+
+In VS Code, use Prettiest as the formatter. In a flat CSS ruleset change one property value, format the document, and compare it with formatting after closing and reopening it. With a Python file open, add a bare `except:` to a try statement and check for E722. Change it to `except ValueError:` and check that the finding clears. Format, then close and reopen the file. The final diagnostics and formatting should agree. In Swift, edit and format a supported top-level property. In TypeScript, edit a supported declaration and compare document and selection formatting before and after reopening. Editor output alone cannot establish which parser route ran.
+
+After acceptance, compare incremental and fresh trees, diagnostics and formatted output across nested edits, Unicode, newline changes, scanner boundaries, error recovery, rapid version changes, cancellation and close/reopen. Measure retained memory and edit latency separately before claiming a speedup.
 
 [Milestone](README.md) · [Roadmap](../../roadmap.md)

@@ -46,6 +46,15 @@ func formatCSS(ctx context.Context, source string) (*Result, error) {
 		return nil, fmt.Errorf("CSS parser returned no syntax tree")
 	}
 	defer tree.Release()
+	return FormatCSSTree(ctx, source, tree)
+}
+
+// FormatCSSTree formats a document using its current, caller-owned CSS tree.
+func FormatCSSTree(ctx context.Context, source string, tree *gotreesitter.Tree) (*Result, error) {
+	language := cssgrammar.Language()
+	if tree == nil || tree.RootNode() == nil || tree.Language() != language {
+		return nil, fmt.Errorf("formatting CSS requires a live CSS syntax tree")
+	}
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}

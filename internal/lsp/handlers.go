@@ -127,6 +127,7 @@ func (s *server) receive(in input) (bool, int, error) {
 				d.analysis.done = true
 				d.analysis.cancel()
 			}
+			s.forgetNative(d)
 		}
 		s.queue = nil
 		s.reusable = nil

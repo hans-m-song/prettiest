@@ -9,7 +9,7 @@ import (
 	"github.com/odvcencio/gotreesitter"
 	typescriptgrammar "github.com/odvcencio/gotreesitter/grammars/typescript"
 
-	typescriptparser "prettiest/internal/typescript"
+	"prettiest/internal/nativesyntax"
 )
 
 // FormatTypeScriptRange applies the existing typed-scalar declaration layout
@@ -17,6 +17,12 @@ import (
 // It returns no edit for malformed input, unsupported declarations, or an
 // empty selection.
 func FormatTypeScriptRange(ctx context.Context, source string, start, end int) (*RangeEdit, error) {
+	return FormatTypeScriptRangeSnapshot(ctx, source, start, end, nil, false)
+}
+
+// FormatTypeScriptRangeSnapshot borrows the prior tree for the duration of the
+// request. The caller can select it directly when it matches this source version.
+func FormatTypeScriptRangeSnapshot(ctx context.Context, source string, start, end int, previous *nativesyntax.Snapshot, current bool) (*RangeEdit, error) {
 	if ctx == nil {
 		return nil, fmt.Errorf("formatting TypeScript range requires a context")
 	}
@@ -35,21 +41,26 @@ func FormatTypeScriptRange(ctx context.Context, source string, start, end int) (
 		return nil, nil
 	}
 
-	document, err := typescriptparser.Parse(ctx, []byte(source))
-	if err != nil {
-		return nil, fmt.Errorf("parsing TypeScript range source: %w", err)
+	document := previous
+	if document == nil || !current {
+		var err error
+		document, _, err = nativesyntax.Reparse(ctx, nativesyntax.TypeScript, previous, []byte(source))
+		if err != nil {
+			return nil, fmt.Errorf("parsing TypeScript range source: %w", err)
+		}
+		defer document.Release()
 	}
-	defer document.Release()
-	root := document.Tree().RootNode()
-	if root == nil {
-		return nil, fmt.Errorf("TypeScript parser returned no root node")
+	language := typescriptgrammar.Language()
+	tree := document.Tree()
+	if tree == nil || tree.Language() != language || tree.RootNode() == nil {
+		return nil, fmt.Errorf("formatting TypeScript range requires a live TypeScript syntax tree")
 	}
+	root := tree.RootNode()
 	if root.HasErrorOrMissing() {
 		return nil, nil
 	}
 
-	language := typescriptgrammar.Language()
-	selected, err := typescriptRangeDeclarations(ctx, []byte(source), root, language, start, end)
+	selected, err := typescriptRangeDeclarations(ctx, document.Source(), root, language, start, end)
 	if err != nil || len(selected) == 0 {
 		return nil, err
 	}

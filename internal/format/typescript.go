@@ -28,16 +28,22 @@ func formatTypeScript(ctx context.Context, source string) (*Result, error) {
 		return nil, fmt.Errorf("parsing TypeScript source: %w", err)
 	}
 	defer document.Release()
+	return FormatTypeScriptTree(ctx, source, document.Tree())
+}
+
+// FormatTypeScriptTree formats the source of an already-parsed TypeScript tree.
+// The caller retains ownership of the tree through the call.
+func FormatTypeScriptTree(ctx context.Context, source string, tree *gotreesitter.Tree) (*Result, error) {
 	language := typescriptgrammar.Language()
-	root := document.Tree().RootNode()
-	if root == nil {
-		return nil, fmt.Errorf("TypeScript parser returned no root node")
+	if tree == nil || tree.Language() != language || tree.RootNode() == nil {
+		return nil, fmt.Errorf("formatting TypeScript requires a live TypeScript syntax tree")
 	}
+	root := tree.RootNode()
 	if root.HasErrorOrMissing() {
 		return recoveredSource(ctx, source, root, language, "TypeScript")
 	}
 
-	text, changed, err := typescriptFormatSource(ctx, []byte(source), root, language)
+	text, changed, err := typescriptFormatSource(ctx, tree.Source(), root, language)
 	if err != nil {
 		return nil, err
 	}

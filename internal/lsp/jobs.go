@@ -166,13 +166,23 @@ func (s *server) dispatch() error {
 	if !supported {
 		return s.finish(j, []textEdit{}, nil)
 	}
-	s.active = j
-	s.tasks <- task{
+	t := task{
 		job: j, document: d.document, previous: d.parsed, language: language,
 		validated: d.parsed != nil && d.parsedGeneration == d.generation,
 		largeJSON: j.selection == nil && language == "json" && len(d.document.Text()) >= largeJSONThreshold,
 	}
-	return nil
+	if nativeLanguage(language) != "" && len(d.document.Text()) <= maxNativeCacheSource {
+		t.previousNative = d.native.retain()
+	}
+	select {
+	case s.tasks <- t:
+		s.active = j
+		return nil
+	case <-s.ctx.Done():
+		t.previousNative.release()
+		j.cancel()
+		return s.ctx.Err()
+	}
 }
 
 func (s *server) finish(j *job, edits []textEdit, problem *protocolError) error {
@@ -195,6 +205,7 @@ func (s *server) finish(j *job, edits []textEdit, problem *protocolError) error 
 }
 
 func (s *server) complete(c completion) error {
+	defer c.native.release()
 	j := c.task.job
 	if s.active == j {
 		s.active = nil
@@ -258,6 +269,9 @@ func (s *server) complete(c completion) error {
 	}
 	if err := s.publish(d, values); err != nil {
 		return err
+	}
+	if nativeLanguage(c.task.language) != "" {
+		s.rememberNative(d, c.native)
 	}
 	if len(j.id) == 0 {
 		j.done = true
@@ -342,6 +356,7 @@ func hasMatchingFormattingJob(queue []*job, uri string, generation uint64) bool 
 }
 
 func (s *server) failedAnalysis(j *job, d *documentState, cause error) error {
+	s.forgetNative(d)
 	if err := s.publish(d, nil); err != nil {
 		return err
 	}

@@ -9,7 +9,7 @@ Reuse unaffected syntax after edits. General query-language support is explicitl
 - Priority: P1.
 - Proposed order: 5.
 - Milestone dependencies: M03.
-- Status: conservative JSON suffix/unchanged-snapshot reuse and LSP integration are implemented candidates. Descendant metadata persists across edits. Full scanner-aware/TypeScript M04 remains incomplete; queries remain deferred.
+- Status: JSON suffix and unchanged-snapshot reuse has accepted coverage. The current candidate extends incremental CLI inspection to CSS, Go and Swift alongside TypeScript, and adds editor tree reuse. Interactive verification, scanner-aware equivalence and resource measurements remain open.
 - Completion: all included tasks user accepted, focused protection tests completed, and any deferrals explicitly reconciled.
 
 ## Tasks

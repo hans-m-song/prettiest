@@ -40,7 +40,8 @@ func rangeEdits(t task) ([]textEdit, *protocolError) {
 func formatRange(t task, start, end int) (*formatting.RangeEdit, error) {
 	ctx, source := t.job.ctx, t.document.Text()
 	if t.language == "typescript" {
-		return formatting.FormatTypeScriptRange(ctx, source, start, end)
+		previous, current := t.nativeInput()
+		return formatting.FormatTypeScriptRangeSnapshot(ctx, source, start, end, previous, current)
 	}
 	if t.language != "json" {
 		return nil, nil

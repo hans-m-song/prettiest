@@ -12,6 +12,7 @@ import (
 	"github.com/odvcencio/gotreesitter"
 	pythonGrammar "github.com/odvcencio/gotreesitter/grammars/python"
 
+	"prettiest/internal/nativesyntax"
 	"prettiest/internal/parse"
 	"prettiest/internal/syntax"
 )
@@ -29,9 +30,8 @@ const (
 	maxDiagnostics = 4_097
 )
 
-// Document owns a parsed Python tree and the source bytes used to build it.
-// The tree is safe for concurrent reads; call Release when the document is no
-// longer needed to drop parser allocations.
+// Document exposes a Python tree and its source bytes. Parse transfers ownership
+// to the document. DocumentFromSnapshot borrows the tree from its caller.
 type Document struct {
 	Source      []byte
 	Language    *gotreesitter.Language
@@ -39,6 +39,7 @@ type Document struct {
 	Diagnostics []parse.Diagnostic
 
 	hasErrors bool
+	borrowed  bool
 }
 
 // HasErrors reports whether parsing found syntax errors or a structurally
@@ -52,7 +53,9 @@ func (d *Document) Release() {
 	if d == nil || d.Tree == nil {
 		return
 	}
-	d.Tree.Release()
+	if !d.borrowed {
+		d.Tree.Release()
+	}
 	d.Tree = nil
 }
 
@@ -101,19 +104,38 @@ func Parse(ctx context.Context, source []byte) (*Document, error) {
 		return nil, fmt.Errorf("parser did not produce a Python syntax tree")
 	}
 
-	diagnostics, err := syntaxDiagnostics(ctx, tree.RootNode(), language)
+	document, err := documentFromTree(ctx, source, tree, language)
 	if err != nil {
 		tree.Release()
+	}
+	return document, err
+}
+
+// DocumentFromSnapshot computes current diagnostics for a Python snapshot.
+// The owner must keep the snapshot alive until all uses of the document end.
+func DocumentFromSnapshot(ctx context.Context, snapshot *nativesyntax.Snapshot) (*Document, error) {
+	if snapshot == nil || snapshot.Tree() == nil || snapshot.Tree().Language() != pythonGrammar.Language() {
+		return nil, fmt.Errorf("Python diagnostics require a live Python snapshot")
+	}
+	document, err := documentFromTree(ctx, snapshot.Source(), snapshot.Tree(), pythonGrammar.Language())
+	if err == nil {
+		document.borrowed = true
+	}
+	return document, err
+}
+
+func documentFromTree(ctx context.Context, source []byte, tree *gotreesitter.Tree, language *gotreesitter.Language) (*Document, error) {
+	diagnostics, err := syntaxDiagnostics(ctx, tree.RootNode(), language)
+	if err != nil {
 		return nil, err
 	}
-	document := &Document{
+	return &Document{
 		Source:      source,
 		Language:    language,
 		Tree:        tree,
 		Diagnostics: diagnostics,
 		hasErrors:   len(diagnostics) > 0,
-	}
-	return document, nil
+	}, nil
 }
 
 type syntaxVisit struct {

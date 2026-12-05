@@ -112,6 +112,7 @@ func (s *server) open(raw json.RawMessage) error {
 			return err
 		}
 		s.forget(old)
+		s.forgetNative(old)
 	}
 	s.generation++
 	d := &documentState{document: document, uri: *v.URI, language: *v.Language, version: *v.Version, generation: s.generation}
@@ -174,6 +175,9 @@ func (s *server) change(raw json.RawMessage) error {
 	d.document = next
 	d.version = version
 	d.desynced = false
+	if len(next.Text()) > maxNativeCacheSource {
+		s.forgetNative(d)
+	}
 	return s.analyze(d)
 }
 
@@ -201,6 +205,7 @@ func (s *server) quarantine(d *documentState, reason string) error {
 	}
 	d.desynced = true
 	s.forget(d)
+	s.forgetNative(d)
 	logf(s.log, "document synchronization lost: %s (send full content or close/reopen)", reason)
 	return s.publish(d, nil)
 }
@@ -228,5 +233,6 @@ func (s *server) close(raw json.RawMessage) error {
 	}
 	delete(s.documents, d.uri)
 	s.forget(d)
+	s.forgetNative(d)
 	return s.publish(d, nil)
 }
