@@ -14,15 +14,45 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  lint-status:
+    name: Check branch CI for this commit
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      passed: ${{ steps.lookup.outputs.passed }}
+    steps:
+      - id: lookup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          passed=false
+          if conclusion=$(gh api --method GET \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/golangci-lint.yml/runs" \
+            -f event=push -f head_sha="$GITHUB_SHA" -f per_page=1 \
+            --jq '.workflow_runs[0].conclusion // "unverified"'); then
+            if [[ "$conclusion" == success ]]; then passed=true; fi
+          else
+            echo "::warning::Could not verify branch CI. Running release checks."
+          fi
+          echo "passed=$passed" >> "$GITHUB_OUTPUT"
+
   lint:
     name: lint release source
+    needs: lint-status
+    if: needs.lint-status.outputs.passed != 'true'
     uses: ./.github/workflows/golangci-lint.yml
     permissions:
       contents: read
 
   release:
     name: package CLI and VS Code extension
-    needs: lint
+    needs: [lint-status, lint]
+    if: >-
+      ${{ !cancelled() && needs.lint-status.result == 'success' &&
+      (needs.lint.result == 'success' ||
+      (needs.lint.result == 'skipped' && needs.lint-status.outputs.passed == 'true')) }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
