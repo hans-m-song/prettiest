@@ -1,6 +1,6 @@
 # M07-T10: Add Go grammar/CST support
 
-- Status: proposed; separate from Go formatting and not a dependency of M07-T01.
+- Status: Fresh CLI inspection is a candidate. A package with a function produced a 13-node tree and zero diagnostics. It uses the pinned native GoTreeSitter Go grammar; the accepted standard-library Go formatter remains independent. Broader recovery coverage and user acceptance remain pending.
 - Outcome: compile a pinned Go grammar and expose useful syntax trees through existing inspection/runtime facilities.
 - Dependencies: M00 compiler/runtime; pin the grammar, scanner behavior, and notices before source approval.
 
@@ -12,6 +12,6 @@ No full formatter is included here. Preserve the established malformed-input for
 
 ## Manual verification and status
 
-Verify representative declarations, expressions, comments, imports, malformed recovery, and tree inspection against the pinned grammar reference. Record exact cases, pins, build/static checks, and known differences before acceptance. No implementation or acceptance evidence exists; tests follow only after acceptance.
+Verify representative declarations, expressions, comments, imports, malformed recovery, and tree inspection against the pinned grammar reference. Record exact cases, pins, build/static checks, and known differences before acceptance. Further coverage and acceptance are outstanding; tests follow only after acceptance.
 
 [Milestone](README.md) · [Roadmap](../../roadmap.md)

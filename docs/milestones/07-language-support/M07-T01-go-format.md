@@ -5,7 +5,22 @@
 - Dependencies: accepted M02 shared entry points; this task does not depend on M07-T10.
 - Source reference: Go 1.27.1, matching `go.mod` and the candidate build toolchain; standard-library `src/go/{parser,scanner,ast,format,printer}`. No translated native parser or printer source is introduced.
 
-## Scope
+## Candidate optimization, 19 November 2026
+
+The review candidate uses the pinned gofmt complete-file printer on its privately
+owned, import-sorted AST. It retains the accepted `go/format.Node` path if a tag
+literal was rewritten or the binary was built with a different Go version.
+This removes the redundant intermediate print, parse and import sort for
+ordinary files with grouped imports. Both paths use the existing bounded
+output writer. The numerical-literal normalization mode is private to gofmt
+and go/format, so a new Go version deliberately takes the public fallback.
+[Pinned gofmt configuration](https://github.com/golang/go/blob/go1.27.1/src/cmd/gofmt/gofmt.go#L48-L59) · [Printer selection](../../../internal/format/go.go)
+
+Static formatting checks against the accepted binary produced identical output
+on Go's printer, HTTP server and AST sources and the new Go diagnostics adapter.
+User verification of the candidate and its grouped-import behavior is pending.
+
+## Accepted scope, 17 November 2026
 
 Use the standard library `go/format` behavior for a complete source file. Resolve formatting IDs/extensions through the closed `languages.ResolveFormatting(languageID, path)` helper; preserve the common `FormatResult` contract. Parse source with `go/parser.ParseFile` and `parser.SkipObjectResolution`, then render the private complete-file AST with canonical `go/format.Node` into a bounded writer. Use Go's native private AST and no cross-call parse cache.
 

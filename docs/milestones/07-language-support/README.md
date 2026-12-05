@@ -4,12 +4,12 @@
 
 ## Original scope and evidence
 
-Add the requested built-in formatters while retaining the accepted parser, CLI, LSP, and malformed-input policies. This is a proposed plan; it does not approve source work or establish feasibility. The available source snapshot is `6c616f004d32334d7b3b8c0bbc4192f19c6e1a36` (2026-11-17), and the available slices were accepted on 2026-11-17.
+Add the requested built-in formatters while retaining the accepted parser, CLI, LSP, and malformed-input policies. The user approved the Terraform and plain YAML CLI batch on 21 November 2026 through 13:00 Brisbane.
 
 - Priority: P1 (requested language expansion; release-order relative to M04/M06 remains unresolved).
-- Proposed order: after accepted shared compiler/runtime preflight; individual dependencies below govern execution.
-- Status: scoped Go formatting and tag alignment are accepted and protected; remaining language batches require grammar/reference audits and bounded plans.
-- Shared constraints: retain M00's own Go CST direction, no Tree-sitter runtime embedding, plugins, dynamic grammar execution, or configuration discovery. Preserve CLI/LSP shared built-in policy, and preserve malformed documents in full with diagnostics and no writes/edits. Do not infer formatter support from grammar compilation or partial frontend coverage.
+- The active feature batch extends CLI, stdio LSP and syntax inspection before final benchmark and release work. Terraform, plain YAML and large-file candidates have separate verification records. Templated YAML has a separate scope.
+- Go formatting and tag alignment are accepted and protected. Terraform and plain YAML have a candidate ready for user verification.
+- Shared constraints: one Go executable with cgo disabled. Existing JSON and Go paths remain covered by their accepted contracts. Evaluate a backend per language and bundle only selected grammar and scanner artifacts. Prettier defaults apply to its supported languages. Pin separate references for Terraform and Swift. Verify the CLI first, with the same built-in policy exposed to LSP in scoped follow-ups. Formatting support requires both a syntax path and a printer.
 - Completion: each scoped task is implemented, manually verified, user accepted, and protected after acceptance under the project's batch gates. No complete TypeScript or TSX support is implied.
 
 ## Proposed task order
@@ -18,17 +18,46 @@ Add the requested built-in formatters while retaining the accepted parser, CLI, 
 | --- | --- | --- | --- |
 | 1 | [T01 Go formatting](M07-T01-go-format.md) | M02 | Complete for scoped formatter |
 | 1a | [T11 Go struct-tag alignment](M07-T11-go-tag-alignment.md) | T01 | Complete for scoped columns/cleanup |
-| 2 | [T02 TOML](M07-T02-toml.md) | Shared compiler/runtime preflight | Proposed |
-| 3 | [T03 CSS](M07-T03-css.md) | Shared compiler/runtime preflight | Proposed |
-| 4 | [T04 HTML](M07-T04-html.md) | Shared compiler/runtime preflight | Proposed |
-| 5 | [T05 Markdown host](M07-T05-markdown-host.md) | T03, T04; shared compiler/runtime preflight | Proposed |
-| 6 | [T06 Markdown fenced code](M07-T06-markdown-fences.md) | T05 and each delegated formatter | Proposed |
-| 7 | [T07 YAML](M07-T07-yaml.md) | Shared compiler/runtime preflight | Proposed |
-| 8 | [T08 JSX](M07-T08-jsx.md) | Shared compiler/runtime preflight; supported JavaScript subset required | Proposed |
-| 9 | [T09 Swift](M07-T09-swift.md) | Shared compiler/runtime preflight; pin Swift reference first | Proposed |
-| 10 | [T10 Go CST](M07-T10-go-cst.md) | M00 compiler/runtime; separate from T01 | Proposed |
+| Current batch | [T14 Python CLI lint and formatting](M07-T14-python.md) | Native Python grammar | Awaiting acceptance |
+| Initial batch | [T12 Terraform](M07-T12-terraform.md) | HCL pin and distribution review | Awaiting acceptance |
+| Initial batch | [T07 Plain YAML](M07-T07-yaml.md) | YAML grammar and presentation preflight | Awaiting acceptance |
+| Current batch | [M06-T04 Large files](../06-release/M06-T04-large-input.md) | Per-slice validation and output contracts | Large JSON candidate awaiting verification |
+| Current batch | [T05 Markdown host](M07-T05-markdown-host.md) | Goldmark host slice | Awaiting acceptance |
+| Current batch | [T06 Markdown fenced code](M07-T06-markdown-fences.md) | T05 and built-in JSON formatter | Awaiting acceptance |
+| Current batch | [T09 Swift](M07-T09-swift.md) | Native Swift grammar | Narrow single-property CLI/LSP formatting candidate awaiting acceptance |
+| Separate scope | [T13 Templated YAML](M07-T13-yaml-templates.md) | Plain YAML formatting plus dialect-specific behavior | Quoted Ansible expressions and Go-template inspection candidates |
+| Later | [T02 TOML](M07-T02-toml.md) | Native TOML parser | Assignment-spacing candidate |
+| Later | [T03 CSS](M07-T03-css.md) | Native CSS parser | Flat ruleset candidate |
+| Later | [T04 A HTML host](M07-T04-html.md#a--format-the-html-host) | Native HTML parser | Document element opening-tag candidate |
+| After T04 A and T03 | [T04 B CSS in HTML](M07-T04-html.md#b--format-css-in-style-elements) | Accepted HTML host and standalone CSS | Proposed |
+| Later | [T08 JSX](M07-T08-jsx.md) | Native JavaScript grammar | JSX opening-tag candidate |
+| Later | [T10 Go CST](M07-T10-go-cst.md) | Native Go grammar, separate from T01 | CLI inspection candidate |
 
-The sequence is a planning proposal, not evidence that tasks are feasible or approved. The shared preflight is a gate to scope claims and source pins, not a new promise of compiler completeness. T08 covers JavaScript with JSX syntax only; TSX remains deferred. Markdown host layout and embedded formatting are separate tasks. M03's current TypeScript frontend slices at `6c616f0` do not establish full TypeScript grammar, runtime, or formatter support.
+Confirm format defaults, parser fidelity, resource limits and pinned
+sources per slice. In the first batch,
+keep language selection separate from formatter dispatch and retain the
+existing JSON snapshot cache. Reuse that same formatter in a later LSP
+slice and expose capabilities only where implemented. Add grammar subset
+tags and notices when a slice links new GoTreeSitter grammars. Check the
+artifact's linked tables and scanner data because shared metadata can
+remain in a subset build.
+
+The first CLI batch uses explicit files and stdin. Directory discovery
+and LSP selection retain their existing language scope. Reuse the shared
+formatting result and diagnostic types,
+with fresh formatting for a new LSP language until measured editor usage
+justifies a syntax cache. Check a clean build, inspect the dependency list
+and smoke-check the packaged output with an empty `PATH` for each slice.
+
+[Language resolution](../../../internal/languages/languages.go) · [Shared formatter](../../../internal/format/format.go) · [LSP document selection](../../../internal/lsp/documents.go)
+
+Markdown and YAML start with scoped host formatting, with code fences and
+multi-document YAML layered on after verification. [M06-T04](../06-release/M06-T04-large-input.md)
+tracks explicit large-file modes. T08 targets JavaScript with JSX. TSX
+remains deferred.
+
+See the [formatter reference investigation](../../research/2026-11-21-language-formatter-references.md)
+for upstream parsers, printers, grammar pins and embedding constraints.
 
 ## Gates and references
 
