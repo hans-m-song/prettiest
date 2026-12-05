@@ -1,0 +1,29 @@
+[
+  {
+    "name": "gc100",
+    "completed_gc_lines": 6,
+    "trace": [
+      "gc 1 @0.002s 1%: 0.005+0.32+0.009 ms clock, 0.011+0.018/0.092/0.23+0.018 ms cpu, 3->3->2 MB, 4 MB goal, 0 MB stacks, 0 MB globals, 2 P",
+      "gc 2 @0.005s 2%: 0.004+0.27+0.008 ms clock, 0.008+0.026/0.14/0.14+0.017 ms cpu, 4->4->2 MB, 5 MB goal, 0 MB stacks, 0 MB globals, 2 P",
+      "gc 3 @0.007s 3%: 0.010+0.19+0.001 ms clock, 0.020+0.18/0.042/0.11+0.003 ms cpu, 4->4->4 MB, 4 MB goal, 0 MB stacks, 0 MB globals, 2 P",
+      "gc 4 @0.007s 6%: 0.005+0.40+0.001 ms clock, 0.010+0.40/0.11/0.25+0.002 ms cpu, 9->9->9 MB, 9 MB goal, 0 MB stacks, 0 MB globals, 2 P",
+      "gc 5 @0.013s 6%: 0.028+1.9+0.012 ms clock, 0.056+0.061/0.75/0.96+0.025 ms cpu, 18->18->18 MB, 19 MB goal, 0 MB stacks, 0 MB globals, 2 P",
+      "gc 6 @0.074s 2%: 0.015+1.9+0.008 ms clock, 0.031+0.89/0.44/1.6+0.017 ms cpu, 33->36->28 MB, 36 MB goal, 0 MB stacks, 0 MB globals, 2 P"
+    ]
+  },
+  {
+    "name": "gc200",
+    "completed_gc_lines": 2,
+    "trace": [
+      "gc 1 @0.006s 2%: 0.010+0.24+0.001 ms clock, 0.021+0.23/0.045/0.18+0.003 ms cpu, 7->7->3 MB, 8 MB goal, 0 MB stacks, 0 MB globals, 2 P",
+      "gc 2 @0.007s 5%: 0.003+0.60+0.001 ms clock, 0.007+0.59/0.018/0.57+0.002 ms cpu, 11->11->11 MB, 11 MB goal, 0 MB stacks, 0 MB globals, 2 P"
+    ]
+  },
+  {
+    "name": "gc400",
+    "completed_gc_lines": 1,
+    "trace": [
+      "gc 1 @0.007s 8%: 0.026+1.2+0.013 ms clock, 0.053+0.86/0.51/0.56+0.026 ms cpu, 15->16->12 MB, 16 MB goal, 0 MB stacks, 0 MB globals, 2 P"
+    ]
+  }
+]

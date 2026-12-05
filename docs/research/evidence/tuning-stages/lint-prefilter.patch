@@ -1,0 +1,14 @@
+--- a/internal/python/lint.go
++++ b/internal/python/lint.go
+@@ -41,6 +41,11 @@
+ }
+ 
+ func bareExceptFindings(ctx context.Context, source []byte, root *gotreesitter.Node, language *gotreesitter.Language) ([]parse.Diagnostic, error) {
++	// E722 requires the literal exception keyword. Syntax diagnostics have
++	// already been collected by Parse, including on malformed input.
++	if !bytes.Contains(source, []byte("except")) {
++		return nil, ctx.Err()
++	}
+ 	suppressedRows := make(map[int]struct{})
+ 	excepts := make([]*gotreesitter.Node, 0)
+ 	nodes := []*gotreesitter.Node{root}

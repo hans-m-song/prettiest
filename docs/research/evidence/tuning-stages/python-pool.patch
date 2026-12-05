@@ -1,0 +1,44 @@
+--- a/internal/python/python.go
++++ b/internal/python/python.go
+@@ -7,6 +7,7 @@
+ import (
+ 	"context"
+ 	"fmt"
++	"sync"
+ 	"sync/atomic"
+ 
+ 	"github.com/odvcencio/gotreesitter"
+@@ -56,6 +57,14 @@
+ 	d.Tree = nil
+ }
+ 
++var pool = sync.OnceValue(func() *gotreesitter.ParserPool {
++	return gotreesitter.NewParserPool(pythonGrammar.Language(),
++		gotreesitter.WithParserPoolMemoryBudgetBytes(pythonParseMemoryBytes),
++		gotreesitter.WithParserPoolParseWorkLimits(gotreesitter.ParseWorkLimits{
++			IterationLimit: pythonParseIterations, StackDepthLimit: pythonParseStackDepth, NodeLimit: pythonParseNodes,
++		}))
++})
++
+ // Parse parses a Python source snapshot using the pinned GoTreeSitter Python
+ // grammar. It returns parser diagnostics for inspectable recovery trees and an
+ // error only when parsing cannot complete, the context is cancelled, or a
+@@ -73,17 +82,9 @@
+ 	}
+ 
+ 	language := pythonGrammar.Language()
+-	parser := gotreesitter.NewParser(language)
+-	parser.SetMemoryBudgetBytes(pythonParseMemoryBytes)
+-	parser.SetParseWorkLimits(gotreesitter.ParseWorkLimits{
+-		IterationLimit:  pythonParseIterations,
+-		StackDepthLimit: pythonParseStackDepth,
+-		NodeLimit:       pythonParseNodes,
+-	})
+ 	var cancelled uint32
+ 	stop := context.AfterFunc(ctx, func() { atomic.StoreUint32(&cancelled, 1) })
+-	parser.SetCancellationFlag(&cancelled)
+-	tree, err := parser.ParseStrict(source)
++	tree, err := pool().ParseStrictWithFlag(source, &cancelled)
+ 	stop()
+ 	if ctxErr := ctx.Err(); ctxErr != nil {
+ 		err = ctxErr

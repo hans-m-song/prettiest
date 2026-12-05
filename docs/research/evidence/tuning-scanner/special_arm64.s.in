@@ -1,0 +1,46 @@
+// Experimental ARM64 JSON scanner. Return the length preceding a quote or backslash.
+// Load a vector only when at least 16 bytes remain inside the supplied span.
+#include "textflag.h"
+
+TEXT ·ordinaryPrefix(SB), NOSPLIT, $0-32
+    MOVD data_base+0(FP), R0
+    MOVD data_len+8(FP), R1
+    MOVD $0, R2
+    MOVD $34, R3
+    VMOV R3, V0.B16
+    MOVD $92, R3
+    VMOV R3, V1.B16
+vectors:
+    CMP $16, R1
+    BLT tail
+    VLD1.P (R0), [V2.B16]
+    VCMEQ V0.B16, V2.B16, V3.B16
+    VCMEQ V1.B16, V2.B16, V4.B16
+    VORR V3.B16, V4.B16, V3.B16
+    VMOV V3.D[0], R4
+    CBNZ R4, match
+    VMOV V3.D[1], R4
+    CBNZ R4, high
+    ADD $16, R2
+    SUB $16, R1
+    B vectors
+high:
+    ADD $8, R2
+match:
+    RBIT R4, R4
+    CLZ R4, R4
+    ADD R4>>3, R2, R2
+    B done
+tail:
+    CBZ R1, done
+    MOVBU.P 1(R0), R3
+    CMP $34, R3
+    BEQ done
+    CMP $92, R3
+    BEQ done
+    ADD $1, R2
+    SUB $1, R1
+    B tail
+done:
+    MOVD R2, ret+24(FP)
+    RET

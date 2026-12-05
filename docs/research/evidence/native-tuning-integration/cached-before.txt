@@ -1,0 +1,11 @@
+goos: darwin
+goarch: arm64
+pkg: prettiest/internal/format
+cpu: Apple M4
+BenchmarkPythonStages/FormatParsed-10         	    3480	    111590 ns/op	 105.23 MB/s	    2232 B/op	      19 allocs/op
+BenchmarkPythonStages/FormatParsed-10         	    3708	    118758 ns/op	  98.88 MB/s	    2232 B/op	      19 allocs/op
+BenchmarkPythonStages/FormatParsed-10         	    3651	    110703 ns/op	 106.08 MB/s	    2233 B/op	      19 allocs/op
+BenchmarkPythonStages/FormatParsed-10         	    3762	    115501 ns/op	 101.67 MB/s	    2232 B/op	      19 allocs/op
+BenchmarkPythonStages/FormatParsed-10         	    3724	    111454 ns/op	 105.36 MB/s	    2232 B/op	      19 allocs/op
+PASS
+ok  	prettiest/internal/format	2.476s

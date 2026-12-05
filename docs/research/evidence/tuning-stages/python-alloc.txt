@@ -1,0 +1,29 @@
+File: profile
+Type: alloc_space
+Time: 2026-11-29 16:53:34 AEST
+Showing nodes accounting for 164.79MB, 92.61% of 177.94MB total
+Dropped 63 nodes (cum <= 0.89MB)
+Showing top 22 nodes out of 109
+      flat  flat%   sum%        cum   cum%
+   26.49MB 14.88% 14.88%    26.49MB 14.88%  github.com/odvcencio/gotreesitter.(*gssScratch).allocNodeSlow
+   24.45MB 13.74% 28.62%    24.45MB 13.74%  github.com/odvcencio/gotreesitter.(*glrEntryScratch).allocWithCap
+   19.59MB 11.01% 39.63%   169.71MB 95.37%  prettiest/internal/format.formatPython
+   15.38MB  8.65% 48.28%    15.38MB  8.65%  github.com/odvcencio/gotreesitter.(*glrEntryScratch).ensureInitialCap
+   14.47MB  8.13% 56.41%    14.47MB  8.13%  github.com/odvcencio/gotreesitter.(*glrMergeScratch).ensureMergeHotCaches (inline)
+   13.04MB  7.33% 63.73%    14.04MB  7.89%  prettiest/internal/format.pythonCollectEdits
+    9.49MB  5.33% 69.07%     9.49MB  5.33%  github.com/odvcencio/gotreesitter.(*glrMergeScratch).beginEquivEpoch
+    7.02MB  3.94% 73.01%     9.05MB  5.09%  github.com/odvcencio/gotreesitter.NewParser
+    7.01MB  3.94% 76.95%     8.51MB  4.78%  prettiest/internal/python.syntaxDiagnostics
+    6.52MB  3.66% 80.61%   112.25MB 63.08%  github.com/odvcencio/gotreesitter.(*Parser).parseInternal
+    3.93MB  2.21% 82.82%     3.93MB  2.21%  github.com/odvcencio/gotreesitter.newNodeArena
+    2.50MB  1.41% 84.22%     2.50MB  1.41%  runtime.mallocgc
+    2.04MB  1.14% 85.37%     2.04MB  1.14%  github.com/odvcencio/gotreesitter.(*nodeArena).allocNodeSlow
+    2.04MB  1.14% 86.51%     2.04MB  1.14%  github.com/odvcencio/gotreesitter.(*nodeArena).allocRawShape
+    2.04MB  1.14% 87.66%     2.04MB  1.14%  github.com/odvcencio/gotreesitter.(*nodeArena).allocRawShapeChildren
+       2MB  1.12% 88.78%        2MB  1.12%  github.com/odvcencio/gotreesitter.(*Parser).ensureParserColdState (inline)
+    1.50MB  0.84% 89.63%     1.50MB  0.84%  github.com/odvcencio/gotreesitter.(*Node).HasErrorOrMissing
+    1.16MB  0.65% 90.28%     1.16MB  0.65%  runtime/pprof.StartCPUProfile
+    1.13MB  0.64% 90.91%     1.13MB  0.64%  github.com/odvcencio/gotreesitter.(*gssScratch).ensureReachMarks
+    1.01MB  0.57% 91.48%   172.38MB 96.87%  main.main
+    1.01MB  0.57% 92.05%     1.01MB  0.57%  runtime/pprof.(*profMap).lookup
+       1MB  0.56% 92.61%        1MB  0.56%  github.com/odvcencio/gotreesitter.(*Parser).newInitialParseStacks

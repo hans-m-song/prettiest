@@ -1,0 +1,13 @@
+TEXT github.com/odvcencio/gotreesitter.LoadLanguage(SB) github.com/odvcencio/gotreesitter@v0.57.0/load_language.go
+  load_language.go:35	0x10027a528		94000152		CALL github.com/odvcencio/gotreesitter.ReadAllGzipWithSizeHint(SB)
+  load_language.go:42	0x10027a63c		97fe2bad		CALL encoding/gob.NewDecoder(SB)
+  load_language.go:42	0x10027a64c		97fe2ddd		CALL encoding/gob.(*Decoder).Decode(SB)
+TEXT prettiest/internal/python.Parse(SB) prettiest/internal/python/python.go
+  python.go:22		0x10058fa68		97fe0032		CALL github.com/odvcencio/gotreesitter/grammars/runtime.Language(SB)
+  python.go:76		0x10058fa70		97f3d1f4		CALL github.com/odvcencio/gotreesitter.NewParser(SB)
+  python.go:86		0x10058fbf8		97f48242		CALL github.com/odvcencio/gotreesitter.(*Parser).ParseStrict(SB)
+  python.go:104		0x10058fd94		9400005f		CALL prettiest/internal/python.syntaxDiagnostics(SB)
+TEXT prettiest/internal/format.formatSwift(SB) prettiest/internal/format/swift.go
+  swift.go:22		0x100681b28		97fa3802		CALL github.com/odvcencio/gotreesitter/grammars/runtime.Language(SB)
+  swift.go:42		0x100681b30		97f009c4		CALL github.com/odvcencio/gotreesitter.NewParser(SB)
+  swift.go:52		0x100681cc8		97f0ba0e		CALL github.com/odvcencio/gotreesitter.(*Parser).ParseStrict(SB)

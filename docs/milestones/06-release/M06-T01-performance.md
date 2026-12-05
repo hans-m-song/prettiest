@@ -9,6 +9,8 @@
 
 ## Outcome
 
+The [29 November native tuning candidate](../../research/2026-11-29-native-tuning-integration.md) records the measured integration, remaining Python gap, and Swift dependency boundary. It awaits user verification.
+
 Performance claims are backed by reproducible measurements against pinned tools and hardware.
 
 ## Scope
@@ -45,5 +47,32 @@ Build/vet/gofmt and source review pass; no automated tests
 were added or run. User acceptance remains pending.
 
 Before requesting acceptance, record exact manual commands/editor steps, expected results, the identifiable source snapshot, build/static-check evidence, and known limitations here. After explicit batch acceptance, add and run focused unit and functional tests for meaningful accepted behavior and failure cases; record results here.
+
+## Static fixture protection
+
+The accepted JSON and Go formatters and TypeScript inspection now have
+byte-for-byte comparisons against static expected text. The suites cover
+small layout and recovery cases, complete public lockfiles, Go standard
+library source and the TypeScript compiler parser. Valid format expectations
+come from pinned Prettier or gofmt where applicable. Contract-specific
+differences and small inspection trees are hand-authored, with independent
+Tree-sitter evidence for the compiler parser summary.
+
+The matching Go benchmarks report time, throughput and allocations. These are
+in-process measurements. The fixtures and licenses are in the repository's
+testdata directories and can be used offline with cached Go dependencies.
+
+```sh
+CGO_ENABLED=0 go test ./internal/format -run '^Test(JSONTextFixtures|FormatGoTextFixtures)$'
+CGO_ENABLED=0 go test ./cmd/prettiest -run '^TestInspectTypeScriptStaticFixtures$'
+CGO_ENABLED=0 go test ./internal/format -run '^$' -bench '^Benchmark(JSON|Go)TextFixtures$' -benchmem
+CGO_ENABLED=0 go test ./cmd/prettiest -run '^$' -bench '^BenchmarkInspectTypeScriptShippedFixtures$' -benchmem
+```
+
+[JSON fixtures and measurements](../../../internal/format/testdata/json-fixtures/README.md) · [Go fixture suite](../../../internal/format/go_fixtures_test.go) · [TypeScript fixture provenance](../../../cmd/prettiest/testdata/typescript-inspect/PROVENANCE.txt)
+
+The accepted [JSON LSP range fixture suite](../../../internal/lsp/testdata/json-range/README.md)
+also covers cold and cached requests. Terraform and plain YAML await
+explicit acceptance before their fixture protection phase.
 
 [Milestone](README.md) · [Roadmap](../../roadmap.md)

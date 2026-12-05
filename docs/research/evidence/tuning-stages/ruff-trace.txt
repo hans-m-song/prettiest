@@ -1,0 +1,3 @@
+[2026-11-29][17:10:21][ruff::commands::format][DEBUG] format_path; path=/Users/axatol/Workspace/hans-m-song/prettiest/internal/format/testdata/upstream/httpx-0.28.1/expected.py
+[2026-11-29][17:10:21][tracing::span][DEBUG] Printer::print;
+[2026-11-29][17:10:21][ruff::commands::format][DEBUG] Formatted 1 files in 12.16ms

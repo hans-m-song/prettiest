@@ -1,0 +1,48 @@
+File: scan-profile
+Type: cpu
+Time: 2026-11-29 17:11:24 AEST
+Duration: 6.31s, Total samples = 10.47s (165.91%)
+Showing nodes accounting for 6.81s, 65.04% of 10.47s total
+Dropped 145 nodes (cum <= 0.05s)
+Showing top 40 nodes out of 167
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      4.44s 42.41%  runtime.systemstack
+     2.22s 21.20% 21.20%      2.22s 21.20%  runtime.usleep
+         0     0% 21.20%      2.17s 20.73%  prettiest/internal/format/jsonstream.(*formatter).formatMember
+         0     0% 21.20%      2.17s 20.73%  prettiest/internal/format/jsonstream.newMemberPool.func1
+         0     0% 21.20%      2.17s 20.73%  sync.(*WaitGroup).Go.func1
+         0     0% 21.20%      1.71s 16.33%  runtime.preemptM
+     1.71s 16.33% 37.54%      1.71s 16.33%  runtime.pthread_kill
+         0     0% 37.54%      1.71s 16.33%  runtime.signalM (inline)
+         0     0% 37.54%      1.57s 15.00%  runtime.schedule
+     1.56s 14.90% 52.44%      1.56s 14.90%  runtime.madvise
+         0     0% 52.44%      1.55s 14.80%  runtime.findRunnable
+         0     0% 52.44%      1.45s 13.85%  runtime.mcall
+         0     0% 52.44%      1.44s 13.75%  runtime.(*mheap).alloc.func1
+         0     0% 52.44%      1.44s 13.75%  runtime.(*mheap).allocSpan
+         0     0% 52.44%      1.43s 13.66%  runtime.park_m
+         0     0% 52.44%      1.42s 13.56%  runtime.sysUsed (inline)
+         0     0% 52.44%      1.42s 13.56%  runtime.sysUsedOS (inline)
+         0     0% 52.44%      1.36s 12.99%  runtime.newstack
+         0     0% 52.44%      1.32s 12.61%  runtime.runqgrab
+         0     0% 52.44%      1.32s 12.61%  runtime.runqsteal
+         0     0% 52.44%      1.32s 12.61%  runtime.stealWork
+         0     0% 52.44%      1.31s 12.51%  internal/poll.(*FD).Pread
+         0     0% 52.44%      1.31s 12.51%  internal/poll.(*FD).Pread.func1 (inline)
+         0     0% 52.44%      1.31s 12.51%  internal/poll.ignoringEINTR2[go.shape.int] (inline)
+         0     0% 52.44%      1.31s 12.51%  os.(*File).ReadAt
+         0     0% 52.44%      1.31s 12.51%  os.(*File).pread (inline)
+         0     0% 52.44%      1.31s 12.51%  syscall.Pread (inline)
+         0     0% 52.44%      1.31s 12.51%  syscall.pread
+     1.31s 12.51% 64.95%      1.31s 12.51%  syscall.rawsyscalln
+         0     0% 64.95%      1.31s 12.51%  syscall.syscall6
+         0     0% 64.95%      1.31s 12.51%  syscall.syscalln
+         0     0% 64.95%      1.30s 12.42%  runtime.morestack
+         0     0% 64.95%      1.28s 12.23%  main.main
+         0     0% 64.95%      1.28s 12.23%  main.main.func1
+         0     0% 64.95%      1.28s 12.23%  prettiest/internal/format/jsonstream.(*formatter).object
+     0.01s 0.096% 65.04%      1.28s 12.23%  prettiest/internal/format/jsonstream.(*formatter).parallelMembers
+         0     0% 65.04%      1.28s 12.23%  prettiest/internal/format/jsonstream.Format
+         0     0% 65.04%      1.28s 12.23%  runtime.main
+         0     0% 65.04%      1.28s 12.23%  runtime.preemptall
+         0     0% 65.04%      1.28s 12.23%  runtime.preemptone

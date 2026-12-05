@@ -1,0 +1,20 @@
+{
+  "httpx": {
+    "files": 60,
+    "exact": 54,
+    "gaps": [
+      "httpx/_exceptions.py",
+      "httpx/_main.py",
+      "httpx/_urlparse.py",
+      "httpx/_urls.py",
+      "tests/client/test_auth.py",
+      "tests/test_content.py"
+    ]
+  },
+  "changed": {
+    "files": 267,
+    "exact": 267,
+    "gaps": [],
+    "restore_ruff_normalized_original": 265
+  }
+}

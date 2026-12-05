@@ -1,0 +1,43 @@
+File: profile
+Type: cpu
+Time: 2026-11-29 16:53:31 AEST
+Duration: 3.43s, Total samples = 2.96s (86.28%)
+Showing nodes accounting for 2.38s, 80.41% of 2.96s total
+Dropped 95 nodes (cum <= 0.01s)
+Showing top 35 nodes out of 165
+      flat  flat%   sum%        cum   cum%
+     0.58s 19.59% 19.59%      0.58s 19.59%  runtime.madvise
+     0.54s 18.24% 37.84%      0.54s 18.24%  runtime.memclrNoHeapPointers
+     0.26s  8.78% 46.62%      0.26s  8.78%  runtime.kevent
+     0.10s  3.38% 50.00%      0.11s  3.72%  github.com/odvcencio/gotreesitter.(*Lexer).scanContiguousInto
+     0.10s  3.38% 53.38%      0.10s  3.38%  runtime.pthread_cond_signal
+     0.06s  2.03% 55.41%      1.22s 41.22%  github.com/odvcencio/gotreesitter.(*Parser).parseInternal
+     0.05s  1.69% 57.09%      0.07s  2.36%  github.com/odvcencio/gotreesitter.(*ExternalLexer).recordReadFrontier
+     0.05s  1.69% 58.78%      0.29s  9.80%  github.com/odvcencio/gotreesitter.(*Parser).applyReduceAction
+     0.04s  1.35% 60.14%      0.21s  7.09%  github.com/odvcencio/gotreesitter.(*dfaTokenSource).nextExternalToken
+     0.04s  1.35% 61.49%      0.04s  1.35%  internal/bytealg.IndexString
+     0.03s  1.01% 62.50%      0.03s  1.01%  github.com/odvcencio/gotreesitter.pythonCompatibilitySourceFlagsFor
+     0.03s  1.01% 63.51%      0.09s  3.04%  github.com/odvcencio/gotreesitter.unescapePunctuationSymbolName
+     0.03s  1.01% 64.53%      0.15s  5.07%  github.com/odvcencio/gotreesitter/grammars/internal/pythonruntime.PythonExternalScanner.Scan
+     0.03s  1.01% 65.54%      0.03s  1.01%  github.com/odvcencio/gotreesitter/grammars/internal/pythonruntime.PythonExternalScanner.remapValidSymbols (inline)
+     0.03s  1.01% 66.55%      0.05s  1.69%  github.com/odvcencio/gotreesitter/internal/scannerstate.(*Set[go.shape.struct { github.com/odvcencio/gotreesitter.start github.com/odvcencio/gotreesitter.externalScannerSnapshotRef; github.com/odvcencio/gotreesitter.end github.com/odvcencio/gotreesitter.externalScannerSnapshotRef }]).Lookup
+     0.03s  1.01% 67.57%      0.03s  1.01%  internal/runtime/atomic.(*UnsafePointer).Load (inline)
+     0.02s  0.68% 68.24%      0.02s  0.68%  github.com/odvcencio/gotreesitter.(*Node).HasErrorOrMissing
+     0.02s  0.68% 68.92%      0.44s 14.86%  github.com/odvcencio/gotreesitter.(*Parser).cRecoverAcquireToken
+     0.02s  0.68% 69.59%      0.02s  0.68%  github.com/odvcencio/gotreesitter.(*Parser).lookupActionIndexSmall
+     0.02s  0.68% 70.27%      0.03s  1.01%  github.com/odvcencio/gotreesitter.(*Parser).resultMaterializationStopReason
+     0.02s  0.68% 70.95%      0.03s  1.01%  github.com/odvcencio/gotreesitter.(*Parser).shouldDeferContextualCloseAngleAction
+     0.02s  0.68% 71.62%      0.02s  0.68%  github.com/odvcencio/gotreesitter.(*glrStack).depth
+     0.02s  0.68% 72.30%      0.03s  1.01%  github.com/odvcencio/gotreesitter.(*nodeArena).recordExternalScannerLeafCheckpoint
+     0.02s  0.68% 72.97%      0.02s  0.68%  github.com/odvcencio/gotreesitter.(*parseStopPoller).poll
+     0.02s  0.68% 73.65%      0.02s  0.68%  github.com/odvcencio/gotreesitter.countEligibleNamedFieldTargets (inline)
+     0.02s  0.68% 74.32%      0.02s  0.68%  github.com/odvcencio/gotreesitter.extendParentSpanToWindow
+     0.02s  0.68% 75.00%      0.02s  0.68%  github.com/odvcencio/gotreesitter.nodeChildAtForReason
+     0.02s  0.68% 75.68%      0.02s  0.68%  github.com/odvcencio/gotreesitter.nodeChildCountNoMaterialize
+     0.02s  0.68% 76.35%      0.02s  0.68%  github.com/odvcencio/gotreesitter/internal/scannerstate.(*Set[go.shape.struct { github.com/odvcencio/gotreesitter.start github.com/odvcencio/gotreesitter.externalScannerSnapshotRef; github.com/odvcencio/gotreesitter.end github.com/odvcencio/gotreesitter.externalScannerSnapshotRef }]).Upsert
+     0.02s  0.68% 77.03%      0.02s  0.68%  github.com/odvcencio/gotreesitter/internal/scannerstate.(*Set[go.shape.struct { github.com/odvcencio/gotreesitter.start github.com/odvcencio/gotreesitter.externalScannerSnapshotRef; github.com/odvcencio/gotreesitter.end github.com/odvcencio/gotreesitter.externalScannerSnapshotRef }]).find.func2 (inline)
+     0.02s  0.68% 77.70%      0.06s  2.03%  internal/stringslite.Index
+     0.02s  0.68% 78.38%      0.15s  5.07%  prettiest/internal/python.syntaxDiagnostics
+     0.02s  0.68% 79.05%      0.02s  0.68%  runtime.(*mspan).init
+     0.02s  0.68% 79.73%      0.03s  1.01%  runtime.(*spanSet).push
+     0.02s  0.68% 80.41%      0.02s  0.68%  runtime.memmove

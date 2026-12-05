@@ -1,0 +1,17 @@
+--- a/parser_pool.go
++++ b/parser_pool.go
+@@ -392,3 +392,14 @@
+ 	defer pp.release(p)
+ 	return p.ParseWithStrict(source, opts...)
+ }
++
++// ParseStrictWithFlag scopes a caller's cancellation flag to one parser checkout.
++func (pp *ParserPool) ParseStrictWithFlag(source []byte, flag *uint32) (*Tree, error) {
++	p := pp.checkout()
++	if p == nil {
++		return nil, ErrNoLanguage
++	}
++	defer pp.release(p)
++	p.SetCancellationFlag(flag)
++	return p.ParseStrict(source)
++}

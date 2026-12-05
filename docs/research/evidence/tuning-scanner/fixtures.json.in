@@ -1,0 +1,26 @@
+[
+  {
+    "name": "npm-lock",
+    "source": "@REPO@/internal/format/testdata/json-fixtures/npm-cli-lock/input.json.txt",
+    "expected": "@REPO@/internal/format/testdata/json-fixtures/npm-cli-lock/want.json.txt",
+    "status": 1
+  },
+  {
+    "name": "vscode",
+    "source": "@FIXTURES@/vscode-lock.json",
+    "expected": "@FIXTURES@/vscode.expected",
+    "status": 1
+  },
+  {
+    "name": "two-lockfiles",
+    "source": "@FIXTURES@/combined.json",
+    "expected": "@FIXTURES@/combined.expected",
+    "status": 1
+  },
+  {
+    "name": "generated-long-strings",
+    "source": "@FIXTURES@/long-strings.json",
+    "expected": "@FIXTURES@/long-strings.expected",
+    "status": 1
+  }
+]

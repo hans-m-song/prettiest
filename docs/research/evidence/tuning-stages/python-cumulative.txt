@@ -1,0 +1,46 @@
+File: profile
+Type: cpu
+Time: 2026-11-29 16:53:31 AEST
+Duration: 3.43s, Total samples = 2.96s (86.28%)
+Showing nodes accounting for 1.56s, 52.70% of 2.96s total
+Dropped 95 nodes (cum <= 0.01s)
+Showing top 38 nodes out of 165
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      1.99s 67.23%  main.main
+         0     0%     0%      1.99s 67.23%  main.main.func1 (inline)
+         0     0%     0%      1.99s 67.23%  prettiest/internal/format.Format
+         0     0%     0%      1.99s 67.23%  prettiest/internal/format.formatPython
+         0     0%     0%      1.99s 67.23%  runtime.main
+         0     0%     0%      1.46s 49.32%  prettiest/internal/python.Parse
+         0     0%     0%      1.22s 41.22%  github.com/odvcencio/gotreesitter.(*Parser).ParseStrict
+         0     0%     0%      1.22s 41.22%  github.com/odvcencio/gotreesitter.(*Parser).ParseStrict.func1 (inline)
+         0     0%     0%      1.22s 41.22%  github.com/odvcencio/gotreesitter.(*Parser).parse
+     0.06s  2.03%  2.03%      1.22s 41.22%  github.com/odvcencio/gotreesitter.(*Parser).parseInternal
+         0     0%  2.03%      1.22s 41.22%  github.com/odvcencio/gotreesitter/internal/sched.Parse[go.shape.*uint8] (inline)
+         0     0%  2.03%      0.86s 29.05%  runtime.systemstack
+         0     0%  2.03%      0.60s 20.27%  runtime.(*mheap).allocSpan
+         0     0%  2.03%      0.59s 19.93%  runtime.(*mheap).alloc.func1
+     0.58s 19.59% 21.62%      0.58s 19.59%  runtime.madvise
+         0     0% 21.62%      0.58s 19.59%  runtime.sysUsed (inline)
+         0     0% 21.62%      0.58s 19.59%  runtime.sysUsedOS (inline)
+     0.54s 18.24% 39.86%      0.54s 18.24%  runtime.memclrNoHeapPointers
+     0.02s  0.68% 40.54%      0.44s 14.86%  github.com/odvcencio/gotreesitter.(*Parser).cRecoverAcquireToken
+     0.01s  0.34% 40.88%      0.41s 13.85%  github.com/odvcencio/gotreesitter.(*dfaTokenSource).Next
+         0     0% 40.88%      0.33s 11.15%  github.com/odvcencio/gotreesitter.(*Parser).applyActionWithReduceChain
+         0     0% 40.88%      0.33s 11.15%  prettiest/internal/format.FormatPythonDocument
+         0     0% 40.88%      0.33s 11.15%  runtime.mallocgc
+         0     0% 40.88%      0.32s 10.81%  prettiest/internal/format.pythonCollectEdits
+         0     0% 40.88%      0.32s 10.81%  runtime.growslice
+         0     0% 40.88%      0.31s 10.47%  github.com/odvcencio/gotreesitter.(*Parser).applyReduceActionDispatch
+     0.05s  1.69% 42.57%      0.29s  9.80%  github.com/odvcencio/gotreesitter.(*Parser).applyReduceAction
+     0.26s  8.78% 51.35%      0.26s  8.78%  runtime.kevent
+         0     0% 51.35%      0.26s  8.78%  runtime.netpoll
+         0     0% 51.35%      0.26s  8.78%  runtime.startTheWorld.func1
+         0     0% 51.35%      0.26s  8.78%  runtime.startTheWorldWithSema
+     0.04s  1.35% 52.70%      0.21s  7.09%  github.com/odvcencio/gotreesitter.(*dfaTokenSource).nextExternalToken
+         0     0% 52.70%      0.20s  6.76%  runtime.stringtoslicebyte
+         0     0% 52.70%      0.18s  6.08%  github.com/odvcencio/gotreesitter.(*Parser).chainSingleReduceActions
+         0     0% 52.70%      0.18s  6.08%  github.com/odvcencio/gotreesitter.(*Parser).chainSingleReduceActionsClassified
+         0     0% 52.70%      0.18s  6.08%  github.com/odvcencio/gotreesitter.(*Parser).chainSingleReduceActionsClassifiedDefault
+         0     0% 52.70%      0.18s  6.08%  runtime.mallocgcSmallScanHeader
+         0     0% 52.70%      0.18s  6.08%  runtime.rawbyteslice
