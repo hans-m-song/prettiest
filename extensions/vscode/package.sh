@@ -2,14 +2,20 @@
 set -euo pipefail
 
 # GoReleaser invokes post-build hooks for each CLI target.
-if [[ ${1:-} == --goreleaser && "${2:-}/${3:-}" != darwin/arm64 ]]; then
-  exit 0
+target=darwin-arm64
+if [[ ${1:-} == --goreleaser ]]; then
+  case "${2:-}/${3:-}" in
+    darwin/arm64) target=darwin-arm64 ;;
+    linux/arm64) target=linux-arm64 ;;
+    linux/amd64) target=linux-x64 ;;
+    *) echo "Unsupported VSIX target: ${2:-}/${3:-}" >&2; exit 1 ;;
+  esac
 fi
 
 extension_dir=$(cd -- "$(dirname -- "$0")" && pwd)
 repo=$(cd -- "$extension_dir/../.." && pwd)
 version=$(node -p 'require(process.argv[1]).version' "$extension_dir/package.json")
-output="$repo/bin/prettiest-local-$version-darwin-arm64.vsix"
+output="$repo/bin/prettiest-local-$version-$target.vsix"
 mkdir -p "$repo/bin"
 work=$(mktemp -d "$repo/bin/.vscode-stage.XXXXXX")
 trap 'rm -rf -- "$work"' EXIT
@@ -30,7 +36,7 @@ if [[ ${1:-} == --goreleaser ]]; then
   (cd "$repo" && find third_party -type f \( -name '*LICENSE*' -o -name NOTICE -o -name NOTICES.md -o -name PATENTS \) -print0 |
     tar -cf - --null -T -) | tar -xf - -C "$stage/licenses"
   # Probe the same source and grammar selection on the build host. The
-  # Darwin executable above is copied byte-for-byte and never executed here.
+  # target executable above is copied byte-for-byte and never executed here.
   tags=$(go version -m "$target_binary" | sed -n 's/^[[:space:]]*build[[:space:]]*-tags=//p')
   [[ -n "$tags" ]]
   probe="$work/host-prettiest"
@@ -77,5 +83,5 @@ node -e '
 rm -f -- server-capabilities.json
 npm ci --omit=dev --ignore-scripts --no-audit --no-fund
 npx --yes --package @vscode/vsce@3.6.2 vsce package \
-  --target darwin-arm64 --allow-missing-repository --out "$stage/prettiest.vsix"
+  --target "$target" --allow-missing-repository --out "$stage/prettiest.vsix"
 mv -f -- "$stage/prettiest.vsix" "$output"

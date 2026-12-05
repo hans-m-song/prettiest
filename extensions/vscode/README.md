@@ -1,6 +1,6 @@
 # Prettiest for VS Code
 
-Install the macOS Apple Silicon VSIX using **Extensions → Install from VSIX…**. The extension bundles the native Go language server.
+Choose the VSIX for your desktop: `darwin-arm64` for Apple Silicon, `linux-arm64` for Linux AArch64, or `linux-x64` for Linux AMD64. Install it using **Extensions → Install from VSIX…**. The extension bundles the native Go language server.
 
 ## Formatting and live diagnostics
 
@@ -85,7 +85,7 @@ Open the project folder to include saved sibling files and local child modules. 
 
 ## Terraform over Remote SSH
 
-Install the Darwin ARM64 VSIX locally in desktop VS Code on your Apple Silicon Mac. Connect with **Remote-SSH: Connect to Host…** and open the remote project folder. Prettiest runs its bundled Go server on your Mac. Use **Developer: Show Running Extensions** to check where it runs.
+Install the VSIX for your local desktop in VS Code. Connect with **Remote-SSH: Connect to Host…** and open the remote project folder. Prettiest runs its bundled Go server on your client machine. Use **Developer: Show Running Extensions** to check where it runs.
 
 Opening a Terraform file in a trusted SSH workspace starts a background scan. The scan reads eligible `.tf` files and module dependency lockfiles through VS Code’s SSH connection into a temporary local directory. VS Code file watcher events update the local copy. If watcher exclusions suppress an external edit, navigation can stay stale. Reload the window to rebuild the copy. Definitions, Cmd-hover and reference counts use the remote workspace, including unsaved edits; selecting a result opens its remote URI. Restricted Mode uses open documents only. Remote Terraform formatting uses the open buffer, and **Prettiest: Lint Saved File** checks the saved `.tf` or `.tfvars` file. Project-tool linting over SSH is outside this version’s scope.
 
@@ -109,9 +109,9 @@ Go, JavaScript and TypeScript use project tooling and require the file to be ins
 
 ## Build
 
-To build the CLI archives and extension on GitHub, select **Actions → release → Run workflow**. The preview artifact includes the CLI for macOS ARM64, Linux AMD64 and Linux ARM64, the macOS ARM64 VSIX, and SHA-256 checksums. To publish those files to GitHub Releases, set the extension version in both npm manifests and push the matching tag (for example, `v0.0.18`). Both paths run the release lint and test job first.
+To build the CLI archives and extension on GitHub, select **Actions → release → Run workflow**. The preview artifact includes a CLI archive and a VSIX for each supported platform, and SHA-256 checksums. To publish those files to GitHub Releases, set the extension version in both npm manifests and push the matching tag (for example, `v0.0.18`). Both paths reuse successful branch checks for the same commit or run the checks before packaging.
 
-GitHub Actions runs GoReleaser on Ubuntu. The VSIX bundles the same Darwin ARM64 executable as the CLI archive. A host-native build supplies the capability list used to generate the extension manifest.
+GitHub Actions runs GoReleaser on Ubuntu. Each VSIX bundles the executable from its matching CLI archive. A host-native build supplies the capability list used to generate the extension manifest.
 
 On macOS ARM64, run `extensions/vscode/package.sh` from the checkout. It builds the current server with the project candidate packager, verifies the payload checksums and writes the versioned VSIX under `bin/`. An optional argument selects an existing verified server package directory. Packaging requires the project Go toolchain and dependencies, Python 3, Node.js and npm.
 
