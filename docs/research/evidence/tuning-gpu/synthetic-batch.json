@@ -1,0 +1,21 @@
+{
+  "label": "synthetic repeated lockfile batch",
+  "output": "/Volumes/Data/tmp/prettiest-metal-windows/inputs/synthetic-lockfile-32m.bin",
+  "output_bytes": 33554432,
+  "output_sha256": "82972ecb0740673d9d12e23b7914eb04ce42a47e6ac1ec10914ae5be2d05f2a9",
+  "source_bytes_per_cycle": 1645132,
+  "source_cycle_count": 21,
+  "sources": [
+    {
+      "path": "/Volumes/Data/tmp/prettiest-metal-windows/inputs/pnpm-lock.json",
+      "bytes": 827318,
+      "sha256": "7d8beb09f63dad63e600630bc3dde10a926e2be334b24c8c8ba989827664f9c5"
+    },
+    {
+      "path": "/Volumes/Data/tmp/prettiest-metal-windows/inputs/pnpm-lock-2.json",
+      "bytes": 817814,
+      "sha256": "7b166d0b63529d286164bea36fc04e05e6d20d7c2a388468b4ad60aa315a6570"
+    }
+  ],
+  "separators_inserted": false
+}
