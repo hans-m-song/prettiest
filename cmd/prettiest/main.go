@@ -16,9 +16,9 @@ import (
 	"prettiest/internal/files"
 	"prettiest/internal/languages"
 	"prettiest/internal/lsp"
+	"prettiest/internal/nativesyntax"
 	"prettiest/internal/parse"
 	"prettiest/internal/syntax"
-	tslang "prettiest/internal/typescript"
 )
 
 const maxSourceBytes = 64 << 20
@@ -44,7 +44,7 @@ const usage = `Usage:
   prettiest format [--write] [--language ansible|css|go|html|javascriptreact|json|markdown|python|swift|terraform|toml|typescript|yaml] [--force] FILE_OR_DIR...
   prettiest lint [--language ID] [--provider NAME] [--json] (FILE... | --workspace DIR)
   prettiest capabilities [--language ID] [--json]
-  prettiest inspect [--language go|gotemplate|json|swift|typescript] [--json | --summary] [--incremental] [--previous PATH]... [FILE]
+  prettiest inspect [--language css|go|gotemplate|json|swift|typescript] [--json | --summary] [--incremental] [--previous PATH]... [FILE]
   prettiest lsp [--stdio]
 
 Without --write, format prints stdin or one formatted file. With multiple files or a
@@ -53,7 +53,7 @@ and projects with built-in JSON and Terraform diagnostics or external tools.
 Run a command with --help for its options.
 Ansible, CSS, HTML, JSX, Markdown, Swift, Terraform, TOML, TypeScript and YAML formatting accepts explicit files and stdin.
 Stream mode accepts supported JSON objects from one file or stdin.
-Inspection snapshot options apply to JSON.
+Inspection snapshot options apply to CSS, Go, JSON, Swift and TypeScript.
 
 Exit codes: 0 success, 1 formatting changes needed or lint findings,
 2 malformed format input, invalid usage or operational failure.
@@ -107,7 +107,7 @@ func runInspect(ctx context.Context, args []string, stdin io.Reader, stdout, std
 	languageName := flags.String("language", "", "built-in language; required for stdin")
 	asJSON := flags.Bool("json", false, "print a source-backed JSON tree dump")
 	var previous []string
-	flags.Func("previous", "previous JSON or TypeScript snapshot, oldest first; repeat up to 16 times", func(value string) error {
+	flags.Func("previous", "previous CSS, Go, JSON, Swift or TypeScript snapshot, oldest first; repeat up to 16 times", func(value string) error {
 		if value == "" {
 			return fmt.Errorf("previous snapshot path must not be empty")
 		}
@@ -117,7 +117,7 @@ func runInspect(ctx context.Context, args []string, stdin io.Reader, stdout, std
 		previous = append(previous, value)
 		return nil
 	})
-	incremental := flags.Bool("incremental", false, "capture fresh JSON or TypeScript parser counters")
+	incremental := flags.Bool("incremental", false, "capture parser counters for CSS, Go, JSON, Swift or TypeScript")
 	summary := flags.Bool("summary", false, "print a short tree summary and available parser-work counters")
 	if err := flags.Parse(args); err != nil {
 		if err == flag.ErrHelp {
@@ -135,7 +135,7 @@ func runInspect(ctx context.Context, args []string, stdin io.Reader, stdout, std
 		*languageName = languages.InspectionLanguage(flags.Arg(0))
 	}
 	if *languageName == "" {
-		return fail(stderr, "specify --language go, gotemplate, json, swift, or typescript for stdin or an unrecognized filename")
+		return fail(stderr, "specify --language css, go, gotemplate, json, swift, or typescript for stdin or an unrecognized filename")
 	}
 	if !languages.SupportsInspection(*languageName) {
 		return fail(stderr, fmt.Sprintf("unsupported inspection language %q", *languageName))
@@ -164,48 +164,10 @@ func runInspect(ctx context.Context, args []string, stdin io.Reader, stdout, std
 		}
 		return writeInspection(ctx, stdout, stderr, result, *summary, *asJSON)
 	}
-	if *languageName == "go" || *languageName == "swift" {
-		if *incremental || len(previous) != 0 {
-			return fail(stderr, "Go and Swift inspection require a fresh parse")
-		}
-		return writeNativeInspection(ctx, stdout, stderr, *languageName, source, *summary, *asJSON)
-	}
-	if *languageName == "typescript" {
-		if *incremental || len(previous) != 0 {
-			var snapshot *tslang.Snapshot
-			for _, path := range previous {
-				old, readErr := files.Read(ctx, path, maxSourceBytes)
-				if readErr != nil {
-					if snapshot != nil {
-						snapshot.Release()
-					}
-					return fail(stderr, readErr)
-				}
-				next, _, reparseErr := tslang.Reparse(ctx, snapshot, []byte(old.Source()))
-				if snapshot != nil {
-					snapshot.Release()
-				}
-				if reparseErr != nil {
-					return fail(stderr, reparseErr)
-				}
-				snapshot = next
-			}
-			tree, diagnostics, reuse, reparseErr := inspectTypeScriptReparse(ctx, source, snapshot)
-			if snapshot != nil {
-				snapshot.Release()
-			}
-			if reparseErr != nil {
-				return fail(stderr, reparseErr)
-			}
-			defer tree.Release()
-			return writeInspection(ctx, stdout, stderr, inspectionResult{tree: tree, diagnostics: diagnostics, typescriptReuse: reuse}, *summary, *asJSON)
-		}
-		tree, diagnostics, err := inspectTypeScript(ctx, source)
-		if err != nil {
-			return fail(stderr, err)
-		}
-		defer tree.Release()
-		return writeInspection(ctx, stdout, stderr, inspectionResult{tree: tree, diagnostics: diagnostics}, *summary, *asJSON)
+	nativeLanguage := nativesyntax.Language(*languageName)
+	switch nativeLanguage {
+	case nativesyntax.CSS, nativesyntax.Go, nativesyntax.Swift, nativesyntax.TypeScript:
+		return writeNativeInspection(ctx, stdout, stderr, nativeLanguage, source, previous, *incremental, *summary, *asJSON)
 	}
 	language, _ := languages.Lookup(*languageName)
 	var err error
@@ -247,11 +209,11 @@ type inspectionTree interface {
 }
 
 type inspectionResult struct {
-	tree            inspectionTree
-	diagnostics     []parse.Diagnostic
-	recovery        *parse.RecoveryStats
-	reuse           *parse.ReuseStats
-	typescriptReuse *tslang.Reuse
+	tree        inspectionTree
+	diagnostics []parse.Diagnostic
+	recovery    *parse.RecoveryStats
+	reuse       *parse.ReuseStats
+	nativeReuse *nativeInspectionReuse
 }
 
 func writeInspection(ctx context.Context, stdout, stderr io.Writer, result inspectionResult, summary, asJSON bool) int {
@@ -414,11 +376,11 @@ func printJSON(ctx context.Context, w io.Writer, result inspectionResult) error 
 			return err
 		}
 	}
-	if result.typescriptReuse != nil {
-		if _, err := io.WriteString(w, ",\"typescriptIncremental\":"); err != nil {
+	if reuse := result.nativeReuse; reuse != nil {
+		if _, err := fmt.Fprintf(w, ",\"%sIncremental\":", string(reuse.language)); err != nil {
 			return err
 		}
-		if err := encoder.Encode(result.typescriptReuse); err != nil {
+		if err := encoder.Encode(reuse.stats); err != nil {
 			return err
 		}
 	}
@@ -437,8 +399,9 @@ func printSummary(ctx context.Context, w io.Writer, result inspectionResult) err
 		_, err := fmt.Fprintf(w, "incremental: reused %d subtrees / %d bytes; cloned %d nodes\nlexer scanned: %d bytes; parser dispatches: %d\nchanged bytes: %d:%d -> %d:%d; fallback: %s\n", r.ReusedSubtrees, r.ReusedBytes, r.ClonedNodes, r.LexedBytes, r.ParserSteps, r.ChangedStartByte, r.OldEndByte, r.ChangedStartByte, r.NewEndByte, r.FallbackReason)
 		return err
 	}
-	if r := result.typescriptReuse; r != nil {
-		_, err := fmt.Fprintf(w, "TypeScript incremental: old-tree route %t; compact reuse %d subtrees / %d bytes; fallback: %s\n", r.OldTreeRoute, r.Subtrees, r.Bytes, r.Fallback)
+	if reuse := result.nativeReuse; reuse != nil {
+		r := reuse.stats
+		_, err := fmt.Fprintf(w, "%s incremental: old-tree route %t; compact reuse %d subtrees / %d bytes; fallback: %s\n", reuse.language, r.OldTreeRoute, r.Subtrees, r.Bytes, r.Fallback)
 		return err
 	}
 	return nil

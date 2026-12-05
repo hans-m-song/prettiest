@@ -5,51 +5,62 @@ import (
 	"fmt"
 	"io"
 	"sort"
-	"sync/atomic"
 
 	"github.com/odvcencio/gotreesitter"
-	gogrammar "github.com/odvcencio/gotreesitter/grammars/go"
-	"github.com/odvcencio/gotreesitter/grammars/swift"
 
+	"prettiest/internal/files"
+	"prettiest/internal/nativesyntax"
 	"prettiest/internal/parse"
 	"prettiest/internal/syntax"
 )
 
-func writeNativeInspection(ctx context.Context, stdout, stderr io.Writer, name, source string, summary, asJSON bool) int {
-	var language *gotreesitter.Language
-	switch name {
-	case "go":
-		language = gogrammar.Language()
-	case "swift":
-		language = swift.Language()
-	default:
-		return fail(stderr, fmt.Sprintf("unsupported native inspection language %q", name))
+func writeNativeInspection(ctx context.Context, stdout, stderr io.Writer, language nativesyntax.Language, source string, previous []string, incremental, summary, asJSON bool) int {
+	var snapshot *nativesyntax.Snapshot
+	defer func() { snapshot.Release() }()
+	for _, path := range previous {
+		old, err := files.Read(ctx, path, maxSourceBytes)
+		if err != nil {
+			return fail(stderr, err)
+		}
+		next, _, err := nativesyntax.ReparseInspection(ctx, language, snapshot, []byte(old.Source()))
+		if err != nil {
+			return fail(stderr, err)
+		}
+		snapshot.Release()
+		snapshot = next
 	}
-	parser := gotreesitter.NewParser(language)
-	parser.SetMemoryBudgetBytes(512 << 20)
-	var cancelled uint32
-	stop := context.AfterFunc(ctx, func() { atomic.StoreUint32(&cancelled, 1) })
-	defer stop()
-	parser.SetCancellationFlag(&cancelled)
-	tree, err := parser.ParseStrict([]byte(source))
-	if tree != nil {
-		defer tree.Release()
-	}
-	if ctx.Err() != nil {
-		return fail(stderr, ctx.Err())
-	}
+
+	owner, stats, err := nativesyntax.ReparseInspection(ctx, language, snapshot, []byte(source))
 	if err != nil {
 		return fail(stderr, err)
 	}
-	if tree == nil || tree.RootNode() == nil {
-		return fail(stderr, "parser returned no syntax tree")
-	}
-	index := &nativeInspectionTree{source: source, parsed: tree, language: language}
-	diagnostics, err := index.index(ctx)
+	snapshot.Release()
+	snapshot = owner
+	tree, diagnostics, err := indexNativeInspection(ctx, source, owner)
 	if err != nil {
 		return fail(stderr, err)
 	}
-	return writeInspection(ctx, stdout, stderr, inspectionResult{tree: index, diagnostics: diagnostics}, summary, asJSON)
+	var reuse *nativeInspectionReuse
+	if incremental || len(previous) > 0 {
+		reuse = &nativeInspectionReuse{language: language, stats: stats}
+	}
+	return writeInspection(ctx, stdout, stderr, inspectionResult{tree: tree, diagnostics: diagnostics, nativeReuse: reuse}, summary, asJSON)
+}
+
+func indexNativeInspection(ctx context.Context, source string, snapshot *nativesyntax.Snapshot) (*nativeInspectionTree, []parse.Diagnostic, error) {
+	parsed := snapshot.Tree()
+	tree := &nativeInspectionTree{source: source, parsed: parsed, language: parsed.Language(), release: snapshot.Release}
+	diagnostics, err := tree.index(ctx)
+	if err != nil {
+		tree.Release()
+		return nil, nil, err
+	}
+	return tree, diagnostics, nil
+}
+
+type nativeInspectionReuse struct {
+	language nativesyntax.Language
+	stats    nativesyntax.Reuse
 }
 
 type nativeInspectionTree struct {

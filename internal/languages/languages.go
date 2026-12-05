@@ -101,6 +101,8 @@ func InspectionLanguage(path string) string {
 		return "typescript"
 	}
 	switch strings.ToLower(filepath.Ext(path)) {
+	case ".css":
+		return "css"
 	case ".json":
 		return "json"
 	case ".go":
@@ -112,7 +114,7 @@ func InspectionLanguage(path string) string {
 
 func SupportsInspection(name string) bool {
 	_, ok := Lookup(name)
-	return ok || name == "typescript" || name == "go" || name == "swift" || name == "gotemplate"
+	return ok || name == "css" || name == "go" || name == "gotemplate" || name == "swift" || name == "typescript"
 }
 
 // SupportsRangeFormatting reports which editor modes implement selection edits.
