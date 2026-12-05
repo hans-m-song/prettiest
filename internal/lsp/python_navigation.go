@@ -84,13 +84,13 @@ type pythonBindingBuilder struct {
 // snapshot. Imports, attributes and unsupported binding forms remain unmapped.
 func analyzePythonBindings(ctx context.Context, source string) (*pythonBindingBuilder, error) {
 	if ctx == nil {
-		return nil, fmt.Errorf("Python navigation requires a context")
+		return nil, fmt.Errorf("the Python navigation requires a context")
 	}
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 	if len(source) > maxPythonBindingSourceBytes {
-		return nil, fmt.Errorf("Python navigation source exceeds 4 MiB")
+		return nil, fmt.Errorf("the Python navigation source exceeds 4 MiB")
 	}
 
 	document, err := pythonparser.Parse(ctx, []byte(source))
@@ -99,7 +99,7 @@ func analyzePythonBindings(ctx context.Context, source string) (*pythonBindingBu
 	}
 	defer document.Release()
 	if document.Tree == nil || document.Tree.RootNode() == nil || document.Language == nil {
-		return nil, fmt.Errorf("Python navigation requires a syntax tree")
+		return nil, fmt.Errorf("the Python navigation requires a syntax tree")
 	}
 
 	b := pythonBindingBuilder{
@@ -128,7 +128,7 @@ func buildPythonBindings(ctx context.Context, source string) (*documentBindings,
 	entries := make([]bindingOccurrence, 0, min(len(b.sites)+len(b.uses), 16_384))
 	appendRow := func(origin, target outlineSpan) error {
 		if len(entries) >= maxPythonBindingRows {
-			return fmt.Errorf("Python navigation exceeds %d binding rows", maxPythonBindingRows)
+			return fmt.Errorf("the Python navigation exceeds %d binding rows", maxPythonBindingRows)
 		}
 		entries = append(entries, pythonBindingRow(origin, target))
 		return nil
@@ -217,11 +217,11 @@ func (b *pythonBindingBuilder) visit(node *gotreesitter.Node, scope *pythonBindi
 		return nil
 	}
 	if depth > maxPythonBindingDepth {
-		return fmt.Errorf("Python navigation exceeds syntax depth %d", maxPythonBindingDepth)
+		return fmt.Errorf("the Python navigation exceeds syntax depth %d", maxPythonBindingDepth)
 	}
 	b.visited++
 	if b.visited > maxPythonBindingNodes {
-		return fmt.Errorf("Python navigation exceeds %d syntax nodes", maxPythonBindingNodes)
+		return fmt.Errorf("the Python navigation exceeds %d syntax nodes", maxPythonBindingNodes)
 	}
 	if b.visited&255 == 0 {
 		if err := b.ctx.Err(); err != nil {
@@ -669,22 +669,13 @@ func (b *pythonBindingBuilder) deleteTarget(scope *pythonBindingScope, target *g
 			continue
 		}
 		b.skipped[span] = struct{}{}
-		if scope.kind == pythonBindingFunctionScope {
+		switch scope.kind {
+		case pythonBindingFunctionScope:
 			scope.deletes[identifier] = struct{}{}
-		} else if scope.kind == pythonBindingClassScope {
+		case pythonBindingClassScope:
 			// Class locals are deliberately unsupported, and a deletion in a
 			// class body must not fall through to a same-named module binding.
 			scope.blocked[identifier] = struct{}{}
-		}
-	}
-}
-
-func (b *pythonBindingBuilder) blockTarget(scope *pythonBindingScope, target *gotreesitter.Node) {
-	for _, name := range pythonTargetNames(target, b.language) {
-		span := pythonOutlineSpan(name)
-		if text := b.sourceName(span); text != "" {
-			scope.blocked[text] = struct{}{}
-			b.skipped[span] = struct{}{}
 		}
 	}
 }

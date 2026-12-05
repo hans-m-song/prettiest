@@ -201,7 +201,7 @@ func (b *goOutlineBuilder) describeType(symbol *outlineSymbol, typ ast.Expr, dep
 
 func (b *goOutlineBuilder) members(parent *outlineSymbol, fields *ast.FieldList, kind int, detail string, depth int) error {
 	if depth >= maxGoOutlineDepth {
-		return fmt.Errorf("Go outline exceeds %d nested types", maxGoOutlineDepth)
+		return fmt.Errorf("the Go outline exceeds %d nested types", maxGoOutlineDepth)
 	}
 	for _, field := range fields.List {
 		if err := b.ctx.Err(); err != nil {
@@ -318,7 +318,7 @@ func (b *goOutlineBuilder) detail(expr ast.Expr) string {
 
 func (b *goOutlineBuilder) add(result *[]outlineSymbol, symbol outlineSymbol) error {
 	if b.symbols >= maxGoOutlineSymbols {
-		return fmt.Errorf("Go outline exceeds %d symbols", maxGoOutlineSymbols)
+		return fmt.Errorf("the Go outline exceeds %d symbols", maxGoOutlineSymbols)
 	}
 	b.symbols++
 	*result = append(*result, symbol)

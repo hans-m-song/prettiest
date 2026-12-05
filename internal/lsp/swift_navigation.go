@@ -79,7 +79,7 @@ func buildSwiftBindings(ctx context.Context, source string) (*documentBindings, 
 	entries := make([]bindingOccurrence, 0, min(len(b.declarations)+len(b.uses), 16_384))
 	appendRow := func(origin, target outlineSpan) error {
 		if len(entries) >= maxSwiftBindingRows {
-			return fmt.Errorf("Swift navigation exceeds %d binding rows", maxSwiftBindingRows)
+			return fmt.Errorf("the Swift navigation exceeds %d binding rows", maxSwiftBindingRows)
 		}
 		entries = append(entries, bindingOccurrence{
 			originStart: int32(origin.Start), originEnd: int32(origin.End),
@@ -127,13 +127,13 @@ func buildSwiftBindings(ctx context.Context, source string) (*documentBindings, 
 // to make a second syntax-backed query before converting it to document rows.
 func analyzeSwiftBindings(ctx context.Context, source string) (*swiftBindingBuilder, error) {
 	if ctx == nil {
-		return nil, fmt.Errorf("Swift navigation requires a context")
+		return nil, fmt.Errorf("the Swift navigation requires a context")
 	}
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 	if len(source) > maxOutlineSourceBytes {
-		return nil, fmt.Errorf("Swift navigation source exceeds 4 MiB")
+		return nil, fmt.Errorf("the Swift navigation source exceeds 4 MiB")
 	}
 
 	grammar := swift.Language()
@@ -176,11 +176,11 @@ func (b *swiftBindingBuilder) walk(node *ts.Node, scope *swiftBindingScope, dept
 		return nil
 	}
 	if depth > maxSwiftBindingDepth {
-		return fmt.Errorf("Swift navigation exceeds syntax depth %d", maxSwiftBindingDepth)
+		return fmt.Errorf("the Swift navigation exceeds syntax depth %d", maxSwiftBindingDepth)
 	}
 	b.nodes++
 	if b.nodes > maxSwiftBindingNodes {
-		return fmt.Errorf("Swift navigation exceeds %d syntax nodes", maxSwiftBindingNodes)
+		return fmt.Errorf("the Swift navigation exceeds %d syntax nodes", maxSwiftBindingNodes)
 	}
 	if b.nodes&127 == 0 {
 		if err := b.ctx.Err(); err != nil {

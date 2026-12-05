@@ -72,7 +72,7 @@ func (r *navigationWork) pythonCompletions() (any, error) {
 			seen[name] = true
 			size += len(name)
 			if len(seen) > 4096 || size > 1<<20 {
-				return nil, fmt.Errorf("Python lexical completion exceeds response budget")
+				return nil, fmt.Errorf("the Python lexical completion exceeds response budget")
 			}
 			kind := 6
 			switch analysis.tokenClass(target) {

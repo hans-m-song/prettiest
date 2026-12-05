@@ -116,7 +116,8 @@ func Parse(ctx context.Context, source, filename string) (Symbols, error) {
 				continue
 			}
 			declaration := Declaration{Kind: Kind(block.Type), Name: block.Labels[0], Span: span}
-			if declaration.Kind == Module {
+			switch declaration.Kind {
+			case Module:
 				declaration.Source, declaration.SourceSpan = relativeModuleSource(source, block.Body.Attributes["source"])
 				if declaration.Source != "" {
 					for name, attr := range block.Body.Attributes {
@@ -128,7 +129,7 @@ func Parse(ctx context.Context, source, filename string) (Symbols, error) {
 						}
 					}
 				}
-			} else if declaration.Kind == Variable {
+			case Variable:
 				attributes := block.Body.Attributes
 				var typeExpression hclsyntax.Expression
 				if attr := block.Body.Attributes["description"]; attr != nil {
@@ -403,11 +404,11 @@ func (w *symbolWalker) collectBody(body *hclsyntax.Body, iterator string) {
 		}
 		if iterator != "" && attr.Name == "labels" {
 			w.shadowed[iterator]++
-			hclsyntax.Walk(attr.Expr, w)
+			_ = hclsyntax.Walk(attr.Expr, w)
 			w.leaveScope(iterator)
 			continue
 		}
-		hclsyntax.Walk(attr.Expr, w)
+		_ = hclsyntax.Walk(attr.Expr, w)
 	}
 	for _, block := range body.Blocks {
 		if w.ctx.Err() != nil {

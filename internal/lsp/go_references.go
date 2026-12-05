@@ -39,7 +39,7 @@ func (definitions *documentBindings) references(ctx context.Context, offset int,
 			continue
 		}
 		if len(result) == maxGoReferenceResults {
-			return nil, fmt.Errorf("Document references exceed %d locations", maxGoReferenceResults)
+			return nil, fmt.Errorf("document references exceed %d locations", maxGoReferenceResults)
 		}
 		result = append(result, origin)
 	}
@@ -57,7 +57,7 @@ func (r *navigationWork) goReferences(table *documentBindings) (any, error) {
 	// The fixed cost bounds Location syntax, numeric positions and separators.
 	// A JSON string may need six bytes per byte of the original URI.
 	if len(spans)*(192+6*len(r.documentURI)) > maxGoReferenceResponseBytes {
-		return nil, fmt.Errorf("Document references response exceeds 4 MiB")
+		return nil, fmt.Errorf("document references response exceeds 4 MiB")
 	}
 
 	locations := make([]navigationLocation, 0, len(spans))
@@ -69,7 +69,7 @@ func (r *navigationWork) goReferences(table *documentBindings) (any, error) {
 				return nil, err
 			}
 			if work > remaining {
-				return nil, fmt.Errorf("Document references position mapping exceeds 16 MiB")
+				return nil, fmt.Errorf("document references position mapping exceeds 16 MiB")
 			}
 			remaining -= work
 		}

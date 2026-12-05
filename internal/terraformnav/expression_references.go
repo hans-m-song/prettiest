@@ -56,7 +56,7 @@ func (site CompletionSite) BuiltinReferences(ctx context.Context, file, source s
 			needsIterationContext := site.prefix == "" || strings.HasPrefix("each", site.prefix) || strings.HasPrefix("count", site.prefix)
 			if needsIterationContext {
 				context := builtinReferenceContextFromTokens(site.tokens, source, offset)
-				if !context.terraform && !(context.forEach && context.count) {
+				if !context.terraform && (!context.forEach || !context.count) {
 					if context.forEach && !context.inForEach {
 						addNamespace("each", "Current for_each instance", "[Terraform for_each references](https://developer.hashicorp.com/terraform/language/meta-arguments/for_each)")
 					}
@@ -86,7 +86,7 @@ func (site CompletionSite) BuiltinReferences(ctx context.Context, file, source s
 				}
 			case "each.":
 				context := builtinReferenceContextFromTokens(site.tokens, source, offset)
-				if context.forEach && !context.inForEach && !(context.forEach && context.count) && !context.terraform {
+				if context.forEach && !context.inForEach && !context.count && !context.terraform {
 					members = []struct {
 						name, detail, documentation string
 					}{
@@ -96,7 +96,7 @@ func (site CompletionSite) BuiltinReferences(ctx context.Context, file, source s
 				}
 			case "count.":
 				context := builtinReferenceContextFromTokens(site.tokens, source, offset)
-				if context.count && !context.inCount && !(context.forEach && context.count) && !context.terraform {
+				if context.count && !context.inCount && !context.forEach && !context.terraform {
 					members = []struct {
 						name, detail, documentation string
 					}{

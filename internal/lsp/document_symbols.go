@@ -177,7 +177,7 @@ func terraformOutline(ctx context.Context, source string) ([]outlineSymbol, erro
 		return nil, err
 	}
 	if len(symbols) > terraformnav.MaxOutlineSymbols {
-		return nil, fmt.Errorf("Terraform outline exceeds %d symbols", terraformnav.MaxOutlineSymbols)
+		return nil, fmt.Errorf("the Terraform outline exceeds %d symbols", terraformnav.MaxOutlineSymbols)
 	}
 	result := make([]outlineSymbol, 0, len(symbols))
 	for _, symbol := range symbols {

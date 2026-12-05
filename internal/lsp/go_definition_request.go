@@ -147,7 +147,7 @@ func (r *navigationWork) goDefinition(table *documentBindings) (any, error) {
 
 func bufferNavigationRange(ctx context.Context, document *textdoc.Document, span outlineSpan) (textdoc.Range, error) {
 	if !span.contains(span, len(document.Text())) || span.Start == span.End {
-		return textdoc.Range{}, fmt.Errorf("Document navigation contains an invalid source range")
+		return textdoc.Range{}, fmt.Errorf("document navigation contains an invalid source range")
 	}
 	start, err := document.Position(ctx, span.Start)
 	if err != nil {

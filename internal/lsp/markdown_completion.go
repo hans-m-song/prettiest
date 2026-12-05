@@ -99,7 +99,7 @@ func (r *navigationWork) markdownCompletions() (any, error) {
 		detail := src[sp.Start:sp.End]
 		bytes += len(label)*2 + len(detail)
 		if len(items) >= 4096 || bytes > 1<<20 {
-			return nil, fmt.Errorf("Markdown completion exceeds response budget")
+			return nil, fmt.Errorf("the Markdown completion exceeds response budget")
 		}
 		items = append(items, moduleCompletionItem{Label: label, Kind: 18, Detail: detail, Edit: textEdit{Range: where, NewText: label}})
 	}

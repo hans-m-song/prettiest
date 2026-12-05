@@ -46,13 +46,13 @@ type pythonOutlineBuilder struct {
 
 func pythonOutline(ctx context.Context, source string) ([]outlineSymbol, error) {
 	if ctx == nil {
-		return nil, fmt.Errorf("Python outline requires a context")
+		return nil, fmt.Errorf("the Python outline requires a context")
 	}
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 	if len(source) > maxOutlineSourceBytes {
-		return nil, fmt.Errorf("Python outline source exceeds 4 MiB")
+		return nil, fmt.Errorf("the Python outline source exceeds 4 MiB")
 	}
 
 	document, err := pythonparser.Parse(ctx, []byte(source))
@@ -61,10 +61,10 @@ func pythonOutline(ctx context.Context, source string) ([]outlineSymbol, error) 
 	}
 	defer document.Release()
 	if document.Tree == nil || document.Tree.RootNode() == nil {
-		return nil, fmt.Errorf("Python outline requires a syntax tree")
+		return nil, fmt.Errorf("the Python outline requires a syntax tree")
 	}
 	if document.Language == nil {
-		return nil, fmt.Errorf("Python outline requires a language")
+		return nil, fmt.Errorf("the Python outline requires a language")
 	}
 
 	b := pythonOutlineBuilder{ctx: ctx, source: source, language: document.Language}
@@ -73,7 +73,7 @@ func pythonOutline(ctx context.Context, source string) ([]outlineSymbol, error) 
 
 func (b *pythonOutlineBuilder) scope(root *gotreesitter.Node, scope pythonOutlineScope, depth int) ([]outlineSymbol, error) {
 	if depth >= maxPythonOutlineDepth {
-		return nil, fmt.Errorf("Python outline exceeds %d nested declarations", maxPythonOutlineDepth)
+		return nil, fmt.Errorf("the Python outline exceeds %d nested declarations", maxPythonOutlineDepth)
 	}
 	if root == nil {
 		return nil, nil
@@ -103,7 +103,7 @@ func (b *pythonOutlineBuilder) scope(root *gotreesitter.Node, scope pythonOutlin
 		}
 		b.work++
 		if b.work > maxPythonOutlineWork {
-			return nil, fmt.Errorf("Python outline exceeds %d syntax nodes", maxPythonOutlineWork)
+			return nil, fmt.Errorf("the Python outline exceeds %d syntax nodes", maxPythonOutlineWork)
 		}
 
 		typeName := child.Type(b.language)
@@ -246,7 +246,7 @@ func (b *pythonOutlineBuilder) nodeText(node *gotreesitter.Node) string {
 
 func (b *pythonOutlineBuilder) add(result *[]outlineSymbol, symbol outlineSymbol) error {
 	if b.symbols >= maxPythonOutlineSymbols {
-		return fmt.Errorf("Python outline exceeds %d symbols", maxPythonOutlineSymbols)
+		return fmt.Errorf("the Python outline exceeds %d symbols", maxPythonOutlineSymbols)
 	}
 	b.symbols++
 	*result = append(*result, symbol)

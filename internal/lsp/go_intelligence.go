@@ -189,7 +189,7 @@ func (r *navigationWork) goCompletions() (any, error) {
 			}
 			items = append(items, map[string]any{"label": name, "kind": kind})
 			if len(items) > 4096 {
-				return nil, fmt.Errorf("Go completion exceeds 4096 visible names")
+				return nil, fmt.Errorf("the Go completion exceeds 4096 visible names")
 			}
 		}
 	}
@@ -262,7 +262,7 @@ func goMemberCompletions(ctx context.Context, a *goBufferAnalysis, selector *ast
 		}
 		result = append(result, map[string]any{"label": name, "kind": kind})
 		if len(result) > 4096 {
-			return nil, fmt.Errorf("Go completion exceeds 4096 members")
+			return nil, fmt.Errorf("the Go completion exceeds 4096 members")
 		}
 	}
 	sort.Slice(result, func(i, j int) bool { return result[i]["label"].(string) < result[j]["label"].(string) })

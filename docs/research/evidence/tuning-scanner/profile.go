@@ -18,7 +18,7 @@ func main() {
 	}
 	source, err := os.Open(os.Args[1])
 	check(err)
-	defer source.Close()
+	defer func() { _ = source.Close() }()
 	info, err := source.Stat()
 	check(err)
 	reference, err := os.ReadFile(os.Args[2])

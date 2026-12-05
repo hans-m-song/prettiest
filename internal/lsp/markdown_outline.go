@@ -36,13 +36,13 @@ type markdownSourceLine struct {
 
 func markdownOutline(ctx context.Context, source string) ([]outlineSymbol, error) {
 	if ctx == nil {
-		return nil, fmt.Errorf("Markdown outline requires a context")
+		return nil, fmt.Errorf("the Markdown outline requires a context")
 	}
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 	if len(source) > maxOutlineSourceBytes {
-		return nil, fmt.Errorf("Markdown outline source exceeds 4 MiB")
+		return nil, fmt.Errorf("the Markdown outline source exceeds 4 MiB")
 	}
 
 	sourceBytes := []byte(source)
@@ -75,7 +75,7 @@ func markdownOutline(ctx context.Context, source string) ([]outlineSymbol, error
 			return ast.WalkContinue, nil
 		}
 		if len(headings) >= maxMarkdownOutlineSymbols {
-			return ast.WalkStop, fmt.Errorf("Markdown outline exceeds %d symbols", maxMarkdownOutlineSymbols)
+			return ast.WalkStop, fmt.Errorf("the Markdown outline exceeds %d symbols", maxMarkdownOutlineSymbols)
 		}
 		name := markdownHeadingText(heading, sourceBytes)
 		name = strings.TrimSpace(strings.ReplaceAll(name, "\r", ""))

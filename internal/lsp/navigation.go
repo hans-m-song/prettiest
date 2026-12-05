@@ -408,7 +408,7 @@ func (s *server) navigationRequest(m message) error {
 	file := localFilePath(p.TextDocument.URI)
 	extension := filepath.Ext(file)
 	completing := m.method == "textDocument/completion"
-	if d == nil || (extension != ".tf" && !(completing && extension == ".tfvars")) {
+	if d == nil || (extension != ".tf" && (!completing || extension != ".tfvars")) {
 		return s.emptyNavigationReply(m)
 	}
 	if completing {

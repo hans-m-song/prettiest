@@ -65,7 +65,7 @@ func (r *navigationWork) swiftCompletions() (any, error) {
 				seen[name] = true
 				bytes += len(name)
 				if len(seen) > 4096 || bytes > 1<<20 {
-					return nil, fmt.Errorf("Swift lexical completion exceeds response budget")
+					return nil, fmt.Errorf("the Swift lexical completion exceeds response budget")
 				}
 				itemKind := 6
 				if kind == swiftTypeNamespace {

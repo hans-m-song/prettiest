@@ -208,7 +208,7 @@ func scriptIdentifierAt(source string, start int) string {
 	end := start
 	for end < len(source) {
 		r := rune(source[end])
-		if !(r == '_' || r == '$' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r >= 0x80) {
+		if r != '_' && r != '$' && (r < 'a' || r > 'z') && (r < 'A' || r > 'Z') && (r < '0' || r > '9') && r < 0x80 {
 			break
 		}
 		end++

@@ -431,7 +431,7 @@ func goModuleMode(cwd, projectRoot string) (string, error) {
 			return "", fmt.Errorf("could not use Go module in project root: %w", err)
 		}
 		if module == "" {
-			return "", errors.New("Go lint requires go.mod in the project root or an ancestor of the saved file within it")
+			return "", errors.New("running Go lint requires go.mod in the project root or an ancestor of the saved file within it")
 		}
 		return moduleDownloadMode(filepath.Dir(module)), nil
 	}

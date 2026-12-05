@@ -172,8 +172,9 @@ func (site *ArgumentCompletionSite) dependentCorePath(kind string) string {
 		return ""
 	}
 	child := site.nested[0]
-	if !(kind == "terraform" && child.Type == "backend" ||
-		(kind == "resource" || kind == "removed") && child.Type == "provisioner") {
+	isBackend := kind == "terraform" && child.Type == "backend"
+	isProvisioner := (kind == "resource" || kind == "removed") && child.Type == "provisioner"
+	if !isBackend && !isProvisioner {
 		return ""
 	}
 	path := kind + "." + child.Type + ":" + child.Labels[0]

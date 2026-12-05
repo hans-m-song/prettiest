@@ -102,7 +102,7 @@ func (catalog *Catalog) loadBlock(provider, kind, typeName string) (*schemaBlock
 	if err != nil {
 		return nil, false
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	info, err := file.Stat()
 	if err != nil || !sameFileSnapshot(catalog.fileInfo, info) {
 		return nil, false

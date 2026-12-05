@@ -47,20 +47,20 @@ func (idx *Index) moduleLockfile(file string) []byte {
 	}
 	rel, err := filepath.Rel(idx.root, filepath.Dir(file))
 	if err != nil {
-		dir.Close()
+		_ = dir.Close()
 		return nil
 	}
 	if rel != "." {
 		for _, part := range strings.Split(rel, string(filepath.Separator)) {
 			child, err := openDirectory(dir, part)
-			dir.Close()
+			_ = dir.Close()
 			if err != nil {
 				return nil
 			}
 			dir = child
 		}
 	}
-	defer dir.Close()
+	defer func() { _ = dir.Close() }()
 	const name = ".terraform.lock.hcl"
 	info, err := dir.Lstat(name)
 	if err != nil || !info.Mode().IsRegular() || info.Size() > maxFileBytes {

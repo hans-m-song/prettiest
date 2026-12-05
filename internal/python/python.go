@@ -115,7 +115,7 @@ func Parse(ctx context.Context, source []byte) (*Document, error) {
 // The owner must keep the snapshot alive until all uses of the document end.
 func DocumentFromSnapshot(ctx context.Context, snapshot *nativesyntax.Snapshot) (*Document, error) {
 	if snapshot == nil || snapshot.Tree() == nil || snapshot.Tree().Language() != pythonGrammar.Language() {
-		return nil, fmt.Errorf("Python diagnostics require a live Python snapshot")
+		return nil, fmt.Errorf("collecting Python diagnostics requires a live Python snapshot")
 	}
 	document, err := documentFromTree(ctx, snapshot.Source(), snapshot.Tree(), pythonGrammar.Language())
 	if err == nil {

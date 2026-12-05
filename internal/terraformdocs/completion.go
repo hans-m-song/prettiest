@@ -108,10 +108,3 @@ func schemaBlockAtPath(root *schemaBlock, path []string) *schemaBlock {
 	}
 	return block
 }
-
-func appendSchemaPath(path []string, name string) []string {
-	result := make([]string, len(path)+1)
-	copy(result, path)
-	result[len(path)] = name
-	return result
-}

@@ -25,13 +25,13 @@ const (
 
 func buildMarkdownBindings(ctx context.Context, source string) (*documentBindings, error) {
 	if ctx == nil {
-		return nil, fmt.Errorf("Markdown navigation requires a context")
+		return nil, fmt.Errorf("the Markdown navigation requires a context")
 	}
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 	if len(source) > maxMarkdownNavigationSourceBytes {
-		return nil, fmt.Errorf("Markdown navigation source exceeds 4 MiB")
+		return nil, fmt.Errorf("the Markdown navigation source exceeds 4 MiB")
 	}
 
 	outline, err := markdownOutline(ctx, source)
@@ -101,7 +101,7 @@ func buildMarkdownBindings(ctx context.Context, source string) (*documentBinding
 			return ast.WalkSkipChildren, nil
 		}
 		if linkCount >= maxMarkdownNavigationLinks {
-			return ast.WalkStop, fmt.Errorf("Markdown navigation exceeds %d links", maxMarkdownNavigationLinks)
+			return ast.WalkStop, fmt.Errorf("the Markdown navigation exceeds %d links", maxMarkdownNavigationLinks)
 		}
 		linkCount++
 		table.entries = append(table.entries, bindingOccurrence{

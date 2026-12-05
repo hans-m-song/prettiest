@@ -36,7 +36,7 @@ type documentBindings struct {
 type goDefinitionImportDenied struct{}
 
 func (goDefinitionImportDenied) Import(path string) (*types.Package, error) {
-	return nil, fmt.Errorf("Go definition does not load imported package %q", path)
+	return nil, fmt.Errorf("cannot resolve Go definition in imported package %q", path)
 }
 
 type goDefinitionWalkAbort struct{ err error }
@@ -257,11 +257,11 @@ func inspectGoDefinitionAST(ctx context.Context, root ast.Node, visit func(ast.N
 		}
 		nodes++
 		if nodes > maxGoDefinitionASTNodes {
-			panic(goDefinitionWalkAbort{fmt.Errorf("Go definition AST exceeds %d nodes", maxGoDefinitionASTNodes)})
+			panic(goDefinitionWalkAbort{fmt.Errorf("the Go definition AST exceeds %d nodes", maxGoDefinitionASTNodes)})
 		}
 		depth++
 		if depth > maxGoDefinitionASTDepth {
-			panic(goDefinitionWalkAbort{fmt.Errorf("Go definition AST exceeds depth %d", maxGoDefinitionASTDepth)})
+			panic(goDefinitionWalkAbort{fmt.Errorf("the Go definition AST exceeds depth %d", maxGoDefinitionASTDepth)})
 		}
 		if nodes&255 == 0 {
 			if err := ctx.Err(); err != nil {
@@ -297,13 +297,13 @@ func (a *goBufferAnalysis) objectOf(id *ast.Ident) types.Object {
 
 func analyzeGoBuffer(ctx context.Context, source string, mode parser.Mode, scopes bool) (*goBufferAnalysis, error) {
 	if ctx == nil {
-		return nil, fmt.Errorf("Go definition requires a context")
+		return nil, fmt.Errorf("looking up a Go definition requires a context")
 	}
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 	if len(source) > maxGoDefinitionSourceBytes {
-		return nil, fmt.Errorf("Go definition source exceeds 4 MiB")
+		return nil, fmt.Errorf("the Go definition source exceeds 4 MiB")
 	}
 	if !utf8.ValidString(source) {
 		return nil, nil

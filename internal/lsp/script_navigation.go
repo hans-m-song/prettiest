@@ -290,7 +290,7 @@ func (b *scriptBindingBuilder) walkFunction(node *ts.Node, parent *scriptBinding
 	scope := newScriptBindingScope(parent, scriptFunctionScope)
 	if name != nil {
 		if binding == nil {
-			binding = b.declare(scope, name)
+			b.declare(scope, name)
 		} else {
 			b.addScriptAlias(scope, scriptNodeText(name, b.source), binding, scriptValueNamespace)
 		}

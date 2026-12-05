@@ -153,7 +153,7 @@ func (workspace *Workspace) load(ctx context.Context, root, active, module strin
 		if err != nil {
 			return nil, err
 		}
-		defer directory.Close()
+		defer func() { _ = directory.Close() }()
 		scanDirectory, scanPath := directory, root
 		if module != "" && module != root {
 			scanDirectory, err = openIndexedModule(directory, root, module)
@@ -161,7 +161,7 @@ func (workspace *Workspace) load(ctx context.Context, root, active, module strin
 				return nil, err
 			}
 			if scanDirectory != nil {
-				defer scanDirectory.Close()
+				defer func() { _ = scanDirectory.Close() }()
 				scanPath = module
 			}
 		}
@@ -217,7 +217,7 @@ func (load *workspaceLoad) scan(directory *os.Root, path string, depth int, recu
 	if err != nil {
 		return err
 	}
-	defer reader.Close()
+	defer func() { _ = reader.Close() }()
 	for {
 		entries, err := reader.ReadDir(128)
 		for _, entry := range entries {
@@ -329,7 +329,7 @@ func symbolCount(symbols Symbols) int {
 }
 
 func workspaceLimit() error {
-	return errors.New("Terraform navigation workspace exceeds indexing limits")
+	return errors.New("the Terraform navigation workspace exceeds indexing limits")
 }
 
 func visiblePath(path string) bool {
@@ -413,7 +413,7 @@ func openWorkspaceRoot(path string) (*os.Root, error) {
 			return directory, nil
 		}
 	}
-	return nil, errors.New("Terraform workspace root exceeds path resolution limits")
+	return nil, errors.New("the Terraform workspace root exceeds path resolution limits")
 }
 
 // Keep parent components until the preceding symbolic links are resolved.
@@ -522,7 +522,7 @@ func readRegular(directory *os.Root, name string, info fs.FileInfo) (string, err
 	if err != nil {
 		return "", err
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	opened, err := file.Stat()
 	if err != nil {
 		return "", err

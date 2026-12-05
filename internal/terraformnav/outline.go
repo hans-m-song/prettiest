@@ -36,7 +36,7 @@ func Outline(ctx context.Context, source string) ([]OutlineSymbol, error) {
 		return nil, err
 	}
 	if len(source) > maxFileBytes {
-		return nil, fmt.Errorf("Terraform outline document exceeds the %d MiB limit", maxFileBytes>>20)
+		return nil, fmt.Errorf("the Terraform outline document exceeds the %d MiB limit", maxFileBytes>>20)
 	}
 
 	file, _ := hclsyntax.ParseConfig([]byte(source), "buffer.tf", hcl.InitialPos)
@@ -44,11 +44,11 @@ func Outline(ctx context.Context, source string) ([]OutlineSymbol, error) {
 		return nil, err
 	}
 	if file == nil || file.Body == nil {
-		return nil, errors.New("Terraform outline could not recover an HCL body")
+		return nil, errors.New("the Terraform outline could not recover an HCL body")
 	}
 	body, ok := file.Body.(*hclsyntax.Body)
 	if !ok {
-		return nil, errors.New("Terraform outline received an unsupported HCL body")
+		return nil, errors.New("the Terraform outline received an unsupported HCL body")
 	}
 
 	symbols := make([]OutlineSymbol, 0, min(len(body.Blocks), MaxOutlineSymbols))
@@ -147,7 +147,7 @@ func Outline(ctx context.Context, source string) ([]OutlineSymbol, error) {
 
 func appendOutlineSymbol(symbols *[]OutlineSymbol, symbol OutlineSymbol) error {
 	if len(*symbols) >= MaxOutlineSymbols {
-		return fmt.Errorf("Terraform outline exceeds the %d symbol limit", MaxOutlineSymbols)
+		return fmt.Errorf("the Terraform outline exceeds the %d symbol limit", MaxOutlineSymbols)
 	}
 	*symbols = append(*symbols, symbol)
 	return nil

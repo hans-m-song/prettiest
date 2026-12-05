@@ -161,7 +161,7 @@ func findHoverTarget(body *hclsyntax.Body, source []byte, offset int) (hoverTarg
 func findNestedHoverTarget(body *hclsyntax.Body, source []byte, offset int, parentPath []string) (hoverTarget, bool) {
 	for name, attr := range body.Attributes {
 		span := byteSpan(attr.NameRange)
-		if !(len(parentPath) == 0 && name == "provider") && containsOffset(span, offset) {
+		if (len(parentPath) != 0 || name != "provider") && containsOffset(span, offset) {
 			path := appendHoverPath(parentPath, name)
 			return hoverTarget{path: path, span: span}, true
 		}
