@@ -138,10 +138,10 @@ names or that the new commands are already implemented:
 
 | CLI operation | LSP capability/reference | Delivery state |
 | --- | --- | --- |
-| `prettiest format FILE` | `textDocument/formatting` / `documentFormattingProvider` | Format-only migration candidate; acceptance pending |
-| `prettiest lint FILE` | Document diagnostics; `textDocument/diagnostic` in pull-capable LSP | Proposed; current LSP only publishes syntax diagnostics |
-| `prettiest lint --workspace DIR` | `workspace/diagnostic` with workspace diagnostic support | Proposed |
-| `prettiest capabilities --language ID` | Capability discovery, analogous to `initialize` negotiation | Proposed CLI inventory; LSP initialize already exists |
+| `prettiest format FILE` | `textDocument/formatting` / `documentFormattingProvider` | Go and JSON format migration accepted on 2026-11-17 |
+| `prettiest lint FILE` | Document diagnostics; `textDocument/diagnostic` in pull-capable LSP | Saved-file CLI candidate, with independent LSP push syntax diagnostics |
+| `prettiest lint --workspace DIR` | `workspace/diagnostic` with workspace diagnostic support | Saved-project CLI candidate |
+| `prettiest capabilities --language ID` | Capability discovery, analogous to `initialize` negotiation | CLI inventory candidate; LSP initialize advertises its own operations |
 | `prettiest inspect FILE` | Project-specific syntax inspection; no standard LSP equivalent | Existing for supported own-CST languages |
 | `prettiest lsp` | Stateful stdio transport/lifecycle | Existing |
 
@@ -155,22 +155,19 @@ even for a file target; do not invent isolated-file support when a backend needs
 a workspace. Expose provider attribution using diagnostic `source`/`code`, rather
 than changing public commands per provider or language.
 
-Future machine-readable diagnostics should use the LSP diagnostic fields
-(`range`, `severity`, `code`, `source`, `message`) within file/document reports
-carrying URI and snapshot identity. Preserve the distinction between physical
-byte positions in the parser and UTF-16 positions at the LSP/machine-readable
-diagnostics boundary. D19 below owns the agreed exit semantics. Output schema,
-position rendering and provider contracts still need a bounded source plan.
-The new format-only candidate implements D19; retained older binaries preserve
-their earlier behavior. M06-T03 owns exact delivery/acceptance evidence.
+The proposed unsaved-document diagnostics boundary uses LSP ranges, severity,
+code, source, message, URI and snapshot identity. The saved-file CLI candidate
+uses paths and one-based native provider positions with an explicit column unit.
+It can report a compiler diagnostic against a whole project without inventing a
+document range. M06-T03 owns verification of this candidate schema. D19 owns
+the exit semantics.
 
 Publish only supported capabilities for the relevant language and document or
 workspace context. Formatting support does not imply syntax inspection or
 project diagnostics; syntax diagnostics do not imply lint/type-check coverage.
 Lint and type-check providers serve the same diagnostics capability. A common
 capability model does not promise every LSP feature or silently enable missing pull
-diagnostics. Code actions, unsaved checker integration, companion-tool policy
-and new command implementation still need separate scope approval.
+diagnostics. Code actions and unsaved checker integration remain open.
 
 ### Explicit modifications and exit semantics — D19, 2026-11-17
 
@@ -199,15 +196,17 @@ Never infer permission to change source from the presence of paths or from a
 nonzero exit status. Companion-tool caches/build-info need their own policy;
 "no source modifications" is not a verified zero-filesystem-write guarantee.
 
-These semantics are agreed; lint/fix backends are still unimplemented. Track the
-format-only candidate and remaining migration work in
+The report-only lint candidate follows these exits. Fix application remains open.
+Track the implementation and acceptance in
 [M06-T03](../06-release/M06-T03-cli-contract.md).
 
 ### CLI surface for review
 
 This target inventory includes the agreed D18/D19 behavior and proposed input
-syntax. `lint`, `--fix` and `capabilities` are not implemented. The new format-only
-candidate uses the agreed report exits; older retained artifacts do not.
+syntax. The 19 November 2026 candidate implements report-only `lint` and
+`capabilities`. Its saved-target JSON reports use one-based provider coordinates
+with explicit column units. LSP diagnostic ranges and provider fixes remain
+separate work. See [candidate usage](../../verification/lint-2026-11-19.md).
 
 ```text
 prettiest format [--language ID] [--stdin-filepath PATH] [--force] [PATH...]
@@ -221,9 +220,8 @@ prettiest COMMAND --help
 ```
 
 - Put flags before path operands, matching the current Go flag parser.
-- `--language ID` explicitly selects a language; otherwise supported filename
-  inference applies. Future lint workspace selection needs its own context and
-  provider contract; do not imply every checker can process an isolated file.
+- `--language ID` explicitly selects a language. File operands support filename
+  inference. Lint workspace inference uses project markers at the named root.
 - Current `format` and `inspect` read stdin when no file/path is supplied.
   `--stdin-filepath` supplies filename/language/exclusion context for formatting
   without reading that path. It cannot accompany file operands.
@@ -235,15 +233,15 @@ prettiest COMMAND --help
   operands and cannot write stdin back to a file.
 - `--force` only bypasses built-in `.git`/`node_modules` exclusions for format
   and does not bypass diagnostics, resource guards or write safety.
-- Proposed `lint FILE...` targets saved files; `lint --workspace DIR` requests
-  whole-project diagnostics. Keep these modes mutually exclusive initially.
-  Stdin/unsaved linting is later overlay/LSP work, not an implied initial flag.
-- Human-readable output is the default. `--json` is implemented on inspection
-  and proposed for lint/capability output; it is not a global formatting flag.
+- `lint FILE...` targets saved files. `lint --workspace DIR` requests
+  whole-project diagnostics. These modes are mutually exclusive.
+  Unsaved linting remains open.
+- Human-readable output is the default. Inspection, lint and capabilities
+  support `--json`.
 - `inspect` defaults to a tree; `--summary` and `--json` are mutually exclusive.
   `--incremental` captures fresh parser counters. Repeated `--previous PATH`
   accepts up to 16 prior snapshots, oldest first, and selects incremental reuse.
-  Current inspection/reuse supports JSON only, independently of Go formatting.
+  Incremental inspection covers CSS, Go, JSON, Swift and TypeScript. For the native grammar paths, the report distinguishes the selected parser route from compact-subtree counters. Go source formatting continues to use the Go formatter.
 - `lsp` accepts no file operands; stdio is the only supported transport and is
   already the default. Advertise implemented capabilities only.
 - No style/config flags or language/tool subcommands are introduced. `--fix`
@@ -251,10 +249,9 @@ prettiest COMMAND --help
   require a dedicated implementation contract. Lint provider configuration and
   discovery remain separate from deferred formatter settings.
 
-D19 owns the target exits. Severity selection, partial-provider runs, JSON
-schema, precise workspace selection and fix/write behavior still need their
-source contracts. Inspection can emit a recovered tree, but currently exits 2
-when syntax diagnostics are present.
+D19 owns the target exits. Provider failures take precedence over findings.
+Fix application and unsaved project diagnostics still need source contracts.
+Inspection can emit a recovered tree and exits 2 when syntax diagnostics are present.
 
 ### Delivered-candidate invocation contract — migration pending
 

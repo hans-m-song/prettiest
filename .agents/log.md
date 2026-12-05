@@ -356,6 +356,64 @@
 - Targeted CLI/formatter/LSP and final full `go test ./...` passed with Go 1.27.1 CGO0. Independent read-only review closed after binding each batch path to its exact report line. Gofmt/diff checks passed; all 91 original non-test manifest inputs and bin/prettiest8266aca7 remain hash-identical. No rebuild/promotion required.
 - Recorded scoped M07-T01/T11 complete and M06-T03 format-only accepted/protected; broader tasks/milestones and all unimplemented languages/tools remain open. No new source batch active. Unrelated .DS_Store retained untouched.
 
+## 2026-11-19 — application review and saved-project diagnostics
+
+User authorized review, repair and implementation until 19:00 Brisbane. The batch uses the M06-T03 public lint operation, report-only companion execution on explicit saved targets and separate candidate delivery. The accepted binary and unrelated working files are retained. Pre-acceptance verification uses builds and static analysis.
+
+## 19 November 2026 review candidate
+
+Verified and promoted the current report-only lint and formatter/LSP candidate to `bin/prettiest`, SHA-256 `f283c3476293df519b5f3426275700ffa84aca7cc68779fd4630abb89b9c82a6`. The earlier package was rebuilt when independent verification found two provider sources had changed after packaging. The final source aggregate, package checksums and executable identity match. The previous accepted executable was archived before promotion. The candidate awaits user acceptance.
+
+For companion integrations, validate actual input membership and provider completion before filtering file-specific findings. Native provider exit codes differ; D19 applies to the overall report. Pin Go printer configuration to the exact gofmt toolchain and preserve the public fallback after modifying tag literal positions. The [application review](../docs/reviews/2026-11-19-application-review.md) and [M06-T03](../docs/milestones/06-release/M06-T03-cli-contract.md) record the evidence and remaining scope.
+
+## 29 November 2026 — expanded resource measurements
+
+Benchmarked original tools and corroborated runtime stages against the linked executables. Preserve peak RSS as the primary decision metric on millisecond workloads. Record resident-buffer GPU timings separately from input upload. See [the tuning study](../docs/research/2026-11-29-performance-tuning.md) for scope, exact inputs and measured alternatives.
+
+## 29 November 2026 — native tuning integration
+
+Cache the bounded output edit for the same Python document generation. Keeping the parse tree alive is unnecessary for a repeated full-format request. Warm formatter heap allocations and fresh-process peak memory are distinct measures. The [integration measurements](../docs/research/2026-11-29-native-tuning-integration.md) show why both belong in a tuning decision.
+
+## 29 November 2026 — VS Code saved-file lint
+
+Keep whole-document formatting selectors separate from saved-file lint commands. Preserve findings from incomplete providers, reconcile duplicate live diagnostics, and carry the trusted workspace folder into companion discovery when a nested folder is opened.
+
+## Terraform editor navigation, 29 November 2026
+
+Terraform module navigation distinguishes the call name in the caller from the output name in a local child module. The native HCL index serves definitions, references and clickable declaration counts. Workspace trust controls disk indexing.
+
+## Terraform F12 targets for module sources and attributes
+
+The user approved opening main.tf, then the alphabetically first indexed Terraform file in a local child module, with VS Code handling Explorer auto-reveal. Resource and data attribute references target their owning declarations. Count one traversal per use. A local module source has its own module-call count, separate from uses of the call name.
+
+## Client-side Terraform over Remote SSH, 30 November 2026
+
+The user approved local execution on the Mac. Adapt the VS Code client to use SSH resource URIs and a bounded private workspace cache, preserving the native Go formatter, navigation and HCL checker. External project tools on remote workspaces are a separate scope.
+
+The user approved definition and description hover on local module argument names. Caller arguments stay outside reference searches and counts. Resource hover uses offline AWS schema metadata and links to the public Registry.
+
+Terraform module completion resolves inputs from the child module. Provider completion uses the existing bundled AWS schema. Resource addresses now inherit variable styling, and object values use member access scopes.
+
+## 30 November 2026 — Project provider schema cache, VS Code 0.0.13
+
+Candidate for user verification. The Darwin ARM64 VSIX is bin/prettiest-local-0.0.13-darwin-arm64.vsix, SHA-256 a3f14b5f17783d9ff834ded0ae6188cd2c52757fa7acaf9c255eca2891e5e1b8. It contains no provider or bundled schema. Trusted Terraform projects use cached local JSON from the workspace Terraform CLI, with automatic refresh on missing cache and changed lockfile or installed provider metadata. Auto-refresh can be disabled. Remote SSH runs the CLI in an integrated terminal on the SSH host and requires VS Code 1.98+ with working shell integration. CWD and output-boundary handling were independently reviewed against VS Code source. Release build, Go vet, JS and shell syntax, archive inspection and isolated VS Code installation passed. Interactive local/SSH behavior and automatic refresh after a real plugin upgrade await user verification. No automated behavioral tests ran before acceptance. See docs/milestones/05-editor-parity/M05-T03-extension-workflows.md.
+
+30 November 2026 — M05-T03 schema retention. Darwin ARM64 VSIX 0.0.14 SHA-256 7b3852e8bfcfdb2c0f944311aede41df90c8a4ded1c5c5727117d368a17cd800. Project schema files share a 512 MiB budget across local and SSH projects. Inactive files expire after 30 days. Cooperating extension windows pin active files. Abandoned temporary exports expire after 24 hours. Source review, release build, syntax checks, isolated installation and installed-byte comparisons passed. Runtime cleanup and multi-window editor acceptance remain pending. Reload all windows with the new extension for cross-window protection.
+
+30 November 2026 — M05-T03 automatic per-provider schema inference. Darwin ARM64 VSIX 0.0.17 SHA-256 344b881ac168c8051fb91b1c8878695f36f20cefd51ccb094c132cec21ef7bf1. Exact locked releases and unanimous caller selections take precedence, otherwise latest compatible available provider in the workspace folder. No root picker. Version-aware caches, background demand exports, local and SSH. Release build, Go vet, syntax checks, independent source review, isolated VS Code installation and installed-source comparisons passed. Live editor verification including Qbuild production/training callers and post-acceptance tests remain open. See M05-T03 verification steps.
+
+30 November 2026 — Terraform editor completions use the versioned core language schema and builtin function signatures from Terraform 1.15.8. Project-specific provider configuration and resource fields continue to come from the schema cache. Local module hover uses the child declaration, with sensitive optional defaults omitted from displayed type details.
+
+M05-T03 — The user confirmed 0.0.18 hover and autocomplete. The confirmation did not identify the editor host.
+
+## 2 December 2026 — incremental editor syntax
+
+The user described the VS Code extension as mostly functional and prioritized completing partial incremental syntax across languages. Keep existing language-specific parser work limits. CSS uses a memory-bounded parser and its pinned scanner supports incremental reuse. Python, TypeScript and Swift editor requests can share clean same-content trees while retaining their existing bounded fresh path for changed text. The M04 task tracks verification and deferred comparative measurements.
+
+## 3 December 2026 — M05-T03 Terraform document symbols
+
+Use the current open buffer for Outline and Go to Symbol in Editor. Resource and data addresses distinguish identically named declarations. This feature has no provider-schema or cross-file indexing dependency. The user prioritized it ahead of CSS selection formatting and subsequently confirmed the 0.0.22 editor feature was working.
+
 ## 3 December 2026 — language parity verification
 
 Compare per-method semantics before interpreting latency and memory. M08 records the applicable Terraform-equivalent capabilities per language and uses real upstream editor processes. Verify both unsaved edits and equivalent results before committing. gopls loads the package on first navigation while the current Go provider resolves the open buffer only.
