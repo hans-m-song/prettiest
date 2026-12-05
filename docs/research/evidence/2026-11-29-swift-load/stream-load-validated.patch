@@ -1,0 +1,66 @@
+--- a/load_language.go
++++ b/load_language.go
+@@ -32,16 +32,33 @@
+ 	}
+ 	defer gzr.Close()
+ 
+-	raw, err := ReadAllGzipWithSizeHint(gzr, compressed)
+-	if err != nil {
+-		return nil, fmt.Errorf("read gzip: %w", err)
++	limit := MaxDecompressedBlobSize
++	if limit <= 0 {
++		limit = 64 * 1024 * 1024
+ 	}
+-
++	limited := &io.LimitedReader{R: gzr, N: limit + 1}
+ 	var lang Language
+-	br := bytes.NewReader(raw)
+-	if err := gob.NewDecoder(br).Decode(&lang); err != nil {
+-		return nil, fmt.Errorf("decode language: %w", err)
++	decoder := gob.NewDecoder(languageBlobByteReader{r: limited})
++	decodeErr := decoder.Decode(&lang)
++	if decodeErr != nil {
++		_, drainErr := io.Copy(io.Discard, limited)
++		if limit+1-limited.N > limit {
++			return nil, fmt.Errorf("read gzip: %w: exceeded %d bytes", ErrDecompressedBlobTooLarge, limit)
++		}
++		if drainErr != nil {
++			return nil, fmt.Errorf("read gzip: %w", drainErr)
++		}
++		return nil, fmt.Errorf("decode language: %w", decodeErr)
+ 	}
++
++	tail, err := io.ReadAll(limited)
++	if limit+1-limited.N > limit {
++		return nil, fmt.Errorf("read gzip: %w: exceeded %d bytes", ErrDecompressedBlobTooLarge, limit)
++	}
++	if err != nil {
++		return nil, fmt.Errorf("read gzip: %w", err)
++	}
++	br := bytes.NewReader(tail)
+ 	// LargeStateGotos (when non-empty) is never gob-encoded directly -- see
+ 	// large_state_gotos_trailer.go for why -- so restore it from the trailer
+ 	// appended after the gob message, if the encoder wrote one. This is a
+@@ -76,6 +93,22 @@
+ 	return &lang, nil
+ }
+ 
++type languageBlobByteReader struct {
++	r io.Reader
++}
++
++func (r languageBlobByteReader) Read(p []byte) (int, error) {
++	return r.r.Read(p)
++}
++
++func (r languageBlobByteReader) ReadByte() (byte, error) {
++	var one [1]byte
++	if _, err := io.ReadFull(r.r, one[:]); err != nil {
++		return 0, err
++	}
++	return one[0], nil
++}
++
+ // MaxDecompressedBlobSize is the hard ceiling ReadAllGzipWithSizeHint (and
+ // therefore LoadLanguage) enforces on the decompressed size of a gzip
+ // grammar blob, regardless of what the ISIZE trailer claims or how much data

@@ -1,0 +1,38 @@
+[
+  {
+    "name": "swift-small",
+    "argv": [
+      "/Users/axatol/Workspace/hans-m-song/prettiest/bin/resource-spikes/prettiest",
+      "format",
+      "--language",
+      "swift",
+      "/Users/axatol/Workspace/hans-m-song/prettiest/internal/format/testdata/upstream/swift.input"
+    ],
+    "source_bytes": 17,
+    "source_sha256": "43e19dacffa2220b94fdf7acbf1508263c4386bc80aa15e55369b303780360b3",
+    "status": 1,
+    "elapsed_ms": 219.475958,
+    "stdout_bytes": 20,
+    "stdout_sha256": "28523c5c7609e504a38ae5bf17c8b135ec8286c7904facc3171ea17c21f38163",
+    "stderr_bytes": 0,
+    "matches_expected": true
+  },
+  {
+    "name": "swift-large",
+    "argv": [
+      "/Users/axatol/Workspace/hans-m-song/prettiest/bin/resource-spikes/prettiest",
+      "format",
+      "--language",
+      "swift",
+      "/Volumes/Data/tmp/prettiest-swift-load-20261129/gotreesitter/grammars/testdata/swift_corpus/swift-algorithms_Chunked.swift"
+    ],
+    "source_bytes": 27814,
+    "source_sha256": "78edea4a5ca6c8bf26b1cdf9c4f40b3f38cca0782cd45ec5ccddd14c02f7d38c",
+    "status": 0,
+    "elapsed_ms": 148.905375,
+    "stdout_bytes": 27814,
+    "stdout_sha256": "78edea4a5ca6c8bf26b1cdf9c4f40b3f38cca0782cd45ec5ccddd14c02f7d38c",
+    "stderr_bytes": 0,
+    "matches_expected": null
+  }
+]

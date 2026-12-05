@@ -1,0 +1,103 @@
+--- a/load_language.go
++++ b/load_language.go
+@@ -26,32 +26,60 @@
+ 	if err != nil {
+ 		return nil, fmt.Errorf("decode language: %w", err)
+ 	}
++	if !hasGzipHeader(compressed) {
++		br := bytes.NewReader(compressed)
++		var lang Language
++		if err := gob.NewDecoder(br).Decode(&lang); err != nil {
++			return nil, fmt.Errorf("decode language: %w", err)
++		}
++		trailer, err := DecodeLargeStateGotosTrailer(br)
++		if err != nil {
++			return nil, fmt.Errorf("decode language: %w", err)
++		}
++		if expectsTrailer && len(trailer) == 0 {
++			return nil, fmt.Errorf("decode language: envelope requires a non-empty large-state-gotos trailer")
++		}
++		if !expectsTrailer && len(trailer) != 0 {
++			return nil, fmt.Errorf("decode language: large-state-gotos trailer requires a versioned envelope")
++		}
++		if trailer != nil {
++			lang.LargeStateGotos = trailer
++		}
++		if err := validateDecodedLanguage(&lang); err != nil {
++			return nil, fmt.Errorf("decode language: %w", err)
++		}
++		lang.grammarBlobSHA256 = sha256.Sum256(data)
++		lang.grammarBlobSHA256Valid = true
++		lang.blobInfo = blobInfo
++		InferGeneratedRepeatAuxMetadata(&lang)
++		return &lang, nil
++	}
++
+ 	gzr, err := gzip.NewReader(bytes.NewReader(compressed))
+ 	if err != nil {
+ 		return nil, fmt.Errorf("open gzip: %w", err)
+ 	}
+ 	defer gzr.Close()
+ 
+-	raw, err := ReadAllGzipWithSizeHint(gzr, compressed)
++	limit := MaxDecompressedBlobSize
++	if limit <= 0 {
++		limit = 64 * 1024 * 1024
++	}
++	limited := &io.LimitedReader{R: gzr, N: limit + 1}
++	var lang Language
++	decoder := gob.NewDecoder(languageBlobByteReader{r: limited})
++	if err := decoder.Decode(&lang); err != nil {
++		return nil, fmt.Errorf("decode language: %w", err)
++	}
++
++	tail, err := io.ReadAll(limited)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("read gzip: %w", err)
+ 	}
+-
+-	var lang Language
+-	br := bytes.NewReader(raw)
+-	if err := gob.NewDecoder(br).Decode(&lang); err != nil {
+-		return nil, fmt.Errorf("decode language: %w", err)
+-	}
+-	// LargeStateGotos (when non-empty) is never gob-encoded directly -- see
+-	// large_state_gotos_trailer.go for why -- so restore it from the trailer
+-	// appended after the gob message, if the encoder wrote one. This is a
+-	// cheap no-op (returns immediately) for every blob without a trailer,
+-	// including all blobs encoded before this trailer mechanism existed.
+-	// Trailer restoration runs before validateDecodedLanguage below: the
+-	// validator bounds-checks LargeStateGotos (using StateCount/SymbolCount,
+-	// which gob decoding already populated), and validating before the
+-	// trailer is restored would let a malformed trailer entry through
+-	// unchecked.
++	if limit+1-limited.N > limit {
++		return nil, fmt.Errorf("%w: exceeded %d bytes", ErrDecompressedBlobTooLarge, limit)
++	}
++	br := bytes.NewReader(tail)
+ 	trailer, err := DecodeLargeStateGotosTrailer(br)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("decode language: %w", err)
+@@ -74,6 +102,22 @@
+ 	InferGeneratedRepeatAuxMetadata(&lang)
+ 
+ 	return &lang, nil
++}
++
++type languageBlobByteReader struct {
++	r io.Reader
++}
++
++func (r languageBlobByteReader) Read(p []byte) (int, error) {
++	return r.r.Read(p)
++}
++
++func (r languageBlobByteReader) ReadByte() (byte, error) {
++	var one [1]byte
++	if _, err := io.ReadFull(r.r, one[:]); err != nil {
++		return 0, err
++	}
++	return one[0], nil
+ }
+ 
+ // MaxDecompressedBlobSize is the hard ceiling ReadAllGzipWithSizeHint (and

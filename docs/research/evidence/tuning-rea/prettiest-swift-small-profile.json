@@ -1,0 +1,63 @@
+{
+  "profiler": "xctrace Time Profiler 27.2 (27B52)",
+  "working_directory": "repository root",
+  "command": "xcrun xctrace record --template 'Time Profiler' --time-limit 2s --output /Volumes/Data/tmp/prettiest-rea-profile/prettiest-swift-small-2s.trace --launch -- bin/resource-spikes/prettiest format --language swift internal/format/testdata/upstream/swift.input",
+  "target": {
+    "sha256": "e8cdcbf5797620517f9e7376b44f1f93b3ef272d0e0a4a24feaa4bba8a119886",
+    "fixture_bytes": 17,
+    "fixture_sha256": "43e19dacffa2220b94fdf7acbf1508263c4386bc80aa15e55369b303780360b3",
+    "expected_output_sha256": "28523c5c7609e504a38ae5bf17c8b135ec8286c7904facc3171ea17c21f38163",
+    "exit_code": 1,
+    "stdout_bytes": 20,
+    "stdout_sha256": "28523c5c7609e504a38ae5bf17c8b135ec8286c7904facc3171ea17c21f38163",
+    "output_matches_expected": true
+  },
+  "recording": {
+    "xctrace_exit_code": 54,
+    "completion_message_observed": true,
+    "limit_seconds": 2,
+    "scratch_path": "/Volumes/Data/tmp/prettiest-rea-profile/prettiest-swift-small-2s.trace",
+    "bundle_file_count": 204,
+    "bundle_bytes": 6770908,
+    "bundle_tree_sha256": "acc97cfef2f816fabae22cfc3010537843fe4f561d032554b6fabfe9073b4e7b",
+    "export_path": "/Volumes/Data/tmp/prettiest-rea-profile/prettiest-swift-small-2s-time-profile.xml",
+    "export_sha256": "31c1ca2e46cfe0627c6811a31d58595795b642bbbf9bee97625bee6ff04eb9b0"
+  },
+  "samples": {
+    "exported_rows": 150,
+    "rows_with_backtrace": 147,
+    "rows_with_nonempty_backtrace": 111,
+    "sample_time_first": "00:01.385.906",
+    "sample_time_last": "00:01.570.903",
+    "top_frame_binary_counts": {
+      "prettiest": 89,
+      "unresolved": 14,
+      "dyld": 5,
+      "libsystem_kernel.dylib": 2,
+      "libsystem_c.dylib": 1
+    },
+    "prettiest_stack_frame_occurrences": 267,
+    "most_frequent_prettiest_stack_symbols": [
+      ["encoding/gob.(*decoderState).decodeUint", 12],
+      ["encoding/gob.(*Decoder).decodeStruct", 9],
+      ["github.com/odvcencio/gotreesitter/grammars/runtime.compactAndInternTransitions", 8],
+      ["runtime.memmove", 6],
+      ["compress/flate.(*decompressor).huffSym", 4],
+      ["github.com/odvcencio/gotreesitter/grammars/runtime.hashTransitions", 4],
+      ["prettiest/internal/format.formatSwift", 3],
+      ["github.com/odvcencio/gotreesitter.ReadAllGzipWithSizeHint", 3],
+      ["github.com/odvcencio/gotreesitter.LoadLanguage", 3],
+      ["github.com/odvcencio/gotreesitter/grammars/runtime.decodeLanguageBlobData", 3]
+    ]
+  },
+  "interpretation_limit": "Short startup-focused sample from one tiny file. Symbol hit counts are stack occurrences, not time percentages or a stable hotspot ranking; the xctrace command returned 54 despite reporting a saved recording. Use the multi-run stage timings and warm Go CPU profile for quantitative attribution.",
+  "earlier_unbounded_attempt": {
+    "command": "xcrun xctrace record --template 'Time Profiler' --output <temporary-trace> --launch -- bin/resource-spikes/prettiest format --language swift <27,814-byte Swift corpus fixture>",
+    "recording_seconds_before_stop": 85.443,
+    "time_limit_supplied": false,
+    "target_exit_after_stop": 9,
+    "profile_samples": 8,
+    "usable_formatter_or_parser_hotspot": false,
+    "interpretation": "Stopped to avoid continuing an unbounded recording. Discarded for performance attribution. Raw trace remains only in temporary scratch."
+  }
+}

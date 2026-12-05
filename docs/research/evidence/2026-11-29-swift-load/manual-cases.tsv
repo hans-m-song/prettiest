@@ -1,0 +1,24 @@
+case	swift-valid-legacy	OK	too_large=false
+case	trailer-valid-envelope	OK	entries=32768	trailer_bytes=293942
+case	trailer-out-of-range-entry	ERROR	too_large=false	decode language: validate language: LargeStateGotos source state 9216 is outside StateCount 9216
+case	envelope-requires-missing-trailer	ERROR	too_large=false	decode language: envelope requires a non-empty large-state-gotos trailer
+case	trailer-requires-envelope	ERROR	too_large=false	decode language: large-state-gotos trailer requires a versioned envelope
+case	trailer-malformed	ERROR	too_large=false	decode language: decode large-state-gotos trailer: gob: encoded unsigned integer out of range
+case	trailer-trailing-bytes	ERROR	too_large=false	decode language: decode large-state-gotos trailer: 2 trailing bytes
+case	envelope-version	ERROR	too_large=false	decode language: unwrap language blob envelope: unsupported version 2
+case	envelope-flags	ERROR	too_large=false	decode language: unwrap language blob envelope: unsupported flags 0x0
+case	envelope-length	ERROR	too_large=false	decode language: unwrap language blob envelope: payload length = 451238, actual = 451239
+case	envelope-gzip-header	ERROR	too_large=false	decode language: unwrap language blob envelope: payload is not gzip data
+case	version-header-truncated	ERROR	too_large=false	decode language: unwrap language blob version header: truncated header: got 8 bytes, need at least 16
+case	version-header-schema	ERROR	too_large=false	decode language: unwrap language blob version header: unsupported header schema version 2
+case	version-header-generator-length	ERROR	too_large=false	decode language: unwrap language blob version header: truncated generator version: got 16 bytes, need at least 1016
+case	version-header-runtime-too-new	ERROR	too_large=false	decode language: unwrap language blob version header: blob requires runtime version >= 2, this runtime implements version 1 -- upgrade gotreesitter to load it
+case	gzip-checksum	ERROR	too_large=false	read gzip: gzip: invalid checksum
+case	gzip-truncated-footer	ERROR	too_large=false	read gzip: unexpected EOF
+case	malformed-gob-checksum	ERROR	too_large=false	read gzip: gzip: invalid checksum
+case	malformed-gob	ERROR	too_large=false	decode language: unexpected EOF
+case	trailer-without-envelope	ERROR	too_large=false	decode language: large-state-gotos trailer requires a versioned envelope
+case	malformed-gob-at-limit	ERROR	too_large=false	decode language: gob: unknown type id or corrupted data
+case	malformed-gob-over-limit	ERROR	too_large=true	read gzip: gzip stream exceeds the decompressed-size limit: exceeded 128 bytes
+case	valid-Swift-over-limit	ERROR	too_large=true	read gzip: gzip stream exceeds the decompressed-size limit: exceeded 128 bytes
+case	large-trailer-over-limit	ERROR	too_large=true	read gzip: gzip stream exceeds the decompressed-size limit: exceeded 128 bytes
