@@ -1,0 +1,27 @@
+--- a/internal/parse/recovery.go
++++ b/internal/parse/recovery.go
+@@ -247,13 +247,23 @@
+ 			next++
+ 		}
+ 	}
++	var children []syntax.Child
+ 	for index := range ordered {
+ 		if err := r.p.tick(); err != nil {
+ 			return nil, 0, nil, err
+ 		}
+ 		node := &ordered[index]
+ 		original := node.Children
+-		node.Children = make([]syntax.Child, len(original))
++		if len(original) == 0 {
++			node.Children = []syntax.Child{}
++			continue
++		}
++		n := len(original)
++		if n > len(children) {
++			children = make([]syntax.Child, max(n, min(1024, len(ordered))))
++		}
++		node.Children = children[:n:n]
++		children = children[n:]
+ 		for index, child := range original {
+ 			if err := r.p.tick(); err != nil {
+ 				return nil, 0, nil, err

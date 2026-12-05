@@ -1,0 +1,1277 @@
+{
+  "cohorts": {
+    "api_file": {
+      "exit_semantics": {
+        "prettiest": 0,
+        "ruff": 0
+      },
+      "file_count": 1,
+      "finding_counts": {
+        "prettiest": 0,
+        "ruff": 0
+      },
+      "finding_equivalence": true,
+      "interleaving_order": [
+        {
+          "position": 1,
+          "round": 1,
+          "tool": "prettiest"
+        },
+        {
+          "position": 2,
+          "round": 1,
+          "tool": "ruff"
+        },
+        {
+          "position": 1,
+          "round": 2,
+          "tool": "ruff"
+        },
+        {
+          "position": 2,
+          "round": 2,
+          "tool": "prettiest"
+        },
+        {
+          "position": 1,
+          "round": 3,
+          "tool": "prettiest"
+        },
+        {
+          "position": 2,
+          "round": 3,
+          "tool": "ruff"
+        },
+        {
+          "position": 1,
+          "round": 4,
+          "tool": "ruff"
+        },
+        {
+          "position": 2,
+          "round": 4,
+          "tool": "prettiest"
+        },
+        {
+          "position": 1,
+          "round": 5,
+          "tool": "prettiest"
+        },
+        {
+          "position": 2,
+          "round": 5,
+          "tool": "ruff"
+        },
+        {
+          "position": 1,
+          "round": 6,
+          "tool": "ruff"
+        },
+        {
+          "position": 2,
+          "round": 6,
+          "tool": "prettiest"
+        },
+        {
+          "position": 1,
+          "round": 7,
+          "tool": "prettiest"
+        },
+        {
+          "position": 2,
+          "round": 7,
+          "tool": "ruff"
+        }
+      ],
+      "ordered_manifest_sha256": "5d7af873a701a18e768f1b397a3af2016a9773d78ab26fa79d0a95990dd6cc4d",
+      "root": "/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/api_file",
+      "samples": {
+        "prettiest": [
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 26771456,
+            "phase": "sample",
+            "position_in_round": 1,
+            "round": 1,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/api_file\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 4.223,
+            "user_cpu_ms": 11.857,
+            "wall_ms": 14.281291
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 28442624,
+            "phase": "sample",
+            "position_in_round": 2,
+            "round": 2,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/api_file\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 4.335999999999999,
+            "user_cpu_ms": 12.461,
+            "wall_ms": 13.596166
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 27082752,
+            "phase": "sample",
+            "position_in_round": 1,
+            "round": 3,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/api_file\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 3.9099999999999993,
+            "user_cpu_ms": 12.005999999999998,
+            "wall_ms": 13.90625
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 23871488,
+            "phase": "sample",
+            "position_in_round": 2,
+            "round": 4,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/api_file\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 3.852,
+            "user_cpu_ms": 11.552999999999999,
+            "wall_ms": 13.839917
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 28835840,
+            "phase": "sample",
+            "position_in_round": 1,
+            "round": 5,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/api_file\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 4.3839999999999995,
+            "user_cpu_ms": 13.001,
+            "wall_ms": 14.135292
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 28573696,
+            "phase": "sample",
+            "position_in_round": 2,
+            "round": 6,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/api_file\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 4.143,
+            "user_cpu_ms": 12.437999999999999,
+            "wall_ms": 13.812667
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 23625728,
+            "phase": "sample",
+            "position_in_round": 1,
+            "round": 7,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/api_file\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 3.465,
+            "user_cpu_ms": 11.334999999999999,
+            "wall_ms": 13.497834
+          }
+        ],
+        "ruff": [
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 16449536,
+            "phase": "sample",
+            "position_in_round": 2,
+            "round": 1,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[]",
+            "system_cpu_ms": 3.904,
+            "user_cpu_ms": 3.496,
+            "wall_ms": 10.146
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 16531456,
+            "phase": "sample",
+            "position_in_round": 1,
+            "round": 2,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[]",
+            "system_cpu_ms": 3.493,
+            "user_cpu_ms": 3.28,
+            "wall_ms": 8.582708
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 16416768,
+            "phase": "sample",
+            "position_in_round": 2,
+            "round": 3,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[]",
+            "system_cpu_ms": 3.658,
+            "user_cpu_ms": 3.421,
+            "wall_ms": 10.0755
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 16449536,
+            "phase": "sample",
+            "position_in_round": 1,
+            "round": 4,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[]",
+            "system_cpu_ms": 3.792,
+            "user_cpu_ms": 3.5469999999999997,
+            "wall_ms": 10.326459
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 16498688,
+            "phase": "sample",
+            "position_in_round": 2,
+            "round": 5,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[]",
+            "system_cpu_ms": 4.020999999999999,
+            "user_cpu_ms": 3.5429999999999997,
+            "wall_ms": 10.626
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 16564224,
+            "phase": "sample",
+            "position_in_round": 1,
+            "round": 6,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[]",
+            "system_cpu_ms": 3.8699999999999997,
+            "user_cpu_ms": 3.687,
+            "wall_ms": 10.9205
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 16302080,
+            "phase": "sample",
+            "position_in_round": 2,
+            "round": 7,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[]",
+            "system_cpu_ms": 3.4639999999999995,
+            "user_cpu_ms": 3.443,
+            "wall_ms": 8.646125
+          }
+        ]
+      },
+      "source_bytes": 11743,
+      "summaries": {
+        "prettiest": {
+          "exit_codes": [
+            0
+          ],
+          "median_peak_rss_bytes": 27082752,
+          "median_total_cpu_ms": 16.08,
+          "median_wall_ms": 13.839917,
+          "sample_count": 7
+        },
+        "ruff": {
+          "exit_codes": [
+            0
+          ],
+          "median_peak_rss_bytes": 16449536,
+          "median_total_cpu_ms": 7.3389999999999995,
+          "median_wall_ms": 10.146,
+          "sample_count": 7
+        }
+      },
+      "unwarmed_process_samples": {
+        "prettiest": {
+          "exit_code": 0,
+          "normalized_findings": [],
+          "os_page_cache_flushed": false,
+          "peak_rss_bytes": 26411008,
+          "phase": "unwarmed_process",
+          "position_in_round": 1,
+          "round": 1,
+          "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+          "stderr": "",
+          "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/api_file\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+          "system_cpu_ms": 9.433,
+          "user_cpu_ms": 12.865,
+          "wall_ms": 22.456041
+        },
+        "ruff": {
+          "exit_code": 0,
+          "normalized_findings": [],
+          "os_page_cache_flushed": false,
+          "peak_rss_bytes": 16449536,
+          "phase": "unwarmed_process",
+          "position_in_round": 2,
+          "round": 1,
+          "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+          "stderr": "",
+          "stdout": "[]",
+          "system_cpu_ms": 13.203999999999999,
+          "user_cpu_ms": 4.274,
+          "wall_ms": 63.388834
+        }
+      },
+      "warmup_runs": {
+        "prettiest": [
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 26066944,
+            "phase": "warmup",
+            "position_in_round": 1,
+            "round": 1,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/api_file\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 4.0200000000000005,
+            "user_cpu_ms": 12.05,
+            "wall_ms": 14.531084
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 27344896,
+            "phase": "warmup",
+            "position_in_round": 2,
+            "round": 2,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/api_file\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 5.082,
+            "user_cpu_ms": 12.246,
+            "wall_ms": 15.361375
+          }
+        ],
+        "ruff": [
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 16498688,
+            "phase": "warmup",
+            "position_in_round": 2,
+            "round": 1,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[]",
+            "system_cpu_ms": 4.036,
+            "user_cpu_ms": 3.6519999999999997,
+            "wall_ms": 10.55325
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 16515072,
+            "phase": "warmup",
+            "position_in_round": 1,
+            "round": 2,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[]",
+            "system_cpu_ms": 3.699,
+            "user_cpu_ms": 3.436,
+            "wall_ms": 9.768583
+          }
+        ]
+      }
+    },
+    "full_source_and_tests": {
+      "exit_semantics": {
+        "prettiest": 0,
+        "ruff": 0
+      },
+      "file_count": 60,
+      "finding_counts": {
+        "prettiest": 0,
+        "ruff": 0
+      },
+      "finding_equivalence": true,
+      "interleaving_order": [
+        {
+          "position": 1,
+          "round": 1,
+          "tool": "prettiest"
+        },
+        {
+          "position": 2,
+          "round": 1,
+          "tool": "ruff"
+        },
+        {
+          "position": 1,
+          "round": 2,
+          "tool": "ruff"
+        },
+        {
+          "position": 2,
+          "round": 2,
+          "tool": "prettiest"
+        },
+        {
+          "position": 1,
+          "round": 3,
+          "tool": "prettiest"
+        },
+        {
+          "position": 2,
+          "round": 3,
+          "tool": "ruff"
+        },
+        {
+          "position": 1,
+          "round": 4,
+          "tool": "ruff"
+        },
+        {
+          "position": 2,
+          "round": 4,
+          "tool": "prettiest"
+        },
+        {
+          "position": 1,
+          "round": 5,
+          "tool": "prettiest"
+        },
+        {
+          "position": 2,
+          "round": 5,
+          "tool": "ruff"
+        },
+        {
+          "position": 1,
+          "round": 6,
+          "tool": "ruff"
+        },
+        {
+          "position": 2,
+          "round": 6,
+          "tool": "prettiest"
+        },
+        {
+          "position": 1,
+          "round": 7,
+          "tool": "prettiest"
+        },
+        {
+          "position": 2,
+          "round": 7,
+          "tool": "ruff"
+        }
+      ],
+      "ordered_manifest_sha256": "70afd308c5cab986cf69721e69d85d7e43c4a81373bd90458aa3077df4d09f91",
+      "root": "/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/full_source_and_tests",
+      "samples": {
+        "prettiest": [
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 40435712,
+            "phase": "sample",
+            "position_in_round": 1,
+            "round": 1,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/full_source_and_tests\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 8.128,
+            "user_cpu_ms": 107.488,
+            "wall_ms": 109.839
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 33669120,
+            "phase": "sample",
+            "position_in_round": 2,
+            "round": 2,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/full_source_and_tests\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 6.510999999999999,
+            "user_cpu_ms": 103.12299999999999,
+            "wall_ms": 108.143875
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 39190528,
+            "phase": "sample",
+            "position_in_round": 1,
+            "round": 3,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/full_source_and_tests\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 8.387,
+            "user_cpu_ms": 107.29799999999999,
+            "wall_ms": 109.99425
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 40583168,
+            "phase": "sample",
+            "position_in_round": 2,
+            "round": 4,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/full_source_and_tests\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 9.138,
+            "user_cpu_ms": 109.414,
+            "wall_ms": 156.623583
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 39305216,
+            "phase": "sample",
+            "position_in_round": 1,
+            "round": 5,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/full_source_and_tests\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 10.437,
+            "user_cpu_ms": 111.07499999999999,
+            "wall_ms": 116.031084
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 32735232,
+            "phase": "sample",
+            "position_in_round": 2,
+            "round": 6,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/full_source_and_tests\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 6.672,
+            "user_cpu_ms": 103.48199999999999,
+            "wall_ms": 108.829209
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 40517632,
+            "phase": "sample",
+            "position_in_round": 1,
+            "round": 7,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/full_source_and_tests\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 8.368,
+            "user_cpu_ms": 107.321,
+            "wall_ms": 109.791709
+          }
+        ],
+        "ruff": [
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 28082176,
+            "phase": "sample",
+            "position_in_round": 2,
+            "round": 1,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "warning: Invalid `# noqa` directive on httpx/_transports/asgi.py:171: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\n",
+            "stdout": "[]",
+            "system_cpu_ms": 10.100999999999999,
+            "user_cpu_ms": 12.684,
+            "wall_ms": 12.704375
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 27934720,
+            "phase": "sample",
+            "position_in_round": 1,
+            "round": 2,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "warning: Invalid `# noqa` directive on httpx/_transports/asgi.py:171: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\n",
+            "stdout": "[]",
+            "system_cpu_ms": 9.921,
+            "user_cpu_ms": 12.483999999999998,
+            "wall_ms": 12.004417
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 28164096,
+            "phase": "sample",
+            "position_in_round": 2,
+            "round": 3,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "warning: Invalid `# noqa` directive on httpx/_transports/asgi.py:171: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\n",
+            "stdout": "[]",
+            "system_cpu_ms": 7.776,
+            "user_cpu_ms": 11.809,
+            "wall_ms": 11.893042
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 28164096,
+            "phase": "sample",
+            "position_in_round": 1,
+            "round": 4,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "warning: Invalid `# noqa` directive on httpx/_transports/asgi.py:171: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\n",
+            "stdout": "[]",
+            "system_cpu_ms": 10.125,
+            "user_cpu_ms": 12.948999999999998,
+            "wall_ms": 11.584
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 28082176,
+            "phase": "sample",
+            "position_in_round": 2,
+            "round": 5,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "warning: Invalid `# noqa` directive on httpx/_transports/asgi.py:171: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\n",
+            "stdout": "[]",
+            "system_cpu_ms": 10.517999999999999,
+            "user_cpu_ms": 13.228,
+            "wall_ms": 13.035375
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 27262976,
+            "phase": "sample",
+            "position_in_round": 1,
+            "round": 6,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "warning: Invalid `# noqa` directive on httpx/_transports/asgi.py:171: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\n",
+            "stdout": "[]",
+            "system_cpu_ms": 9.429,
+            "user_cpu_ms": 12.033,
+            "wall_ms": 13.011625
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 26902528,
+            "phase": "sample",
+            "position_in_round": 2,
+            "round": 7,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "warning: Invalid `# noqa` directive on httpx/_transports/asgi.py:171: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\n",
+            "stdout": "[]",
+            "system_cpu_ms": 7.95,
+            "user_cpu_ms": 11.924,
+            "wall_ms": 12.963333
+          }
+        ]
+      },
+      "source_bytes": 569958,
+      "summaries": {
+        "prettiest": {
+          "exit_codes": [
+            0
+          ],
+          "median_peak_rss_bytes": 39305216,
+          "median_total_cpu_ms": 115.68499999999999,
+          "median_wall_ms": 109.839,
+          "sample_count": 7
+        },
+        "ruff": {
+          "exit_codes": [
+            0
+          ],
+          "median_peak_rss_bytes": 28082176,
+          "median_total_cpu_ms": 22.404999999999998,
+          "median_wall_ms": 12.704375,
+          "sample_count": 7
+        }
+      },
+      "unwarmed_process_samples": {
+        "prettiest": {
+          "exit_code": 0,
+          "normalized_findings": [],
+          "os_page_cache_flushed": false,
+          "peak_rss_bytes": 33488896,
+          "phase": "unwarmed_process",
+          "position_in_round": 1,
+          "round": 1,
+          "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+          "stderr": "",
+          "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/full_source_and_tests\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+          "system_cpu_ms": 8.447,
+          "user_cpu_ms": 103.45100000000001,
+          "wall_ms": 123.55675
+        },
+        "ruff": {
+          "exit_code": 0,
+          "normalized_findings": [],
+          "os_page_cache_flushed": false,
+          "peak_rss_bytes": 28409856,
+          "phase": "unwarmed_process",
+          "position_in_round": 2,
+          "round": 1,
+          "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+          "stderr": "warning: Invalid `# noqa` directive on httpx/_transports/asgi.py:171: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\n",
+          "stdout": "[]",
+          "system_cpu_ms": 11.559999999999999,
+          "user_cpu_ms": 12.447,
+          "wall_ms": 15.809542
+        }
+      },
+      "warmup_runs": {
+        "prettiest": [
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 39976960,
+            "phase": "warmup",
+            "position_in_round": 1,
+            "round": 1,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/full_source_and_tests\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 8.3,
+            "user_cpu_ms": 106.33800000000001,
+            "wall_ms": 108.685875
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 39927808,
+            "phase": "warmup",
+            "position_in_round": 2,
+            "round": 2,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/full_source_and_tests\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 8.766,
+            "user_cpu_ms": 107.94999999999999,
+            "wall_ms": 109.753208
+          }
+        ],
+        "ruff": [
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 28098560,
+            "phase": "warmup",
+            "position_in_round": 2,
+            "round": 1,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "warning: Invalid `# noqa` directive on httpx/_transports/asgi.py:171: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\n",
+            "stdout": "[]",
+            "system_cpu_ms": 9.697,
+            "user_cpu_ms": 12.603,
+            "wall_ms": 11.660458
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 27213824,
+            "phase": "warmup",
+            "position_in_round": 1,
+            "round": 2,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "warning: Invalid `# noqa` directive on httpx/_transports/asgi.py:171: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\n",
+            "stdout": "[]",
+            "system_cpu_ms": 9.628,
+            "user_cpu_ms": 12.310999999999998,
+            "wall_ms": 10.915833
+          }
+        ]
+      }
+    },
+    "package": {
+      "exit_semantics": {
+        "prettiest": 0,
+        "ruff": 0
+      },
+      "file_count": 23,
+      "finding_counts": {
+        "prettiest": 0,
+        "ruff": 0
+      },
+      "finding_equivalence": true,
+      "interleaving_order": [
+        {
+          "position": 1,
+          "round": 1,
+          "tool": "prettiest"
+        },
+        {
+          "position": 2,
+          "round": 1,
+          "tool": "ruff"
+        },
+        {
+          "position": 1,
+          "round": 2,
+          "tool": "ruff"
+        },
+        {
+          "position": 2,
+          "round": 2,
+          "tool": "prettiest"
+        },
+        {
+          "position": 1,
+          "round": 3,
+          "tool": "prettiest"
+        },
+        {
+          "position": 2,
+          "round": 3,
+          "tool": "ruff"
+        },
+        {
+          "position": 1,
+          "round": 4,
+          "tool": "ruff"
+        },
+        {
+          "position": 2,
+          "round": 4,
+          "tool": "prettiest"
+        },
+        {
+          "position": 1,
+          "round": 5,
+          "tool": "prettiest"
+        },
+        {
+          "position": 2,
+          "round": 5,
+          "tool": "ruff"
+        },
+        {
+          "position": 1,
+          "round": 6,
+          "tool": "ruff"
+        },
+        {
+          "position": 2,
+          "round": 6,
+          "tool": "prettiest"
+        },
+        {
+          "position": 1,
+          "round": 7,
+          "tool": "prettiest"
+        },
+        {
+          "position": 2,
+          "round": 7,
+          "tool": "ruff"
+        }
+      ],
+      "ordered_manifest_sha256": "8bfe69be98007c6722a2df5324e403ab8c90a44ec835a022f13c4ef8c5dcdc81",
+      "root": "/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/package",
+      "samples": {
+        "prettiest": [
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 38944768,
+            "phase": "sample",
+            "position_in_round": 1,
+            "round": 1,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/package\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 7.087,
+            "user_cpu_ms": 55.028999999999996,
+            "wall_ms": 56.516375
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 33980416,
+            "phase": "sample",
+            "position_in_round": 2,
+            "round": 2,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/package\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 5.837,
+            "user_cpu_ms": 53.032999999999994,
+            "wall_ms": 55.914125
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 31555584,
+            "phase": "sample",
+            "position_in_round": 1,
+            "round": 3,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/package\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 5.244999999999999,
+            "user_cpu_ms": 51.035,
+            "wall_ms": 54.911542
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 31653888,
+            "phase": "sample",
+            "position_in_round": 2,
+            "round": 4,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/package\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 5.5569999999999995,
+            "user_cpu_ms": 51.467999999999996,
+            "wall_ms": 55.479875
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 31473664,
+            "phase": "sample",
+            "position_in_round": 1,
+            "round": 5,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/package\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 4.909999999999999,
+            "user_cpu_ms": 51.875,
+            "wall_ms": 56.046709
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 39387136,
+            "phase": "sample",
+            "position_in_round": 2,
+            "round": 6,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/package\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 6.502,
+            "user_cpu_ms": 55.379,
+            "wall_ms": 56.305041
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 31932416,
+            "phase": "sample",
+            "position_in_round": 1,
+            "round": 7,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/package\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 5.231999999999999,
+            "user_cpu_ms": 52.155,
+            "wall_ms": 56.526417
+          }
+        ],
+        "ruff": [
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 26066944,
+            "phase": "sample",
+            "position_in_round": 2,
+            "round": 1,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "warning: Invalid `# noqa` directive on httpx/_transports/asgi.py:171: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\n",
+            "stdout": "[]",
+            "system_cpu_ms": 9.178,
+            "user_cpu_ms": 8.482,
+            "wall_ms": 12.248333
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 25886720,
+            "phase": "sample",
+            "position_in_round": 1,
+            "round": 2,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "warning: Invalid `# noqa` directive on httpx/_transports/asgi.py:171: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\n",
+            "stdout": "[]",
+            "system_cpu_ms": 8.404,
+            "user_cpu_ms": 8.284999999999998,
+            "wall_ms": 11.980708
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 25411584,
+            "phase": "sample",
+            "position_in_round": 2,
+            "round": 3,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "warning: Invalid `# noqa` directive on httpx/_transports/asgi.py:171: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\n",
+            "stdout": "[]",
+            "system_cpu_ms": 7.783999999999999,
+            "user_cpu_ms": 7.934,
+            "wall_ms": 12.128125
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 26017792,
+            "phase": "sample",
+            "position_in_round": 1,
+            "round": 4,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "warning: Invalid `# noqa` directive on httpx/_transports/asgi.py:171: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\n",
+            "stdout": "[]",
+            "system_cpu_ms": 7.724,
+            "user_cpu_ms": 8.197,
+            "wall_ms": 11.482209
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 26083328,
+            "phase": "sample",
+            "position_in_round": 2,
+            "round": 5,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "warning: Invalid `# noqa` directive on httpx/_transports/asgi.py:171: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\n",
+            "stdout": "[]",
+            "system_cpu_ms": 8.666,
+            "user_cpu_ms": 8.25,
+            "wall_ms": 11.91075
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 25837568,
+            "phase": "sample",
+            "position_in_round": 1,
+            "round": 6,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "warning: Invalid `# noqa` directive on httpx/_transports/asgi.py:171: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\n",
+            "stdout": "[]",
+            "system_cpu_ms": 6.9670000000000005,
+            "user_cpu_ms": 7.672999999999999,
+            "wall_ms": 11.484375
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 25427968,
+            "phase": "sample",
+            "position_in_round": 2,
+            "round": 7,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "warning: Invalid `# noqa` directive on httpx/_transports/asgi.py:171: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\n",
+            "stdout": "[]",
+            "system_cpu_ms": 7.865,
+            "user_cpu_ms": 8.073,
+            "wall_ms": 12.010959
+          }
+        ]
+      },
+      "source_bytes": 284396,
+      "summaries": {
+        "prettiest": {
+          "exit_codes": [
+            0
+          ],
+          "median_peak_rss_bytes": 31932416,
+          "median_total_cpu_ms": 57.387,
+          "median_wall_ms": 56.046709,
+          "sample_count": 7
+        },
+        "ruff": {
+          "exit_codes": [
+            0
+          ],
+          "median_peak_rss_bytes": 25886720,
+          "median_total_cpu_ms": 15.938,
+          "median_wall_ms": 11.980708,
+          "sample_count": 7
+        }
+      },
+      "unwarmed_process_samples": {
+        "prettiest": {
+          "exit_code": 0,
+          "normalized_findings": [],
+          "os_page_cache_flushed": false,
+          "peak_rss_bytes": 38666240,
+          "phase": "unwarmed_process",
+          "position_in_round": 1,
+          "round": 1,
+          "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+          "stderr": "",
+          "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/package\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+          "system_cpu_ms": 8.617999999999999,
+          "user_cpu_ms": 57.55499999999999,
+          "wall_ms": 66.646291
+        },
+        "ruff": {
+          "exit_code": 0,
+          "normalized_findings": [],
+          "os_page_cache_flushed": false,
+          "peak_rss_bytes": 26050560,
+          "phase": "unwarmed_process",
+          "position_in_round": 2,
+          "round": 1,
+          "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+          "stderr": "warning: Invalid `# noqa` directive on httpx/_transports/asgi.py:171: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\n",
+          "stdout": "[]",
+          "system_cpu_ms": 8.976999999999999,
+          "user_cpu_ms": 8.511,
+          "wall_ms": 12.79625
+        }
+      },
+      "warmup_runs": {
+        "prettiest": [
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 39469056,
+            "phase": "warmup",
+            "position_in_round": 1,
+            "round": 1,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/package\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 8.93,
+            "user_cpu_ms": 59.388,
+            "wall_ms": 61.334542
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 38797312,
+            "phase": "warmup",
+            "position_in_round": 2,
+            "round": 2,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "",
+            "stdout": "[{\"target\":\"/Volumes/Data/tmp/prettiest-tuning-lint/workspaces/httpx/package\",\"scope\":\"workspace\",\"language\":\"python\",\"findings\":[],\"providerFailures\":[],\"providers\":[{\"provider\":\"python-native\",\"tool\":\"prettiest\",\"findings\":0,\"completed\":true}]}\n]\n",
+            "system_cpu_ms": 7.3709999999999996,
+            "user_cpu_ms": 56.062,
+            "wall_ms": 57.992833
+          }
+        ],
+        "ruff": [
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 26198016,
+            "phase": "warmup",
+            "position_in_round": 2,
+            "round": 1,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "warning: Invalid `# noqa` directive on httpx/_transports/asgi.py:171: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\n",
+            "stdout": "[]",
+            "system_cpu_ms": 9.245999999999999,
+            "user_cpu_ms": 8.974,
+            "wall_ms": 13.569625
+          },
+          {
+            "exit_code": 0,
+            "normalized_findings": [],
+            "os_page_cache_flushed": false,
+            "peak_rss_bytes": 25706496,
+            "phase": "warmup",
+            "position_in_round": 1,
+            "round": 2,
+            "runtime_setting": "default (GOMAXPROCS and RAYON_NUM_THREADS unset)",
+            "stderr": "warning: Invalid `# noqa` directive on httpx/_transports/asgi.py:171: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).\n",
+            "stdout": "[]",
+            "system_cpu_ms": 8.201,
+            "user_cpu_ms": 8.156,
+            "wall_ms": 11.378
+          }
+        ]
+      }
+    }
+  },
+  "date": "2026-11-29",
+  "prettiest_path": "/Users/axatol/Workspace/hans-m-song/prettiest/bin/resource-spikes/prettiest",
+  "prettiest_sha256": "e8cdcbf5797620517f9e7376b44f1f93b3ef272d0e0a4a24feaa4bba8a119886",
+  "ruff_path": "/Volumes/Data/cache/prettiest-uv/archive-v0/mBeRR_PBhKD4BPRo/bin/ruff",
+  "ruff_sha256": "1af9b4c19c81c8cc3ead3b71ad1d38f89a18d0e5ed8e39f7611a07977b23ea01",
+  "ruff_version": "ruff 0.17.5",
+  "samples": 7,
+  "scope": "Default-scheduler native CLI and Ruff E722 over the same archive-matched HTTPX cohorts.",
+  "warmup_note": "Fresh process launches after explicit per-tool warmups; no OS page-cache flush was performed.",
+  "warmups": 2
+}

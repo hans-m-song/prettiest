@@ -1,0 +1,100 @@
+--- a/cmd/prettiest/format.go
++++ b/cmd/prettiest/format.go
+@@ -7,6 +7,7 @@
+ 	"io"
+ 	"os"
+ 	"strings"
++	"sync"
+ 
+ 	"prettiest/internal/files"
+ 	formatting "prettiest/internal/format"
+@@ -20,6 +21,7 @@
+ 	language := flags.String("language", "", "built-in language override")
+ 	stdinPath := flags.String("stdin-filepath", "", "language/exclusion context for stdin; never read as a file")
+ 	force := flags.Bool("force", false, "bypass built-in directory exclusions")
++	workers := flags.Int("spike-workers", 0, "research-only report workers")
+ 	write := flags.Bool("write", false, "atomically replace completed valid files")
+ 	stream := flags.Bool("stream", false, "format one large JSON input with bounded memory")
+ 	flags.Usage = func() {
+@@ -138,6 +140,20 @@
+ 	if err != nil {
+ 		return fail(stderr, err)
+ 	}
++	if *workers > 0 && !*write && len(entries) > 1 {
++		batchLanguage, _ := formatLanguage(*language, entries[0].Path)
++		eligible := batchLanguage == "go" || batchLanguage == "python"
++		for _, entry := range entries {
++			name, err := formatLanguage(*language, entry.Path)
++			if err != nil || entry.Err != nil || entry.Excluded || name != batchLanguage {
++				eligible = false
++				break
++			}
++		}
++		if eligible {
++			return checkProject(ctx, entries, batchLanguage, *workers, stderr)
++		}
++	}
+ 	status := 0
+ 	for _, entry := range entries {
+ 		if err := ctx.Err(); err != nil {
+@@ -243,3 +259,60 @@
+ 	}
+ 	return nil
+ }
++
++// Experimental report-only path: retain only small results after formatting.
++func checkProject(ctx context.Context, entries []files.Entry, language string, workers int, stderr io.Writer) int {
++	type outcome struct {
++		changed     bool
++		diagnostics []parse.Diagnostic
++		err         error
++	}
++	out := make([]outcome, len(entries))
++	jobs := make(chan int)
++	var wg sync.WaitGroup
++	for range min(workers, len(entries)) {
++		wg.Go(func() {
++			for i := range jobs {
++				f, err := files.Read(ctx, entries[i].Path, formatting.SourceLimit(language))
++				if err != nil {
++					out[i].err = err
++					continue
++				}
++				r, err := formatting.Format(ctx, language, f.Source())
++				if err != nil {
++					out[i].err = fmt.Errorf("%q: %v", entries[i].Path, err)
++					continue
++				}
++				out[i].changed, out[i].diagnostics = r.Changed, r.Diagnostics
++			}
++		})
++	}
++	for i := range entries {
++		if ctx.Err() != nil {
++			break
++		}
++		jobs <- i
++	}
++	close(jobs)
++	wg.Wait()
++	if err := ctx.Err(); err != nil {
++		return fail(stderr, err)
++	}
++	status := 0
++	for i, r := range out {
++		if r.err != nil {
++			status = fail(stderr, r.err)
++		} else if len(r.diagnostics) != 0 {
++			if err := formatDiagnostics(ctx, entries[i].Path, r.diagnostics, stderr); err != nil {
++				return 2
++			}
++			status = 2
++		} else if r.changed {
++			if _, err := fmt.Fprintf(stderr, "%q needs formatting\n", entries[i].Path); err != nil {
++				return 2
++			}
++			status = max(status, 1)
++		}
++	}
++	return status
++}

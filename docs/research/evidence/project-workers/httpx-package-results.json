@@ -1,0 +1,2232 @@
+{
+  "date": "2026-11-29",
+  "source_root": "/Volumes/Data/tmp/prettiest-python-provider-comparison-20261125/httpx-0.28.1",
+  "subtree": "httpx",
+  "source_file_count": 23,
+  "source_bytes": 284396,
+  "source_manifest_sha256": "8bfe69be98007c6722a2df5324e403ab8c90a44ec835a022f13c4ef8c5dcdc81",
+  "prettiest_binary": "/Users/axatol/Workspace/hans-m-song/prettiest/prettiest",
+  "prettiest_sha256": "0a776cf378b49d11003665bdab128fefc6437da6e07784cd3fddba92fda2fd81",
+  "ruff_binary": "/Volumes/Data/cache/prettiest-uv/archive-v0/mBeRR_PBhKD4BPRo/bin/ruff",
+  "ruff_version": "ruff 0.17.5",
+  "ruff_reference_tree": "/Volumes/Data/tmp/prettiest-project-workers-20261129/httpx-ruff-formatted-d3o7_o0x",
+  "ruff_changed_files": [
+    "httpx/_exceptions.py",
+    "httpx/_urls.py"
+  ],
+  "prettiest_changed_files": [
+    "httpx/_main.py",
+    "httpx/_urlparse.py"
+  ],
+  "exact_output_match_files": [
+    "httpx/__init__.py",
+    "httpx/__version__.py",
+    "httpx/_api.py",
+    "httpx/_auth.py",
+    "httpx/_client.py",
+    "httpx/_config.py",
+    "httpx/_content.py",
+    "httpx/_decoders.py",
+    "httpx/_models.py",
+    "httpx/_multipart.py",
+    "httpx/_status_codes.py",
+    "httpx/_transports/__init__.py",
+    "httpx/_transports/asgi.py",
+    "httpx/_transports/base.py",
+    "httpx/_transports/default.py",
+    "httpx/_transports/mock.py",
+    "httpx/_transports/wsgi.py",
+    "httpx/_types.py",
+    "httpx/_utils.py"
+  ],
+  "exact_output_mismatch_files": [
+    "httpx/_exceptions.py",
+    "httpx/_main.py",
+    "httpx/_urlparse.py",
+    "httpx/_urls.py"
+  ],
+  "in_process": {
+    "date": "2026-11-29",
+    "go_version": "go1.27.1",
+    "os": "darwin",
+    "arch": "arm64",
+    "num_cpu": 10,
+    "gomaxprocs": 10,
+    "scope": "httpx",
+    "source_root": "/Volumes/Data/tmp/prettiest-python-provider-comparison-20261125/httpx-0.28.1",
+    "reference_output_root": "/Volumes/Data/tmp/prettiest-project-workers-20261129/httpx-ruff-formatted-d3o7_o0x",
+    "language": "python",
+    "input_file_count": 23,
+    "input_bytes": 284396,
+    "ordered_input_manifest_sha256": "8bfe69be98007c6722a2df5324e403ab8c90a44ec835a022f13c4ef8c5dcdc81",
+    "worker_counts": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "warmups": 2,
+    "samples_per_setting": 7,
+    "settings": [
+      {
+        "workers": 1,
+        "warmups": 2,
+        "samples": [
+          {
+            "wall_ms": 44.823,
+            "user_cpu_ms": 43.28,
+            "system_cpu_ms": 0.743,
+            "total_alloc_bytes": 13573696,
+            "heap_alloc_before_bytes": 40014376,
+            "heap_alloc_after_bytes": 53588072,
+            "heap_inuse_after_bytes": 54976512,
+            "gc_count_delta": 0,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4,
+            "ordered_outcomes": [
+              {
+                "path": "httpx/__init__.py",
+                "input_bytes": 2171,
+                "input_sha256": "0ac6997bac998f4ac783adf6d8058a587193315afdb718047c3e4fdff46bcfad",
+                "output_sha256": "0ac6997bac998f4ac783adf6d8058a587193315afdb718047c3e4fdff46bcfad",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/__version__.py",
+                "input_bytes": 108,
+                "input_sha256": "2e853261e3974e2786cee3ffeb850bd30c5db718eebbf41b3af13b34e83e22a5",
+                "output_sha256": "2e853261e3974e2786cee3ffeb850bd30c5db718eebbf41b3af13b34e83e22a5",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_api.py",
+                "input_bytes": 11743,
+                "input_sha256": "aff660b388c8a5c3c92ea2b975b6d26b2aa8fe254c2856b164277ea0e1f12c4b",
+                "output_sha256": "aff660b388c8a5c3c92ea2b975b6d26b2aa8fe254c2856b164277ea0e1f12c4b",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_auth.py",
+                "input_bytes": 11891,
+                "input_sha256": "62bdd0c1a5122b5eeb198c7eee3f85762705233cf863d14557ed45e3eed15d7e",
+                "output_sha256": "62bdd0c1a5122b5eeb198c7eee3f85762705233cf863d14557ed45e3eed15d7e",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_client.py",
+                "input_bytes": 65714,
+                "input_sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+                "output_sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_config.py",
+                "input_bytes": 8547,
+                "input_sha256": "a4fa7653ec2271f70ab05f8a6111352d876dddee84446788a1767c1a3a372d67",
+                "output_sha256": "a4fa7653ec2271f70ab05f8a6111352d876dddee84446788a1767c1a3a372d67",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_content.py",
+                "input_bytes": 8161,
+                "input_sha256": "2c61b3ac94d1dcebcde0c6f519554d2d7917247fbaa0a97002db4ef69e70ff28",
+                "output_sha256": "2c61b3ac94d1dcebcde0c6f519554d2d7917247fbaa0a97002db4ef69e70ff28",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_decoders.py",
+                "input_bytes": 12041,
+                "input_sha256": "a74757f08d0d1077b1b37506a784ac66eb62321b17aeb5a5ebe1a7a956f488a3",
+                "output_sha256": "a74757f08d0d1077b1b37506a784ac66eb62321b17aeb5a5ebe1a7a956f488a3",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_exceptions.py",
+                "input_bytes": 8527,
+                "input_sha256": "6f15bb7f1ce054c01d3536f04f4567ab4e202435b5fe023f1858903ee3328cbd",
+                "output_sha256": "6f15bb7f1ce054c01d3536f04f4567ab4e202435b5fe023f1858903ee3328cbd",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": false
+              },
+              {
+                "path": "httpx/_main.py",
+                "input_bytes": 15626,
+                "input_sha256": "0a0f4631a6e24d3fecc1a0df5202118ad4b0c4b44c4b05033a6ecb7521aa940e",
+                "output_sha256": "14055310872be9ab3bbca21d106af4e8cb7b92ce813fe6b58cd44f32e88630e1",
+                "changed": true,
+                "diagnostic_count": 0,
+                "reference_equal": false
+              },
+              {
+                "path": "httpx/_models.py",
+                "input_bytes": 44700,
+                "input_sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+                "output_sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_multipart.py",
+                "input_bytes": 9843,
+                "input_sha256": "28e1c465997aa28860f663da2b2caedf8e6aab5ac92e0df94d41b7600cd70776",
+                "output_sha256": "28e1c465997aa28860f663da2b2caedf8e6aab5ac92e0df94d41b7600cd70776",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_status_codes.py",
+                "input_bytes": 5639,
+                "input_sha256": "0d89fedae7c180c797cb9b3cc77fd307bc2302e00031ec136a43eb9b9ad712c7",
+                "output_sha256": "0d89fedae7c180c797cb9b3cc77fd307bc2302e00031ec136a43eb9b9ad712c7",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_transports/__init__.py",
+                "input_bytes": 275,
+                "input_sha256": "19b52805200ea7bcfe97ef63e5884c851dc3308727e8554b863d3bd8edcd9e7a",
+                "output_sha256": "19b52805200ea7bcfe97ef63e5884c851dc3308727e8554b863d3bd8edcd9e7a",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_transports/asgi.py",
+                "input_bytes": 5501,
+                "input_sha256": "1d17e20d830fb78c101f6805807660e1cfa2dec6e5a3a6cbe464ea7044fec73f",
+                "output_sha256": "1d17e20d830fb78c101f6805807660e1cfa2dec6e5a3a6cbe464ea7044fec73f",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_transports/base.py",
+                "input_bytes": 2523,
+                "input_sha256": "9194bf54c6d58987c5e7bd29a205022756ee973fb26df2f9d4faacf7292d79b5",
+                "output_sha256": "9194bf54c6d58987c5e7bd29a205022756ee973fb26df2f9d4faacf7292d79b5",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_transports/default.py",
+                "input_bytes": 13983,
+                "input_sha256": "03379a454c95c0271c4f2c8d25ec437f49f57457f3cf2769748420bf0ecf2e79",
+                "output_sha256": "03379a454c95c0271c4f2c8d25ec437f49f57457f3cf2769748420bf0ecf2e79",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_transports/mock.py",
+                "input_bytes": 1232,
+                "input_sha256": "3d3a34779ebb4484d7c46ae48ba90deffebbc300317f088c0dcb972626428c4a",
+                "output_sha256": "3d3a34779ebb4484d7c46ae48ba90deffebbc300317f088c0dcb972626428c4a",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_transports/wsgi.py",
+                "input_bytes": 4825,
+                "input_sha256": "35c3d7dd76a9fc4c0215958efce692c9036e227098c7540c35b3bc1807a2ea36",
+                "output_sha256": "35c3d7dd76a9fc4c0215958efce692c9036e227098c7540c35b3bc1807a2ea36",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_types.py",
+                "input_bytes": 2965,
+                "input_sha256": "272878d4642aec039ebfc20e58a0c083bcc26ef1c07ee7e65b983f3e24ed12b6",
+                "output_sha256": "272878d4642aec039ebfc20e58a0c083bcc26ef1c07ee7e65b983f3e24ed12b6",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_urlparse.py",
+                "input_bytes": 18546,
+                "input_sha256": "640987e3b38d7e4c6bae3f8f3d88467a21e36fa0232824be00d58837838bfca6",
+                "output_sha256": "512ebd10fd381df603ff27bf13b921377775f041b84f6dc3438a2b7b66a387a2",
+                "changed": true,
+                "diagnostic_count": 0,
+                "reference_equal": false
+              },
+              {
+                "path": "httpx/_urls.py",
+                "input_bytes": 21550,
+                "input_sha256": "757f7d551d4348e1e9828f40abb3f360ee0529dc6a2a3c32369f20adff1d1cdd",
+                "output_sha256": "757f7d551d4348e1e9828f40abb3f360ee0529dc6a2a3c32369f20adff1d1cdd",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": false
+              },
+              {
+                "path": "httpx/_utils.py",
+                "input_bytes": 8285,
+                "input_sha256": "fd355ea802afc4990a1ddcfb74579be2cd0b66a41781e1645d281f88704aff5a",
+                "output_sha256": "fd355ea802afc4990a1ddcfb74579be2cd0b66a41781e1645d281f88704aff5a",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              }
+            ]
+          },
+          {
+            "wall_ms": 44.062,
+            "user_cpu_ms": 42.666,
+            "system_cpu_ms": 0.633,
+            "total_alloc_bytes": 15730240,
+            "heap_alloc_before_bytes": 37884024,
+            "heap_alloc_after_bytes": 53614264,
+            "heap_inuse_after_bytes": 55058432,
+            "gc_count_delta": 0,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4
+          },
+          {
+            "wall_ms": 44.136,
+            "user_cpu_ms": 42.753,
+            "system_cpu_ms": 0.592,
+            "total_alloc_bytes": 13573744,
+            "heap_alloc_before_bytes": 37399784,
+            "heap_alloc_after_bytes": 50973528,
+            "heap_inuse_after_bytes": 52469760,
+            "gc_count_delta": 0,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4
+          },
+          {
+            "wall_ms": 44.315,
+            "user_cpu_ms": 42.899,
+            "system_cpu_ms": 0.665,
+            "total_alloc_bytes": 13573696,
+            "heap_alloc_before_bytes": 40050536,
+            "heap_alloc_after_bytes": 53624232,
+            "heap_inuse_after_bytes": 55173120,
+            "gc_count_delta": 0,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4
+          },
+          {
+            "wall_ms": 43.811,
+            "user_cpu_ms": 42.358,
+            "system_cpu_ms": 0.679,
+            "total_alloc_bytes": 13573696,
+            "heap_alloc_before_bytes": 43272312,
+            "heap_alloc_after_bytes": 56846008,
+            "heap_inuse_after_bytes": 58433536,
+            "gc_count_delta": 0,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4
+          },
+          {
+            "wall_ms": 44.631,
+            "user_cpu_ms": 42.995,
+            "system_cpu_ms": 0.883,
+            "total_alloc_bytes": 16303680,
+            "heap_alloc_before_bytes": 40064808,
+            "heap_alloc_after_bytes": 56368488,
+            "heap_inuse_after_bytes": 57868288,
+            "gc_count_delta": 0,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4
+          },
+          {
+            "wall_ms": 44.468,
+            "user_cpu_ms": 42.966,
+            "system_cpu_ms": 0.727,
+            "total_alloc_bytes": 13573696,
+            "heap_alloc_before_bytes": 37423888,
+            "heap_alloc_after_bytes": 50997584,
+            "heap_inuse_after_bytes": 52535296,
+            "gc_count_delta": 0,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4
+          }
+        ]
+      },
+      {
+        "workers": 2,
+        "warmups": 2,
+        "samples": [
+          {
+            "wall_ms": 25.418,
+            "user_cpu_ms": 45.479,
+            "system_cpu_ms": 2.147,
+            "total_alloc_bytes": 18541224,
+            "heap_alloc_before_bytes": 40018376,
+            "heap_alloc_after_bytes": 58559600,
+            "heap_inuse_after_bytes": 60039168,
+            "gc_count_delta": 0,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4,
+            "ordered_outcomes": [
+              {
+                "path": "httpx/__init__.py",
+                "input_bytes": 2171,
+                "input_sha256": "0ac6997bac998f4ac783adf6d8058a587193315afdb718047c3e4fdff46bcfad",
+                "output_sha256": "0ac6997bac998f4ac783adf6d8058a587193315afdb718047c3e4fdff46bcfad",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/__version__.py",
+                "input_bytes": 108,
+                "input_sha256": "2e853261e3974e2786cee3ffeb850bd30c5db718eebbf41b3af13b34e83e22a5",
+                "output_sha256": "2e853261e3974e2786cee3ffeb850bd30c5db718eebbf41b3af13b34e83e22a5",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_api.py",
+                "input_bytes": 11743,
+                "input_sha256": "aff660b388c8a5c3c92ea2b975b6d26b2aa8fe254c2856b164277ea0e1f12c4b",
+                "output_sha256": "aff660b388c8a5c3c92ea2b975b6d26b2aa8fe254c2856b164277ea0e1f12c4b",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_auth.py",
+                "input_bytes": 11891,
+                "input_sha256": "62bdd0c1a5122b5eeb198c7eee3f85762705233cf863d14557ed45e3eed15d7e",
+                "output_sha256": "62bdd0c1a5122b5eeb198c7eee3f85762705233cf863d14557ed45e3eed15d7e",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_client.py",
+                "input_bytes": 65714,
+                "input_sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+                "output_sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_config.py",
+                "input_bytes": 8547,
+                "input_sha256": "a4fa7653ec2271f70ab05f8a6111352d876dddee84446788a1767c1a3a372d67",
+                "output_sha256": "a4fa7653ec2271f70ab05f8a6111352d876dddee84446788a1767c1a3a372d67",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_content.py",
+                "input_bytes": 8161,
+                "input_sha256": "2c61b3ac94d1dcebcde0c6f519554d2d7917247fbaa0a97002db4ef69e70ff28",
+                "output_sha256": "2c61b3ac94d1dcebcde0c6f519554d2d7917247fbaa0a97002db4ef69e70ff28",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_decoders.py",
+                "input_bytes": 12041,
+                "input_sha256": "a74757f08d0d1077b1b37506a784ac66eb62321b17aeb5a5ebe1a7a956f488a3",
+                "output_sha256": "a74757f08d0d1077b1b37506a784ac66eb62321b17aeb5a5ebe1a7a956f488a3",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_exceptions.py",
+                "input_bytes": 8527,
+                "input_sha256": "6f15bb7f1ce054c01d3536f04f4567ab4e202435b5fe023f1858903ee3328cbd",
+                "output_sha256": "6f15bb7f1ce054c01d3536f04f4567ab4e202435b5fe023f1858903ee3328cbd",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": false
+              },
+              {
+                "path": "httpx/_main.py",
+                "input_bytes": 15626,
+                "input_sha256": "0a0f4631a6e24d3fecc1a0df5202118ad4b0c4b44c4b05033a6ecb7521aa940e",
+                "output_sha256": "14055310872be9ab3bbca21d106af4e8cb7b92ce813fe6b58cd44f32e88630e1",
+                "changed": true,
+                "diagnostic_count": 0,
+                "reference_equal": false
+              },
+              {
+                "path": "httpx/_models.py",
+                "input_bytes": 44700,
+                "input_sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+                "output_sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_multipart.py",
+                "input_bytes": 9843,
+                "input_sha256": "28e1c465997aa28860f663da2b2caedf8e6aab5ac92e0df94d41b7600cd70776",
+                "output_sha256": "28e1c465997aa28860f663da2b2caedf8e6aab5ac92e0df94d41b7600cd70776",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_status_codes.py",
+                "input_bytes": 5639,
+                "input_sha256": "0d89fedae7c180c797cb9b3cc77fd307bc2302e00031ec136a43eb9b9ad712c7",
+                "output_sha256": "0d89fedae7c180c797cb9b3cc77fd307bc2302e00031ec136a43eb9b9ad712c7",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_transports/__init__.py",
+                "input_bytes": 275,
+                "input_sha256": "19b52805200ea7bcfe97ef63e5884c851dc3308727e8554b863d3bd8edcd9e7a",
+                "output_sha256": "19b52805200ea7bcfe97ef63e5884c851dc3308727e8554b863d3bd8edcd9e7a",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_transports/asgi.py",
+                "input_bytes": 5501,
+                "input_sha256": "1d17e20d830fb78c101f6805807660e1cfa2dec6e5a3a6cbe464ea7044fec73f",
+                "output_sha256": "1d17e20d830fb78c101f6805807660e1cfa2dec6e5a3a6cbe464ea7044fec73f",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_transports/base.py",
+                "input_bytes": 2523,
+                "input_sha256": "9194bf54c6d58987c5e7bd29a205022756ee973fb26df2f9d4faacf7292d79b5",
+                "output_sha256": "9194bf54c6d58987c5e7bd29a205022756ee973fb26df2f9d4faacf7292d79b5",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_transports/default.py",
+                "input_bytes": 13983,
+                "input_sha256": "03379a454c95c0271c4f2c8d25ec437f49f57457f3cf2769748420bf0ecf2e79",
+                "output_sha256": "03379a454c95c0271c4f2c8d25ec437f49f57457f3cf2769748420bf0ecf2e79",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_transports/mock.py",
+                "input_bytes": 1232,
+                "input_sha256": "3d3a34779ebb4484d7c46ae48ba90deffebbc300317f088c0dcb972626428c4a",
+                "output_sha256": "3d3a34779ebb4484d7c46ae48ba90deffebbc300317f088c0dcb972626428c4a",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_transports/wsgi.py",
+                "input_bytes": 4825,
+                "input_sha256": "35c3d7dd76a9fc4c0215958efce692c9036e227098c7540c35b3bc1807a2ea36",
+                "output_sha256": "35c3d7dd76a9fc4c0215958efce692c9036e227098c7540c35b3bc1807a2ea36",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_types.py",
+                "input_bytes": 2965,
+                "input_sha256": "272878d4642aec039ebfc20e58a0c083bcc26ef1c07ee7e65b983f3e24ed12b6",
+                "output_sha256": "272878d4642aec039ebfc20e58a0c083bcc26ef1c07ee7e65b983f3e24ed12b6",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_urlparse.py",
+                "input_bytes": 18546,
+                "input_sha256": "640987e3b38d7e4c6bae3f8f3d88467a21e36fa0232824be00d58837838bfca6",
+                "output_sha256": "512ebd10fd381df603ff27bf13b921377775f041b84f6dc3438a2b7b66a387a2",
+                "changed": true,
+                "diagnostic_count": 0,
+                "reference_equal": false
+              },
+              {
+                "path": "httpx/_urls.py",
+                "input_bytes": 21550,
+                "input_sha256": "757f7d551d4348e1e9828f40abb3f360ee0529dc6a2a3c32369f20adff1d1cdd",
+                "output_sha256": "757f7d551d4348e1e9828f40abb3f360ee0529dc6a2a3c32369f20adff1d1cdd",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": false
+              },
+              {
+                "path": "httpx/_utils.py",
+                "input_bytes": 8285,
+                "input_sha256": "fd355ea802afc4990a1ddcfb74579be2cd0b66a41781e1645d281f88704aff5a",
+                "output_sha256": "fd355ea802afc4990a1ddcfb74579be2cd0b66a41781e1645d281f88704aff5a",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              }
+            ]
+          },
+          {
+            "wall_ms": 25.132,
+            "user_cpu_ms": 44.591,
+            "system_cpu_ms": 2.337,
+            "total_alloc_bytes": 18541224,
+            "heap_alloc_before_bytes": 37470264,
+            "heap_alloc_after_bytes": 56011488,
+            "heap_inuse_after_bytes": 57581568,
+            "gc_count_delta": 0,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4
+          },
+          {
+            "wall_ms": 24.976,
+            "user_cpu_ms": 44.34,
+            "system_cpu_ms": 1.738,
+            "total_alloc_bytes": 21189576,
+            "heap_alloc_before_bytes": 37400168,
+            "heap_alloc_after_bytes": 58589744,
+            "heap_inuse_after_bytes": 60137472,
+            "gc_count_delta": 0,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4
+          },
+          {
+            "wall_ms": 25.08,
+            "user_cpu_ms": 44.64,
+            "system_cpu_ms": 1.6,
+            "total_alloc_bytes": 18544824,
+            "heap_alloc_before_bytes": 40050616,
+            "heap_alloc_after_bytes": 58595440,
+            "heap_inuse_after_bytes": 60334080,
+            "gc_count_delta": 0,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4
+          },
+          {
+            "wall_ms": 24.966,
+            "user_cpu_ms": 44.536,
+            "system_cpu_ms": 2.14,
+            "total_alloc_bytes": 18541864,
+            "heap_alloc_before_bytes": 43273032,
+            "heap_alloc_after_bytes": 61814896,
+            "heap_inuse_after_bytes": 63479808,
+            "gc_count_delta": 0,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4
+          },
+          {
+            "wall_ms": 25.021,
+            "user_cpu_ms": 44.273,
+            "system_cpu_ms": 1.865,
+            "total_alloc_bytes": 23502016,
+            "heap_alloc_before_bytes": 40017464,
+            "heap_alloc_after_bytes": 63519480,
+            "heap_inuse_after_bytes": 65101824,
+            "gc_count_delta": 0,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4
+          },
+          {
+            "wall_ms": 25.406,
+            "user_cpu_ms": 44.895,
+            "system_cpu_ms": 2.451,
+            "total_alloc_bytes": 21190248,
+            "heap_alloc_before_bytes": 37423968,
+            "heap_alloc_after_bytes": 58614216,
+            "heap_inuse_after_bytes": 60219392,
+            "gc_count_delta": 0,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4
+          }
+        ]
+      },
+      {
+        "workers": 4,
+        "warmups": 2,
+        "samples": [
+          {
+            "wall_ms": 19.754,
+            "user_cpu_ms": 61.494,
+            "system_cpu_ms": 7.98,
+            "total_alloc_bytes": 39833248,
+            "heap_alloc_before_bytes": 40022376,
+            "heap_alloc_after_bytes": 79705136,
+            "heap_inuse_after_bytes": 81518592,
+            "gc_count_delta": 1,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4,
+            "ordered_outcomes": [
+              {
+                "path": "httpx/__init__.py",
+                "input_bytes": 2171,
+                "input_sha256": "0ac6997bac998f4ac783adf6d8058a587193315afdb718047c3e4fdff46bcfad",
+                "output_sha256": "0ac6997bac998f4ac783adf6d8058a587193315afdb718047c3e4fdff46bcfad",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/__version__.py",
+                "input_bytes": 108,
+                "input_sha256": "2e853261e3974e2786cee3ffeb850bd30c5db718eebbf41b3af13b34e83e22a5",
+                "output_sha256": "2e853261e3974e2786cee3ffeb850bd30c5db718eebbf41b3af13b34e83e22a5",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_api.py",
+                "input_bytes": 11743,
+                "input_sha256": "aff660b388c8a5c3c92ea2b975b6d26b2aa8fe254c2856b164277ea0e1f12c4b",
+                "output_sha256": "aff660b388c8a5c3c92ea2b975b6d26b2aa8fe254c2856b164277ea0e1f12c4b",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_auth.py",
+                "input_bytes": 11891,
+                "input_sha256": "62bdd0c1a5122b5eeb198c7eee3f85762705233cf863d14557ed45e3eed15d7e",
+                "output_sha256": "62bdd0c1a5122b5eeb198c7eee3f85762705233cf863d14557ed45e3eed15d7e",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_client.py",
+                "input_bytes": 65714,
+                "input_sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+                "output_sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_config.py",
+                "input_bytes": 8547,
+                "input_sha256": "a4fa7653ec2271f70ab05f8a6111352d876dddee84446788a1767c1a3a372d67",
+                "output_sha256": "a4fa7653ec2271f70ab05f8a6111352d876dddee84446788a1767c1a3a372d67",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_content.py",
+                "input_bytes": 8161,
+                "input_sha256": "2c61b3ac94d1dcebcde0c6f519554d2d7917247fbaa0a97002db4ef69e70ff28",
+                "output_sha256": "2c61b3ac94d1dcebcde0c6f519554d2d7917247fbaa0a97002db4ef69e70ff28",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_decoders.py",
+                "input_bytes": 12041,
+                "input_sha256": "a74757f08d0d1077b1b37506a784ac66eb62321b17aeb5a5ebe1a7a956f488a3",
+                "output_sha256": "a74757f08d0d1077b1b37506a784ac66eb62321b17aeb5a5ebe1a7a956f488a3",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_exceptions.py",
+                "input_bytes": 8527,
+                "input_sha256": "6f15bb7f1ce054c01d3536f04f4567ab4e202435b5fe023f1858903ee3328cbd",
+                "output_sha256": "6f15bb7f1ce054c01d3536f04f4567ab4e202435b5fe023f1858903ee3328cbd",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": false
+              },
+              {
+                "path": "httpx/_main.py",
+                "input_bytes": 15626,
+                "input_sha256": "0a0f4631a6e24d3fecc1a0df5202118ad4b0c4b44c4b05033a6ecb7521aa940e",
+                "output_sha256": "14055310872be9ab3bbca21d106af4e8cb7b92ce813fe6b58cd44f32e88630e1",
+                "changed": true,
+                "diagnostic_count": 0,
+                "reference_equal": false
+              },
+              {
+                "path": "httpx/_models.py",
+                "input_bytes": 44700,
+                "input_sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+                "output_sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_multipart.py",
+                "input_bytes": 9843,
+                "input_sha256": "28e1c465997aa28860f663da2b2caedf8e6aab5ac92e0df94d41b7600cd70776",
+                "output_sha256": "28e1c465997aa28860f663da2b2caedf8e6aab5ac92e0df94d41b7600cd70776",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_status_codes.py",
+                "input_bytes": 5639,
+                "input_sha256": "0d89fedae7c180c797cb9b3cc77fd307bc2302e00031ec136a43eb9b9ad712c7",
+                "output_sha256": "0d89fedae7c180c797cb9b3cc77fd307bc2302e00031ec136a43eb9b9ad712c7",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_transports/__init__.py",
+                "input_bytes": 275,
+                "input_sha256": "19b52805200ea7bcfe97ef63e5884c851dc3308727e8554b863d3bd8edcd9e7a",
+                "output_sha256": "19b52805200ea7bcfe97ef63e5884c851dc3308727e8554b863d3bd8edcd9e7a",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_transports/asgi.py",
+                "input_bytes": 5501,
+                "input_sha256": "1d17e20d830fb78c101f6805807660e1cfa2dec6e5a3a6cbe464ea7044fec73f",
+                "output_sha256": "1d17e20d830fb78c101f6805807660e1cfa2dec6e5a3a6cbe464ea7044fec73f",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_transports/base.py",
+                "input_bytes": 2523,
+                "input_sha256": "9194bf54c6d58987c5e7bd29a205022756ee973fb26df2f9d4faacf7292d79b5",
+                "output_sha256": "9194bf54c6d58987c5e7bd29a205022756ee973fb26df2f9d4faacf7292d79b5",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_transports/default.py",
+                "input_bytes": 13983,
+                "input_sha256": "03379a454c95c0271c4f2c8d25ec437f49f57457f3cf2769748420bf0ecf2e79",
+                "output_sha256": "03379a454c95c0271c4f2c8d25ec437f49f57457f3cf2769748420bf0ecf2e79",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_transports/mock.py",
+                "input_bytes": 1232,
+                "input_sha256": "3d3a34779ebb4484d7c46ae48ba90deffebbc300317f088c0dcb972626428c4a",
+                "output_sha256": "3d3a34779ebb4484d7c46ae48ba90deffebbc300317f088c0dcb972626428c4a",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_transports/wsgi.py",
+                "input_bytes": 4825,
+                "input_sha256": "35c3d7dd76a9fc4c0215958efce692c9036e227098c7540c35b3bc1807a2ea36",
+                "output_sha256": "35c3d7dd76a9fc4c0215958efce692c9036e227098c7540c35b3bc1807a2ea36",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_types.py",
+                "input_bytes": 2965,
+                "input_sha256": "272878d4642aec039ebfc20e58a0c083bcc26ef1c07ee7e65b983f3e24ed12b6",
+                "output_sha256": "272878d4642aec039ebfc20e58a0c083bcc26ef1c07ee7e65b983f3e24ed12b6",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_urlparse.py",
+                "input_bytes": 18546,
+                "input_sha256": "640987e3b38d7e4c6bae3f8f3d88467a21e36fa0232824be00d58837838bfca6",
+                "output_sha256": "512ebd10fd381df603ff27bf13b921377775f041b84f6dc3438a2b7b66a387a2",
+                "changed": true,
+                "diagnostic_count": 0,
+                "reference_equal": false
+              },
+              {
+                "path": "httpx/_urls.py",
+                "input_bytes": 21550,
+                "input_sha256": "757f7d551d4348e1e9828f40abb3f360ee0529dc6a2a3c32369f20adff1d1cdd",
+                "output_sha256": "757f7d551d4348e1e9828f40abb3f360ee0529dc6a2a3c32369f20adff1d1cdd",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": false
+              },
+              {
+                "path": "httpx/_utils.py",
+                "input_bytes": 8285,
+                "input_sha256": "fd355ea802afc4990a1ddcfb74579be2cd0b66a41781e1645d281f88704aff5a",
+                "output_sha256": "fd355ea802afc4990a1ddcfb74579be2cd0b66a41781e1645d281f88704aff5a",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              }
+            ]
+          },
+          {
+            "wall_ms": 18.708,
+            "user_cpu_ms": 57.963,
+            "system_cpu_ms": 8.38,
+            "total_alloc_bytes": 49336600,
+            "heap_alloc_before_bytes": 37470472,
+            "heap_alloc_after_bytes": 86699256,
+            "heap_inuse_after_bytes": 88539136,
+            "gc_count_delta": 1,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4
+          },
+          {
+            "wall_ms": 19.281,
+            "user_cpu_ms": 60.56,
+            "system_cpu_ms": 10.526,
+            "total_alloc_bytes": 54862384,
+            "heap_alloc_before_bytes": 40040632,
+            "heap_alloc_after_bytes": 94810432,
+            "heap_inuse_after_bytes": 96706560,
+            "gc_count_delta": 1,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4
+          },
+          {
+            "wall_ms": 19.058,
+            "user_cpu_ms": 59.989,
+            "system_cpu_ms": 8.76,
+            "total_alloc_bytes": 44515760,
+            "heap_alloc_before_bytes": 40050712,
+            "heap_alloc_after_bytes": 84474080,
+            "heap_inuse_after_bytes": 86286336,
+            "gc_count_delta": 1,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4
+          },
+          {
+            "wall_ms": 17.833,
+            "user_cpu_ms": 60.195,
+            "system_cpu_ms": 5.462,
+            "total_alloc_bytes": 30463008,
+            "heap_alloc_before_bytes": 43274392,
+            "heap_alloc_after_bytes": 72976288,
+            "heap_inuse_after_bytes": 75145216,
+            "gc_count_delta": 1,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4
+          },
+          {
+            "wall_ms": 18.648,
+            "user_cpu_ms": 58.234,
+            "system_cpu_ms": 6.898,
+            "total_alloc_bytes": 44536592,
+            "heap_alloc_before_bytes": 40018504,
+            "heap_alloc_after_bytes": 84443208,
+            "heap_inuse_after_bytes": 86319104,
+            "gc_count_delta": 1,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4
+          },
+          {
+            "wall_ms": 17.929,
+            "user_cpu_ms": 60.243,
+            "system_cpu_ms": 5.979,
+            "total_alloc_bytes": 35849392,
+            "heap_alloc_before_bytes": 42794744,
+            "heap_alloc_after_bytes": 77915424,
+            "heap_inuse_after_bytes": 79970304,
+            "gc_count_delta": 1,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4
+          }
+        ]
+      },
+      {
+        "workers": 8,
+        "warmups": 2,
+        "samples": [
+          {
+            "wall_ms": 20.753,
+            "user_cpu_ms": 77.056,
+            "system_cpu_ms": 21.251,
+            "total_alloc_bytes": 95247104,
+            "heap_alloc_before_bytes": 40109976,
+            "heap_alloc_after_bytes": 135346056,
+            "heap_inuse_after_bytes": 137551872,
+            "gc_count_delta": 1,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4,
+            "ordered_outcomes": [
+              {
+                "path": "httpx/__init__.py",
+                "input_bytes": 2171,
+                "input_sha256": "0ac6997bac998f4ac783adf6d8058a587193315afdb718047c3e4fdff46bcfad",
+                "output_sha256": "0ac6997bac998f4ac783adf6d8058a587193315afdb718047c3e4fdff46bcfad",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/__version__.py",
+                "input_bytes": 108,
+                "input_sha256": "2e853261e3974e2786cee3ffeb850bd30c5db718eebbf41b3af13b34e83e22a5",
+                "output_sha256": "2e853261e3974e2786cee3ffeb850bd30c5db718eebbf41b3af13b34e83e22a5",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_api.py",
+                "input_bytes": 11743,
+                "input_sha256": "aff660b388c8a5c3c92ea2b975b6d26b2aa8fe254c2856b164277ea0e1f12c4b",
+                "output_sha256": "aff660b388c8a5c3c92ea2b975b6d26b2aa8fe254c2856b164277ea0e1f12c4b",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_auth.py",
+                "input_bytes": 11891,
+                "input_sha256": "62bdd0c1a5122b5eeb198c7eee3f85762705233cf863d14557ed45e3eed15d7e",
+                "output_sha256": "62bdd0c1a5122b5eeb198c7eee3f85762705233cf863d14557ed45e3eed15d7e",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_client.py",
+                "input_bytes": 65714,
+                "input_sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+                "output_sha256": "c43f941baefe58c91e96d00039e1868fe719d91453026d7db1647194563bff8d",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_config.py",
+                "input_bytes": 8547,
+                "input_sha256": "a4fa7653ec2271f70ab05f8a6111352d876dddee84446788a1767c1a3a372d67",
+                "output_sha256": "a4fa7653ec2271f70ab05f8a6111352d876dddee84446788a1767c1a3a372d67",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_content.py",
+                "input_bytes": 8161,
+                "input_sha256": "2c61b3ac94d1dcebcde0c6f519554d2d7917247fbaa0a97002db4ef69e70ff28",
+                "output_sha256": "2c61b3ac94d1dcebcde0c6f519554d2d7917247fbaa0a97002db4ef69e70ff28",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_decoders.py",
+                "input_bytes": 12041,
+                "input_sha256": "a74757f08d0d1077b1b37506a784ac66eb62321b17aeb5a5ebe1a7a956f488a3",
+                "output_sha256": "a74757f08d0d1077b1b37506a784ac66eb62321b17aeb5a5ebe1a7a956f488a3",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_exceptions.py",
+                "input_bytes": 8527,
+                "input_sha256": "6f15bb7f1ce054c01d3536f04f4567ab4e202435b5fe023f1858903ee3328cbd",
+                "output_sha256": "6f15bb7f1ce054c01d3536f04f4567ab4e202435b5fe023f1858903ee3328cbd",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": false
+              },
+              {
+                "path": "httpx/_main.py",
+                "input_bytes": 15626,
+                "input_sha256": "0a0f4631a6e24d3fecc1a0df5202118ad4b0c4b44c4b05033a6ecb7521aa940e",
+                "output_sha256": "14055310872be9ab3bbca21d106af4e8cb7b92ce813fe6b58cd44f32e88630e1",
+                "changed": true,
+                "diagnostic_count": 0,
+                "reference_equal": false
+              },
+              {
+                "path": "httpx/_models.py",
+                "input_bytes": 44700,
+                "input_sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+                "output_sha256": "e3ffc6bb2bf580bc6e6428708a6f247d036220e709f5a72b785392babbd97e6b",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_multipart.py",
+                "input_bytes": 9843,
+                "input_sha256": "28e1c465997aa28860f663da2b2caedf8e6aab5ac92e0df94d41b7600cd70776",
+                "output_sha256": "28e1c465997aa28860f663da2b2caedf8e6aab5ac92e0df94d41b7600cd70776",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_status_codes.py",
+                "input_bytes": 5639,
+                "input_sha256": "0d89fedae7c180c797cb9b3cc77fd307bc2302e00031ec136a43eb9b9ad712c7",
+                "output_sha256": "0d89fedae7c180c797cb9b3cc77fd307bc2302e00031ec136a43eb9b9ad712c7",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_transports/__init__.py",
+                "input_bytes": 275,
+                "input_sha256": "19b52805200ea7bcfe97ef63e5884c851dc3308727e8554b863d3bd8edcd9e7a",
+                "output_sha256": "19b52805200ea7bcfe97ef63e5884c851dc3308727e8554b863d3bd8edcd9e7a",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_transports/asgi.py",
+                "input_bytes": 5501,
+                "input_sha256": "1d17e20d830fb78c101f6805807660e1cfa2dec6e5a3a6cbe464ea7044fec73f",
+                "output_sha256": "1d17e20d830fb78c101f6805807660e1cfa2dec6e5a3a6cbe464ea7044fec73f",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_transports/base.py",
+                "input_bytes": 2523,
+                "input_sha256": "9194bf54c6d58987c5e7bd29a205022756ee973fb26df2f9d4faacf7292d79b5",
+                "output_sha256": "9194bf54c6d58987c5e7bd29a205022756ee973fb26df2f9d4faacf7292d79b5",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_transports/default.py",
+                "input_bytes": 13983,
+                "input_sha256": "03379a454c95c0271c4f2c8d25ec437f49f57457f3cf2769748420bf0ecf2e79",
+                "output_sha256": "03379a454c95c0271c4f2c8d25ec437f49f57457f3cf2769748420bf0ecf2e79",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_transports/mock.py",
+                "input_bytes": 1232,
+                "input_sha256": "3d3a34779ebb4484d7c46ae48ba90deffebbc300317f088c0dcb972626428c4a",
+                "output_sha256": "3d3a34779ebb4484d7c46ae48ba90deffebbc300317f088c0dcb972626428c4a",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_transports/wsgi.py",
+                "input_bytes": 4825,
+                "input_sha256": "35c3d7dd76a9fc4c0215958efce692c9036e227098c7540c35b3bc1807a2ea36",
+                "output_sha256": "35c3d7dd76a9fc4c0215958efce692c9036e227098c7540c35b3bc1807a2ea36",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_types.py",
+                "input_bytes": 2965,
+                "input_sha256": "272878d4642aec039ebfc20e58a0c083bcc26ef1c07ee7e65b983f3e24ed12b6",
+                "output_sha256": "272878d4642aec039ebfc20e58a0c083bcc26ef1c07ee7e65b983f3e24ed12b6",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              },
+              {
+                "path": "httpx/_urlparse.py",
+                "input_bytes": 18546,
+                "input_sha256": "640987e3b38d7e4c6bae3f8f3d88467a21e36fa0232824be00d58837838bfca6",
+                "output_sha256": "512ebd10fd381df603ff27bf13b921377775f041b84f6dc3438a2b7b66a387a2",
+                "changed": true,
+                "diagnostic_count": 0,
+                "reference_equal": false
+              },
+              {
+                "path": "httpx/_urls.py",
+                "input_bytes": 21550,
+                "input_sha256": "757f7d551d4348e1e9828f40abb3f360ee0529dc6a2a3c32369f20adff1d1cdd",
+                "output_sha256": "757f7d551d4348e1e9828f40abb3f360ee0529dc6a2a3c32369f20adff1d1cdd",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": false
+              },
+              {
+                "path": "httpx/_utils.py",
+                "input_bytes": 8285,
+                "input_sha256": "fd355ea802afc4990a1ddcfb74579be2cd0b66a41781e1645d281f88704aff5a",
+                "output_sha256": "fd355ea802afc4990a1ddcfb74579be2cd0b66a41781e1645d281f88704aff5a",
+                "changed": false,
+                "diagnostic_count": 0,
+                "reference_equal": true
+              }
+            ]
+          },
+          {
+            "wall_ms": 20.831,
+            "user_cpu_ms": 75.411,
+            "system_cpu_ms": 22.032,
+            "total_alloc_bytes": 92112120,
+            "heap_alloc_before_bytes": 40611304,
+            "heap_alloc_after_bytes": 132712960,
+            "heap_inuse_after_bytes": 134938624,
+            "gc_count_delta": 1,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4
+          },
+          {
+            "wall_ms": 19.735,
+            "user_cpu_ms": 76.173,
+            "system_cpu_ms": 20.282,
+            "total_alloc_bytes": 81216360,
+            "heap_alloc_before_bytes": 42772728,
+            "heap_alloc_after_bytes": 123977616,
+            "heap_inuse_after_bytes": 126173184,
+            "gc_count_delta": 1,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4
+          },
+          {
+            "wall_ms": 23.709,
+            "user_cpu_ms": 83.672,
+            "system_cpu_ms": 24.257,
+            "total_alloc_bytes": 92123880,
+            "heap_alloc_before_bytes": 40048536,
+            "heap_alloc_after_bytes": 132161712,
+            "heap_inuse_after_bytes": 134684672,
+            "gc_count_delta": 1,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4
+          },
+          {
+            "wall_ms": 23.3,
+            "user_cpu_ms": 72.806,
+            "system_cpu_ms": 20.674,
+            "total_alloc_bytes": 91035704,
+            "heap_alloc_before_bytes": 43275816,
+            "heap_alloc_after_bytes": 134309360,
+            "heap_inuse_after_bytes": 136175616,
+            "gc_count_delta": 1,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4
+          },
+          {
+            "wall_ms": 22.367,
+            "user_cpu_ms": 79.629,
+            "system_cpu_ms": 20.535,
+            "total_alloc_bytes": 93093096,
+            "heap_alloc_before_bytes": 43282056,
+            "heap_alloc_after_bytes": 136364656,
+            "heap_inuse_after_bytes": 138510336,
+            "gc_count_delta": 1,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4
+          },
+          {
+            "wall_ms": 19.713,
+            "user_cpu_ms": 74.062,
+            "system_cpu_ms": 19.394,
+            "total_alloc_bytes": 78553912,
+            "heap_alloc_before_bytes": 43292368,
+            "heap_alloc_after_bytes": 121844944,
+            "heap_inuse_after_bytes": 124133376,
+            "gc_count_delta": 1,
+            "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+            "matches_sequential": true,
+            "reference_exact_output_files": 19,
+            "reference_mismatched_files": 4
+          }
+        ]
+      }
+    ]
+  },
+  "separate_process_worker_rss": {
+    "1": {
+      "runs": [
+        {
+          "peak_rss_bytes": 48119808,
+          "time_wrapper_wall_seconds": 0.1075106660136953,
+          "time_wrapper_user_seconds": 0.109454,
+          "time_wrapper_system_seconds": 0.010831,
+          "format_wall_ms": 43.829,
+          "format_user_cpu_ms": 45.673,
+          "format_system_cpu_ms": 1.804,
+          "format_total_alloc_bytes": 20560064,
+          "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+          "reference_exact_output_files": 19,
+          "reference_mismatched_files": 4
+        },
+        {
+          "peak_rss_bytes": 48054272,
+          "time_wrapper_wall_seconds": 0.10547262500040233,
+          "time_wrapper_user_seconds": 0.11011299999999999,
+          "time_wrapper_system_seconds": 0.010671,
+          "format_wall_ms": 44.686,
+          "format_user_cpu_ms": 46.57,
+          "format_system_cpu_ms": 2.137,
+          "format_total_alloc_bytes": 20560064,
+          "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+          "reference_exact_output_files": 19,
+          "reference_mismatched_files": 4
+        },
+        {
+          "peak_rss_bytes": 48431104,
+          "time_wrapper_wall_seconds": 0.10641558293718845,
+          "time_wrapper_user_seconds": 0.111609,
+          "time_wrapper_system_seconds": 0.010333,
+          "format_wall_ms": 45.545,
+          "format_user_cpu_ms": 45.773,
+          "format_system_cpu_ms": 1.599,
+          "format_total_alloc_bytes": 20560064,
+          "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+          "reference_exact_output_files": 19,
+          "reference_mismatched_files": 4
+        },
+        {
+          "peak_rss_bytes": 42352640,
+          "time_wrapper_wall_seconds": 0.10430133389309049,
+          "time_wrapper_user_seconds": 0.10825,
+          "time_wrapper_system_seconds": 0.009308,
+          "format_wall_ms": 44.456,
+          "format_user_cpu_ms": 45.667,
+          "format_system_cpu_ms": 1.517,
+          "format_total_alloc_bytes": 20560112,
+          "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+          "reference_exact_output_files": 19,
+          "reference_mismatched_files": 4
+        },
+        {
+          "peak_rss_bytes": 47923200,
+          "time_wrapper_wall_seconds": 0.10531566699501127,
+          "time_wrapper_user_seconds": 0.10982499999999999,
+          "time_wrapper_system_seconds": 0.010485,
+          "format_wall_ms": 44.426,
+          "format_user_cpu_ms": 46.246,
+          "format_system_cpu_ms": 2.027,
+          "format_total_alloc_bytes": 20560176,
+          "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+          "reference_exact_output_files": 19,
+          "reference_mismatched_files": 4
+        }
+      ],
+      "median_peak_rss_bytes": 48054272,
+      "median_format_wall_ms": 44.456,
+      "median_format_cpu_ms": 47.477000000000004,
+      "median_format_total_alloc_bytes": 20560064
+    },
+    "2": {
+      "runs": [
+        {
+          "peak_rss_bytes": 59359232,
+          "time_wrapper_wall_seconds": 0.06790579203516245,
+          "time_wrapper_user_seconds": 0.11859499999999999,
+          "time_wrapper_system_seconds": 0.013302999999999999,
+          "format_wall_ms": 25.621,
+          "format_user_cpu_ms": 49.771,
+          "format_system_cpu_ms": 3.01,
+          "format_total_alloc_bytes": 30409344,
+          "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+          "reference_exact_output_files": 19,
+          "reference_mismatched_files": 4
+        },
+        {
+          "peak_rss_bytes": 53166080,
+          "time_wrapper_wall_seconds": 0.06674462498631328,
+          "time_wrapper_user_seconds": 0.118642,
+          "time_wrapper_system_seconds": 0.011963999999999999,
+          "format_wall_ms": 25.091,
+          "format_user_cpu_ms": 49.42,
+          "format_system_cpu_ms": 2.392,
+          "format_total_alloc_bytes": 25522744,
+          "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+          "reference_exact_output_files": 19,
+          "reference_mismatched_files": 4
+        },
+        {
+          "peak_rss_bytes": 61865984,
+          "time_wrapper_wall_seconds": 0.06814145890530199,
+          "time_wrapper_user_seconds": 0.12303399999999999,
+          "time_wrapper_system_seconds": 0.014374999999999999,
+          "format_wall_ms": 25.339,
+          "format_user_cpu_ms": 49.465,
+          "format_system_cpu_ms": 2.937,
+          "format_total_alloc_bytes": 34009248,
+          "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+          "reference_exact_output_files": 19,
+          "reference_mismatched_files": 4
+        },
+        {
+          "peak_rss_bytes": 55623680,
+          "time_wrapper_wall_seconds": 0.06692266697064042,
+          "time_wrapper_user_seconds": 0.119278,
+          "time_wrapper_system_seconds": 0.012924,
+          "format_wall_ms": 25.173,
+          "format_user_cpu_ms": 49.663,
+          "format_system_cpu_ms": 3.351,
+          "format_total_alloc_bytes": 34005472,
+          "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+          "reference_exact_output_files": 19,
+          "reference_mismatched_files": 4
+        },
+        {
+          "peak_rss_bytes": 53755904,
+          "time_wrapper_wall_seconds": 0.06554583297111094,
+          "time_wrapper_user_seconds": 0.11583199999999999,
+          "time_wrapper_system_seconds": 0.012317,
+          "format_wall_ms": 24.985,
+          "format_user_cpu_ms": 49.203,
+          "format_system_cpu_ms": 2.378,
+          "format_total_alloc_bytes": 25530808,
+          "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+          "reference_exact_output_files": 19,
+          "reference_mismatched_files": 4
+        }
+      ],
+      "median_peak_rss_bytes": 55623680,
+      "median_format_wall_ms": 25.173,
+      "median_format_cpu_ms": 52.402,
+      "median_format_total_alloc_bytes": 30409344
+    },
+    "4": {
+      "runs": [
+        {
+          "peak_rss_bytes": 85950464,
+          "time_wrapper_wall_seconds": 0.05223058396950364,
+          "time_wrapper_user_seconds": 0.15059999999999998,
+          "time_wrapper_system_seconds": 0.023358999999999998,
+          "format_wall_ms": 17.144,
+          "format_user_cpu_ms": 63.272,
+          "format_system_cpu_ms": 6.252,
+          "format_total_alloc_bytes": 33599488,
+          "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+          "reference_exact_output_files": 19,
+          "reference_mismatched_files": 4
+        },
+        {
+          "peak_rss_bytes": 95961088,
+          "time_wrapper_wall_seconds": 0.055913666961714625,
+          "time_wrapper_user_seconds": 0.155684,
+          "time_wrapper_system_seconds": 0.028127,
+          "format_wall_ms": 18.066,
+          "format_user_cpu_ms": 61.558,
+          "format_system_cpu_ms": 8.276,
+          "format_total_alloc_bytes": 36932824,
+          "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+          "reference_exact_output_files": 19,
+          "reference_mismatched_files": 4
+        },
+        {
+          "peak_rss_bytes": 84770816,
+          "time_wrapper_wall_seconds": 0.05284162505995482,
+          "time_wrapper_user_seconds": 0.145487,
+          "time_wrapper_system_seconds": 0.026841999999999998,
+          "format_wall_ms": 17.472,
+          "format_user_cpu_ms": 59.976,
+          "format_system_cpu_ms": 8.348,
+          "format_total_alloc_bytes": 48913752,
+          "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+          "reference_exact_output_files": 19,
+          "reference_mismatched_files": 4
+        },
+        {
+          "peak_rss_bytes": 92536832,
+          "time_wrapper_wall_seconds": 0.053889708942733705,
+          "time_wrapper_user_seconds": 0.148087,
+          "time_wrapper_system_seconds": 0.025214,
+          "format_wall_ms": 17.462,
+          "format_user_cpu_ms": 58.84,
+          "format_system_cpu_ms": 6.975,
+          "format_total_alloc_bytes": 43950736,
+          "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+          "reference_exact_output_files": 19,
+          "reference_mismatched_files": 4
+        },
+        {
+          "peak_rss_bytes": 91799552,
+          "time_wrapper_wall_seconds": 0.056665000040084124,
+          "time_wrapper_user_seconds": 0.155692,
+          "time_wrapper_system_seconds": 0.029037,
+          "format_wall_ms": 18.382,
+          "format_user_cpu_ms": 60.696,
+          "format_system_cpu_ms": 9.372,
+          "format_total_alloc_bytes": 54290704,
+          "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+          "reference_exact_output_files": 19,
+          "reference_mismatched_files": 4
+        }
+      ],
+      "median_peak_rss_bytes": 91799552,
+      "median_format_wall_ms": 17.472,
+      "median_format_cpu_ms": 69.524,
+      "median_format_total_alloc_bytes": 43950736
+    },
+    "8": {
+      "runs": [
+        {
+          "peak_rss_bytes": 134709248,
+          "time_wrapper_wall_seconds": 0.0591819160617888,
+          "time_wrapper_user_seconds": 0.184434,
+          "time_wrapper_system_seconds": 0.056785999999999996,
+          "format_wall_ms": 19.528,
+          "format_user_cpu_ms": 72.461,
+          "format_system_cpu_ms": 22.288,
+          "format_total_alloc_bytes": 86679472,
+          "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+          "reference_exact_output_files": 19,
+          "reference_mismatched_files": 4
+        },
+        {
+          "peak_rss_bytes": 140804096,
+          "time_wrapper_wall_seconds": 0.060222416068427265,
+          "time_wrapper_user_seconds": 0.184412,
+          "time_wrapper_system_seconds": 0.056844,
+          "format_wall_ms": 21.119,
+          "format_user_cpu_ms": 73.634,
+          "format_system_cpu_ms": 23.173,
+          "format_total_alloc_bytes": 86756528,
+          "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+          "reference_exact_output_files": 19,
+          "reference_mismatched_files": 4
+        },
+        {
+          "peak_rss_bytes": 136134656,
+          "time_wrapper_wall_seconds": 0.05843212502077222,
+          "time_wrapper_user_seconds": 0.18382199999999999,
+          "time_wrapper_system_seconds": 0.053578999999999995,
+          "format_wall_ms": 19.306,
+          "format_user_cpu_ms": 70.329,
+          "format_system_cpu_ms": 22.104,
+          "format_total_alloc_bytes": 86684128,
+          "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+          "reference_exact_output_files": 19,
+          "reference_mismatched_files": 4
+        },
+        {
+          "peak_rss_bytes": 132317184,
+          "time_wrapper_wall_seconds": 0.05827016697730869,
+          "time_wrapper_user_seconds": 0.1667,
+          "time_wrapper_system_seconds": 0.05232,
+          "format_wall_ms": 21.75,
+          "format_user_cpu_ms": 70.17,
+          "format_system_cpu_ms": 23.617,
+          "format_total_alloc_bytes": 93471208,
+          "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+          "reference_exact_output_files": 19,
+          "reference_mismatched_files": 4
+        },
+        {
+          "peak_rss_bytes": 136151040,
+          "time_wrapper_wall_seconds": 0.05971670802682638,
+          "time_wrapper_user_seconds": 0.17249699999999998,
+          "time_wrapper_system_seconds": 0.05458,
+          "format_wall_ms": 19.999,
+          "format_user_cpu_ms": 74.657,
+          "format_system_cpu_ms": 24.374,
+          "format_total_alloc_bytes": 93677544,
+          "ordered_outcome_sha256": "0e69b4ba70459e4aeefa3661b31104c58ce533444f3744cd58e4cfca7ffe1716",
+          "reference_exact_output_files": 19,
+          "reference_mismatched_files": 4
+        }
+      ],
+      "median_peak_rss_bytes": 136134656,
+      "median_format_wall_ms": 19.999,
+      "median_format_cpu_ms": 94.749,
+      "median_format_total_alloc_bytes": 86756528
+    }
+  },
+  "report_only_cli": {
+    "full_input_set": {
+      "file_count": 23,
+      "prettiest": {
+        "runs": [
+          {
+            "exit_code": 1,
+            "wall_seconds": 0.06176441698335111,
+            "user_seconds": 0.058406,
+            "system_seconds": 0.0071979999999999995,
+            "peak_rss_bytes": 33472512,
+            "stdout": "",
+            "stderr": "\"httpx/_main.py\" needs formatting\n\"httpx/_urlparse.py\" needs formatting\n"
+          },
+          {
+            "exit_code": 1,
+            "wall_seconds": 0.05907950003165752,
+            "user_seconds": 0.057293,
+            "system_seconds": 0.007843,
+            "peak_rss_bytes": 38141952,
+            "stdout": "",
+            "stderr": "\"httpx/_main.py\" needs formatting\n\"httpx/_urlparse.py\" needs formatting\n"
+          },
+          {
+            "exit_code": 1,
+            "wall_seconds": 0.05951200006529689,
+            "user_seconds": 0.05828,
+            "system_seconds": 0.007873999999999999,
+            "peak_rss_bytes": 38617088,
+            "stdout": "",
+            "stderr": "\"httpx/_main.py\" needs formatting\n\"httpx/_urlparse.py\" needs formatting\n"
+          },
+          {
+            "exit_code": 1,
+            "wall_seconds": 0.060137499938718975,
+            "user_seconds": 0.058499999999999996,
+            "system_seconds": 0.007561999999999999,
+            "peak_rss_bytes": 38780928,
+            "stdout": "",
+            "stderr": "\"httpx/_main.py\" needs formatting\n\"httpx/_urlparse.py\" needs formatting\n"
+          },
+          {
+            "exit_code": 1,
+            "wall_seconds": 0.05983358307275921,
+            "user_seconds": 0.057044,
+            "system_seconds": 0.007377,
+            "peak_rss_bytes": 34340864,
+            "stdout": "",
+            "stderr": "\"httpx/_main.py\" needs formatting\n\"httpx/_urlparse.py\" needs formatting\n"
+          }
+        ],
+        "median_wall_seconds": 0.05983358307275921,
+        "median_user_seconds": 0.05828,
+        "median_system_seconds": 0.007561999999999999,
+        "median_peak_rss_bytes": 38141952,
+        "exit_codes": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "ruff": {
+        "1": {
+          "runs": [
+            {
+              "exit_code": 1,
+              "wall_seconds": 0.014358291984535754,
+              "user_seconds": 0.00792,
+              "system_seconds": 0.0034709999999999997,
+              "peak_rss_bytes": 19496960,
+              "stdout": "httpx/_exceptions.py:334:19: unformatted: File would be reformatted\nhttpx/_urls.py:382:25: unformatted: File would be reformatted\n2 files would be reformatted, 21 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 1,
+              "wall_seconds": 0.013034375035203993,
+              "user_seconds": 0.007679999999999999,
+              "system_seconds": 0.00273,
+              "peak_rss_bytes": 19464192,
+              "stdout": "httpx/_exceptions.py:334:19: unformatted: File would be reformatted\nhttpx/_urls.py:382:25: unformatted: File would be reformatted\n2 files would be reformatted, 21 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 1,
+              "wall_seconds": 0.014466332970187068,
+              "user_seconds": 0.008136,
+              "system_seconds": 0.0030239999999999998,
+              "peak_rss_bytes": 19447808,
+              "stdout": "httpx/_exceptions.py:334:19: unformatted: File would be reformatted\nhttpx/_urls.py:382:25: unformatted: File would be reformatted\n2 files would be reformatted, 21 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 1,
+              "wall_seconds": 0.013301917002536356,
+              "user_seconds": 0.007821999999999999,
+              "system_seconds": 0.002845,
+              "peak_rss_bytes": 19480576,
+              "stdout": "httpx/_exceptions.py:334:19: unformatted: File would be reformatted\nhttpx/_urls.py:382:25: unformatted: File would be reformatted\n2 files would be reformatted, 21 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 1,
+              "wall_seconds": 0.014209625078365207,
+              "user_seconds": 0.008022999999999999,
+              "system_seconds": 0.003113,
+              "peak_rss_bytes": 19628032,
+              "stdout": "httpx/_exceptions.py:334:19: unformatted: File would be reformatted\nhttpx/_urls.py:382:25: unformatted: File would be reformatted\n2 files would be reformatted, 21 files already formatted\n",
+              "stderr": ""
+            }
+          ],
+          "median_wall_seconds": 0.014209625078365207,
+          "median_user_seconds": 0.00792,
+          "median_system_seconds": 0.0030239999999999998,
+          "median_peak_rss_bytes": 19480576,
+          "exit_codes": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "2": {
+          "runs": [
+            {
+              "exit_code": 1,
+              "wall_seconds": 0.012936291052028537,
+              "user_seconds": 0.00817,
+              "system_seconds": 0.0032389999999999997,
+              "peak_rss_bytes": 21151744,
+              "stdout": "httpx/_exceptions.py:334:19: unformatted: File would be reformatted\nhttpx/_urls.py:382:25: unformatted: File would be reformatted\n2 files would be reformatted, 21 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 1,
+              "wall_seconds": 0.01248795900028199,
+              "user_seconds": 0.008094,
+              "system_seconds": 0.003018,
+              "peak_rss_bytes": 21397504,
+              "stdout": "httpx/_exceptions.py:334:19: unformatted: File would be reformatted\nhttpx/_urls.py:382:25: unformatted: File would be reformatted\n2 files would be reformatted, 21 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 1,
+              "wall_seconds": 0.012363333022221923,
+              "user_seconds": 0.008008,
+              "system_seconds": 0.0029679999999999997,
+              "peak_rss_bytes": 21037056,
+              "stdout": "httpx/_exceptions.py:334:19: unformatted: File would be reformatted\nhttpx/_urls.py:382:25: unformatted: File would be reformatted\n2 files would be reformatted, 21 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 1,
+              "wall_seconds": 0.012938875006511807,
+              "user_seconds": 0.008209,
+              "system_seconds": 0.003185,
+              "peak_rss_bytes": 21299200,
+              "stdout": "httpx/_exceptions.py:334:19: unformatted: File would be reformatted\nhttpx/_urls.py:382:25: unformatted: File would be reformatted\n2 files would be reformatted, 21 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 1,
+              "wall_seconds": 0.013107832986861467,
+              "user_seconds": 0.008386,
+              "system_seconds": 0.003369,
+              "peak_rss_bytes": 21364736,
+              "stdout": "httpx/_exceptions.py:334:19: unformatted: File would be reformatted\nhttpx/_urls.py:382:25: unformatted: File would be reformatted\n2 files would be reformatted, 21 files already formatted\n",
+              "stderr": ""
+            }
+          ],
+          "median_wall_seconds": 0.012936291052028537,
+          "median_user_seconds": 0.00817,
+          "median_system_seconds": 0.003185,
+          "median_peak_rss_bytes": 21299200,
+          "exit_codes": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "4": {
+          "runs": [
+            {
+              "exit_code": 1,
+              "wall_seconds": 0.011730792000889778,
+              "user_seconds": 0.008648,
+              "system_seconds": 0.003799,
+              "peak_rss_bytes": 23773184,
+              "stdout": "httpx/_exceptions.py:334:19: unformatted: File would be reformatted\nhttpx/_urls.py:382:25: unformatted: File would be reformatted\n2 files would be reformatted, 21 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 1,
+              "wall_seconds": 0.011893625021912158,
+              "user_seconds": 0.008959,
+              "system_seconds": 0.0038959999999999997,
+              "peak_rss_bytes": 23019520,
+              "stdout": "httpx/_exceptions.py:334:19: unformatted: File would be reformatted\nhttpx/_urls.py:382:25: unformatted: File would be reformatted\n2 files would be reformatted, 21 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 1,
+              "wall_seconds": 0.011735958978533745,
+              "user_seconds": 0.00866,
+              "system_seconds": 0.0038069999999999996,
+              "peak_rss_bytes": 24199168,
+              "stdout": "httpx/_exceptions.py:334:19: unformatted: File would be reformatted\nhttpx/_urls.py:382:25: unformatted: File would be reformatted\n2 files would be reformatted, 21 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 1,
+              "wall_seconds": 0.012141874991357327,
+              "user_seconds": 0.009549,
+              "system_seconds": 0.004216,
+              "peak_rss_bytes": 23658496,
+              "stdout": "httpx/_exceptions.py:334:19: unformatted: File would be reformatted\nhttpx/_urls.py:382:25: unformatted: File would be reformatted\n2 files would be reformatted, 21 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 1,
+              "wall_seconds": 0.012898333021439612,
+              "user_seconds": 0.008845,
+              "system_seconds": 0.004072,
+              "peak_rss_bytes": 23674880,
+              "stdout": "httpx/_exceptions.py:334:19: unformatted: File would be reformatted\nhttpx/_urls.py:382:25: unformatted: File would be reformatted\n2 files would be reformatted, 21 files already formatted\n",
+              "stderr": ""
+            }
+          ],
+          "median_wall_seconds": 0.011893625021912158,
+          "median_user_seconds": 0.008845,
+          "median_system_seconds": 0.0038959999999999997,
+          "median_peak_rss_bytes": 23674880,
+          "exit_codes": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "8": {
+          "runs": [
+            {
+              "exit_code": 1,
+              "wall_seconds": 0.011404416989535093,
+              "user_seconds": 0.010152,
+              "system_seconds": 0.006323,
+              "peak_rss_bytes": 26804224,
+              "stdout": "httpx/_exceptions.py:334:19: unformatted: File would be reformatted\nhttpx/_urls.py:382:25: unformatted: File would be reformatted\n2 files would be reformatted, 21 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 1,
+              "wall_seconds": 0.013077959069050848,
+              "user_seconds": 0.010384,
+              "system_seconds": 0.006697,
+              "peak_rss_bytes": 26951680,
+              "stdout": "httpx/_exceptions.py:334:19: unformatted: File would be reformatted\nhttpx/_urls.py:382:25: unformatted: File would be reformatted\n2 files would be reformatted, 21 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 1,
+              "wall_seconds": 0.013278750004246831,
+              "user_seconds": 0.010213999999999999,
+              "system_seconds": 0.00673,
+              "peak_rss_bytes": 27049984,
+              "stdout": "httpx/_exceptions.py:334:19: unformatted: File would be reformatted\nhttpx/_urls.py:382:25: unformatted: File would be reformatted\n2 files would be reformatted, 21 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 1,
+              "wall_seconds": 0.011632625013589859,
+              "user_seconds": 0.010395999999999999,
+              "system_seconds": 0.006925,
+              "peak_rss_bytes": 26984448,
+              "stdout": "httpx/_exceptions.py:334:19: unformatted: File would be reformatted\nhttpx/_urls.py:382:25: unformatted: File would be reformatted\n2 files would be reformatted, 21 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 1,
+              "wall_seconds": 0.012651416007429361,
+              "user_seconds": 0.010223999999999999,
+              "system_seconds": 0.006532,
+              "peak_rss_bytes": 27082752,
+              "stdout": "httpx/_exceptions.py:334:19: unformatted: File would be reformatted\nhttpx/_urls.py:382:25: unformatted: File would be reformatted\n2 files would be reformatted, 21 files already formatted\n",
+              "stderr": ""
+            }
+          ],
+          "median_wall_seconds": 0.012651416007429361,
+          "median_user_seconds": 0.010223999999999999,
+          "median_system_seconds": 0.006697,
+          "median_peak_rss_bytes": 26984448,
+          "exit_codes": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "exact_output_match_subset": {
+      "file_count": 19,
+      "prettiest": {
+        "runs": [
+          {
+            "exit_code": 0,
+            "wall_seconds": 0.04857816710136831,
+            "user_seconds": 0.045985,
+            "system_seconds": 0.006395,
+            "peak_rss_bytes": 33144832,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "exit_code": 0,
+            "wall_seconds": 0.04901249997783452,
+            "user_seconds": 0.046723,
+            "system_seconds": 0.006424999999999999,
+            "peak_rss_bytes": 33488896,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "exit_code": 0,
+            "wall_seconds": 0.0496400420088321,
+            "user_seconds": 0.046980999999999995,
+            "system_seconds": 0.006516999999999999,
+            "peak_rss_bytes": 34258944,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "exit_code": 0,
+            "wall_seconds": 0.04917716595809907,
+            "user_seconds": 0.047192,
+            "system_seconds": 0.006535999999999999,
+            "peak_rss_bytes": 33554432,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "exit_code": 0,
+            "wall_seconds": 0.048426833003759384,
+            "user_seconds": 0.046190999999999996,
+            "system_seconds": 0.006245,
+            "peak_rss_bytes": 32735232,
+            "stdout": "",
+            "stderr": ""
+          }
+        ],
+        "median_wall_seconds": 0.04901249997783452,
+        "median_user_seconds": 0.046723,
+        "median_system_seconds": 0.006424999999999999,
+        "median_peak_rss_bytes": 33488896,
+        "exit_codes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "ruff": {
+        "1": {
+          "runs": [
+            {
+              "exit_code": 0,
+              "wall_seconds": 0.012537083006463945,
+              "user_seconds": 0.006756,
+              "system_seconds": 0.0029289999999999997,
+              "peak_rss_bytes": 19234816,
+              "stdout": "19 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 0,
+              "wall_seconds": 0.011983874952420592,
+              "user_seconds": 0.0066619999999999995,
+              "system_seconds": 0.002724,
+              "peak_rss_bytes": 19349504,
+              "stdout": "19 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 0,
+              "wall_seconds": 0.012364333029836416,
+              "user_seconds": 0.006777,
+              "system_seconds": 0.0027949999999999997,
+              "peak_rss_bytes": 19103744,
+              "stdout": "19 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 0,
+              "wall_seconds": 0.012510749977082014,
+              "user_seconds": 0.006932,
+              "system_seconds": 0.0029389999999999998,
+              "peak_rss_bytes": 19480576,
+              "stdout": "19 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 0,
+              "wall_seconds": 0.012824082979932427,
+              "user_seconds": 0.006821,
+              "system_seconds": 0.002993,
+              "peak_rss_bytes": 19283968,
+              "stdout": "19 files already formatted\n",
+              "stderr": ""
+            }
+          ],
+          "median_wall_seconds": 0.012510749977082014,
+          "median_user_seconds": 0.006777,
+          "median_system_seconds": 0.0029289999999999997,
+          "median_peak_rss_bytes": 19283968,
+          "exit_codes": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "2": {
+          "runs": [
+            {
+              "exit_code": 0,
+              "wall_seconds": 0.012294000014662743,
+              "user_seconds": 0.007042,
+              "system_seconds": 0.003083,
+              "peak_rss_bytes": 20905984,
+              "stdout": "19 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 0,
+              "wall_seconds": 0.01178449997678399,
+              "user_seconds": 0.006902999999999999,
+              "system_seconds": 0.0028469999999999997,
+              "peak_rss_bytes": 20480000,
+              "stdout": "19 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 0,
+              "wall_seconds": 0.011881832964718342,
+              "user_seconds": 0.006868,
+              "system_seconds": 0.002829,
+              "peak_rss_bytes": 20430848,
+              "stdout": "19 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 0,
+              "wall_seconds": 0.012051875004544854,
+              "user_seconds": 0.007019999999999999,
+              "system_seconds": 0.003057,
+              "peak_rss_bytes": 20480000,
+              "stdout": "19 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 0,
+              "wall_seconds": 0.011981750023551285,
+              "user_seconds": 0.006933,
+              "system_seconds": 0.002954,
+              "peak_rss_bytes": 20447232,
+              "stdout": "19 files already formatted\n",
+              "stderr": ""
+            }
+          ],
+          "median_wall_seconds": 0.011981750023551285,
+          "median_user_seconds": 0.006933,
+          "median_system_seconds": 0.002954,
+          "median_peak_rss_bytes": 20480000,
+          "exit_codes": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "4": {
+          "runs": [
+            {
+              "exit_code": 0,
+              "wall_seconds": 0.011287666973657906,
+              "user_seconds": 0.007729,
+              "system_seconds": 0.003871,
+              "peak_rss_bytes": 22970368,
+              "stdout": "19 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 0,
+              "wall_seconds": 0.010607250034809113,
+              "user_seconds": 0.007147,
+              "system_seconds": 0.003296,
+              "peak_rss_bytes": 22544384,
+              "stdout": "19 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 0,
+              "wall_seconds": 0.011229500058107078,
+              "user_seconds": 0.007411999999999999,
+              "system_seconds": 0.003508,
+              "peak_rss_bytes": 22593536,
+              "stdout": "19 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 0,
+              "wall_seconds": 0.011217584018595517,
+              "user_seconds": 0.007549999999999999,
+              "system_seconds": 0.003894,
+              "peak_rss_bytes": 22953984,
+              "stdout": "19 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 0,
+              "wall_seconds": 0.011148208053782582,
+              "user_seconds": 0.007473,
+              "system_seconds": 0.003535,
+              "peak_rss_bytes": 23101440,
+              "stdout": "19 files already formatted\n",
+              "stderr": ""
+            }
+          ],
+          "median_wall_seconds": 0.011217584018595517,
+          "median_user_seconds": 0.007473,
+          "median_system_seconds": 0.003535,
+          "median_peak_rss_bytes": 22953984,
+          "exit_codes": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "8": {
+          "runs": [
+            {
+              "exit_code": 0,
+              "wall_seconds": 0.011132042040117085,
+              "user_seconds": 0.008397,
+              "system_seconds": 0.006051,
+              "peak_rss_bytes": 25788416,
+              "stdout": "19 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 0,
+              "wall_seconds": 0.011597333010286093,
+              "user_seconds": 0.008915,
+              "system_seconds": 0.00626,
+              "peak_rss_bytes": 26017792,
+              "stdout": "19 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 0,
+              "wall_seconds": 0.01240012503694743,
+              "user_seconds": 0.008584999999999999,
+              "system_seconds": 0.006411999999999999,
+              "peak_rss_bytes": 26214400,
+              "stdout": "19 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 0,
+              "wall_seconds": 0.010801207972690463,
+              "user_seconds": 0.008874,
+              "system_seconds": 0.006338,
+              "peak_rss_bytes": 26034176,
+              "stdout": "19 files already formatted\n",
+              "stderr": ""
+            },
+            {
+              "exit_code": 0,
+              "wall_seconds": 0.012122874963097274,
+              "user_seconds": 0.008473999999999999,
+              "system_seconds": 0.005873,
+              "peak_rss_bytes": 25788416,
+              "stdout": "19 files already formatted\n",
+              "stderr": ""
+            }
+          ],
+          "median_wall_seconds": 0.011597333010286093,
+          "median_user_seconds": 0.008584999999999999,
+          "median_system_seconds": 0.00626,
+          "median_peak_rss_bytes": 26017792,
+          "exit_codes": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "input_hashes_unchanged": true
+}

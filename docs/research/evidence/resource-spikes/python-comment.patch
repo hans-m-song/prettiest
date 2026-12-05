@@ -1,0 +1,23 @@
+--- a/internal/format/python.go
++++ b/internal/format/python.go
+@@ -247,7 +247,10 @@
+ 				return fmt.Errorf("python comma separator has a nil following child")
+ 			}
+ 			spacing := " "
+-			if next.Type(language) == closing {
++			switch next.Type(language) {
++			case "comment":
++				spacing = "  "
++			case closing:
+ 				spacing = ""
+ 			}
+ 			edit, err := pythonGapEdit(source, int(comma.EndByte()), int(next.StartByte()), spacing)
+@@ -313,7 +316,7 @@
+ 			return nil, nil
+ 		}
+ 	}
+-	if (replacement == "" && len(gap) == 0) || (replacement == " " && len(gap) == 1 && gap[0] == ' ') {
++	if string(gap) == replacement {
+ 		return nil, nil
+ 	}
+ 	return &pythonEdit{start: start, end: end, text: replacement}, nil

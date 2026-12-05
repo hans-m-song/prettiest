@@ -1,0 +1,487 @@
+{
+  "samples": 7,
+  "cases": [
+    {
+      "name": "httpx-api",
+      "source": "@ROOT@/internal/format/testdata/upstream/httpx-0.28.1/input-spaced.py",
+      "expected": "@ROOT@/internal/format/testdata/upstream/httpx-0.28.1/expected.py",
+      "commands": [
+        {
+          "name": "base-default",
+          "argv": [
+            "@BUILD@/base",
+            "format",
+            "--language",
+            "python"
+          ],
+          "status": 1
+        },
+        {
+          "name": "base-gc50",
+          "argv": [
+            "@BUILD@/base",
+            "--gc-percent",
+            "50",
+            "format",
+            "--language",
+            "python"
+          ],
+          "status": 1
+        },
+        {
+          "name": "base-cap32",
+          "argv": [
+            "@BUILD@/base",
+            "--memory-limit",
+            "32MiB",
+            "format",
+            "--language",
+            "python"
+          ],
+          "status": 1
+        },
+        {
+          "name": "pgo-default",
+          "argv": [
+            "@BUILD@/pgo",
+            "format",
+            "--language",
+            "python"
+          ],
+          "status": 1
+        },
+        {
+          "name": "pgo-gc50",
+          "argv": [
+            "@BUILD@/pgo",
+            "--gc-percent",
+            "50",
+            "format",
+            "--language",
+            "python"
+          ],
+          "status": 1
+        },
+        {
+          "name": "pgo-cap32",
+          "argv": [
+            "@BUILD@/pgo",
+            "--memory-limit",
+            "32MiB",
+            "format",
+            "--language",
+            "python"
+          ],
+          "status": 1
+        },
+        {
+          "name": "original",
+          "argv": [
+            "@RUFF@",
+            "format",
+            "--isolated",
+            "--stdin-filename",
+            "mod.py",
+            "-"
+          ],
+          "status": 0
+        }
+      ]
+    },
+    {
+      "name": "httpx-client",
+      "source": "@CLIENT@",
+      "expected": "@CLIENT@",
+      "commands": [
+        {
+          "name": "base-default",
+          "argv": [
+            "@BUILD@/base",
+            "format",
+            "--language",
+            "python"
+          ],
+          "status": 0
+        },
+        {
+          "name": "base-gc50",
+          "argv": [
+            "@BUILD@/base",
+            "--gc-percent",
+            "50",
+            "format",
+            "--language",
+            "python"
+          ],
+          "status": 0
+        },
+        {
+          "name": "base-cap32",
+          "argv": [
+            "@BUILD@/base",
+            "--memory-limit",
+            "32MiB",
+            "format",
+            "--language",
+            "python"
+          ],
+          "status": 0
+        },
+        {
+          "name": "pgo-default",
+          "argv": [
+            "@BUILD@/pgo",
+            "format",
+            "--language",
+            "python"
+          ],
+          "status": 0
+        },
+        {
+          "name": "pgo-gc50",
+          "argv": [
+            "@BUILD@/pgo",
+            "--gc-percent",
+            "50",
+            "format",
+            "--language",
+            "python"
+          ],
+          "status": 0
+        },
+        {
+          "name": "pgo-cap32",
+          "argv": [
+            "@BUILD@/pgo",
+            "--memory-limit",
+            "32MiB",
+            "format",
+            "--language",
+            "python"
+          ],
+          "status": 0
+        },
+        {
+          "name": "original",
+          "argv": [
+            "@RUFF@",
+            "format",
+            "--isolated",
+            "--stdin-filename",
+            "mod.py",
+            "-"
+          ],
+          "status": 0
+        }
+      ]
+    },
+    {
+      "name": "swift",
+      "source": "@ROOT@/internal/format/testdata/upstream/swift.input",
+      "expected": "@ROOT@/internal/format/testdata/upstream/swift.expected",
+      "commands": [
+        {
+          "name": "base-default",
+          "argv": [
+            "@BUILD@/base",
+            "format",
+            "--language",
+            "swift"
+          ],
+          "status": 1
+        },
+        {
+          "name": "base-gc50",
+          "argv": [
+            "@BUILD@/base",
+            "--gc-percent",
+            "50",
+            "format",
+            "--language",
+            "swift"
+          ],
+          "status": 1
+        },
+        {
+          "name": "base-cap32",
+          "argv": [
+            "@BUILD@/base",
+            "--memory-limit",
+            "32MiB",
+            "format",
+            "--language",
+            "swift"
+          ],
+          "status": 1
+        },
+        {
+          "name": "pgo-default",
+          "argv": [
+            "@BUILD@/pgo",
+            "format",
+            "--language",
+            "swift"
+          ],
+          "status": 1
+        },
+        {
+          "name": "pgo-gc50",
+          "argv": [
+            "@BUILD@/pgo",
+            "--gc-percent",
+            "50",
+            "format",
+            "--language",
+            "swift"
+          ],
+          "status": 1
+        },
+        {
+          "name": "pgo-cap32",
+          "argv": [
+            "@BUILD@/pgo",
+            "--memory-limit",
+            "32MiB",
+            "format",
+            "--language",
+            "swift"
+          ],
+          "status": 1
+        },
+        {
+          "name": "original",
+          "argv": [
+            "@SWIFT@",
+            "format",
+            "--configuration",
+            "{}",
+            "-"
+          ],
+          "status": 0
+        }
+      ]
+    },
+    {
+      "name": "npm-lock",
+      "source": "@ROOT@/internal/format/testdata/json-fixtures/npm-cli-lock/input.json.txt",
+      "expected": "@ROOT@/internal/format/testdata/json-fixtures/npm-cli-lock/want.json.txt",
+      "commands": [
+        {
+          "name": "base-default",
+          "argv": [
+            "@BUILD@/base",
+            "format",
+            "--language",
+            "json"
+          ],
+          "status": 1
+        },
+        {
+          "name": "base-gc50",
+          "argv": [
+            "@BUILD@/base",
+            "--gc-percent",
+            "50",
+            "format",
+            "--language",
+            "json"
+          ],
+          "status": 1
+        },
+        {
+          "name": "base-cap32",
+          "argv": [
+            "@BUILD@/base",
+            "--memory-limit",
+            "32MiB",
+            "format",
+            "--language",
+            "json"
+          ],
+          "status": 1
+        },
+        {
+          "name": "base-stream",
+          "argv": [
+            "@BUILD@/base",
+            "format",
+            "--language",
+            "json",
+            "--stream"
+          ],
+          "status": 1
+        },
+        {
+          "name": "base-stream-cap32",
+          "argv": [
+            "@BUILD@/base",
+            "--memory-limit",
+            "32MiB",
+            "format",
+            "--language",
+            "json",
+            "--stream"
+          ],
+          "status": 1
+        },
+        {
+          "name": "pgo-default",
+          "argv": [
+            "@BUILD@/pgo",
+            "format",
+            "--language",
+            "json"
+          ],
+          "status": 1
+        },
+        {
+          "name": "pgo-gc50",
+          "argv": [
+            "@BUILD@/pgo",
+            "--gc-percent",
+            "50",
+            "format",
+            "--language",
+            "json"
+          ],
+          "status": 1
+        },
+        {
+          "name": "pgo-cap32",
+          "argv": [
+            "@BUILD@/pgo",
+            "--memory-limit",
+            "32MiB",
+            "format",
+            "--language",
+            "json"
+          ],
+          "status": 1
+        },
+        {
+          "name": "pgo-stream",
+          "argv": [
+            "@BUILD@/pgo",
+            "format",
+            "--language",
+            "json",
+            "--stream"
+          ],
+          "status": 1
+        },
+        {
+          "name": "pgo-stream-cap32",
+          "argv": [
+            "@BUILD@/pgo",
+            "--memory-limit",
+            "32MiB",
+            "format",
+            "--language",
+            "json",
+            "--stream"
+          ],
+          "status": 1
+        },
+        {
+          "name": "original",
+          "argv": [
+            "node",
+            "@PRETTIER@",
+            "--no-config",
+            "--no-editorconfig",
+            "--parser",
+            "json"
+          ],
+          "status": 0
+        }
+      ]
+    },
+    {
+      "name": "json-small",
+      "source": "@ROOT@/internal/format/testdata/upstream/json.input",
+      "expected": "@ROOT@/internal/format/testdata/upstream/json.expected",
+      "commands": [
+        {
+          "name": "base-default",
+          "argv": [
+            "@BUILD@/base",
+            "format",
+            "--language",
+            "json"
+          ],
+          "status": 1
+        },
+        {
+          "name": "base-gc50",
+          "argv": [
+            "@BUILD@/base",
+            "--gc-percent",
+            "50",
+            "format",
+            "--language",
+            "json"
+          ],
+          "status": 1
+        },
+        {
+          "name": "base-cap32",
+          "argv": [
+            "@BUILD@/base",
+            "--memory-limit",
+            "32MiB",
+            "format",
+            "--language",
+            "json"
+          ],
+          "status": 1
+        },
+        {
+          "name": "pgo-default",
+          "argv": [
+            "@BUILD@/pgo",
+            "format",
+            "--language",
+            "json"
+          ],
+          "status": 1
+        },
+        {
+          "name": "pgo-gc50",
+          "argv": [
+            "@BUILD@/pgo",
+            "--gc-percent",
+            "50",
+            "format",
+            "--language",
+            "json"
+          ],
+          "status": 1
+        },
+        {
+          "name": "pgo-cap32",
+          "argv": [
+            "@BUILD@/pgo",
+            "--memory-limit",
+            "32MiB",
+            "format",
+            "--language",
+            "json"
+          ],
+          "status": 1
+        },
+        {
+          "name": "original",
+          "argv": [
+            "node",
+            "@PRETTIER@",
+            "--no-config",
+            "--no-editorconfig",
+            "--parser",
+            "json"
+          ],
+          "status": 0
+        }
+      ]
+    }
+  ]
+}

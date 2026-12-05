@@ -1,0 +1,37 @@
+--- a/internal/format/jsonstream/scanner.go
++++ b/internal/format/jsonstream/scanner.go
+@@ -2,6 +2,7 @@
+ 
+ import (
+ 	"bufio"
++	"bytes"
+ 	"context"
+ 	"fmt"
+ 	"io"
+@@ -309,6 +310,26 @@
+ 		return err
+ 	}
+ 	for {
++		// Skip ordinary string bytes in the current buffer, stopping at the
++		// next cancellation poll, escape, or closing quote.
++		span := min(s.reader.Buffered(), contextCheckBytes-int(s.offset-s.lastContextCheck))
++		if span >= 8 {
++			chunk, err := s.reader.Peek(span)
++			if err != nil {
++				return err
++			}
++			if close := bytes.IndexByte(chunk, '"'); close >= 0 {
++				chunk = chunk[:close]
++			}
++			if escape := bytes.IndexByte(chunk, '\\'); escape >= 0 {
++				chunk = chunk[:escape]
++			}
++			n, err := s.reader.Discard(len(chunk))
++			s.offset += int64(n)
++			if err != nil {
++				return err
++			}
++		}
+ 		value, err := s.readByte()
+ 		if err != nil {
+ 			if err == io.EOF {

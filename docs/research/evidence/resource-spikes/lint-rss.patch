@@ -1,0 +1,42 @@
+--- a/scripts/benchmark-lint-upstream.py
++++ b/scripts/benchmark-lint-upstream.py
+@@ -2,6 +2,8 @@
+ 
+ import argparse
+ import json
++import os
++import sys
+ import shutil
+ import statistics
+ import subprocess
+@@ -99,13 +101,18 @@
+ 
+ def measure(name, commands, normalize, golden, samples, warmups, cwd=None):
+     times = [[], []]
++    resources = [[], []]
+     expected = normalize(json.loads(golden.read_bytes()))
+     for iteration in range(-warmups, samples):
+         for side in [0, 1] if iteration % 2 == 0 else [1, 0]:
+             start = time.perf_counter_ns()
+-            result = subprocess.run(
+-                commands[side], check=False, capture_output=True, timeout=30, cwd=cwd
+-            )
++            with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
++                with subprocess.Popen(commands[side], stdout=stdout, stderr=stderr, cwd=cwd) as child:
++                    _, status, usage = os.wait4(child.pid, 0)
++                    child.returncode = os.waitstatus_to_exitcode(status)
++                stdout.seek(0)
++                stderr.seek(0)
++                result = subprocess.CompletedProcess(commands[side], child.returncode, stdout.read(), stderr.read())
+             elapsed = (time.perf_counter_ns() - start) / 1e6
+             if result.returncode != 1:
+                 raise ValueError(
+@@ -125,6 +132,8 @@
+                 raise ValueError(f"{name}: findings {findings} do not match {expected}")
+             if iteration >= 0:
+                 times[side].append(elapsed)
++                resources[side].append(usage.ru_maxrss / (1024**2 if sys.platform == "darwin" else 1024))
++    print(name, "peak MiB", [round(statistics.median(x), 2) for x in resources])
+     candidate, upstream = map(statistics.median, times)
+     print(
+         f"{name}: Prettiest {candidate:.2f} ms, upstream {upstream:.2f} ms, ratio {candidate / upstream:.2f}"

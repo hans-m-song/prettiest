@@ -1,0 +1,12 @@
+{
+  "archive": "/Volumes/Data/tmp/prettiest-project-workers-20261129/httpx-0.28.1.tar.gz",
+  "archive_sha256": "61fe412dd34b6d95197feb9dbfb6a6e2c749197b67287b2f75925ec257bb41ae",
+  "local_source_file_count": 60,
+  "archive_source_file_count": 60,
+  "archive_source_bytes": 569958,
+  "ordered_input_manifest_sha256": "70afd308c5cab986cf69721e69d85d7e43c4a81373bd90458aa3077df4d09f91",
+  "missing_local_files": [],
+  "extra_local_files": [],
+  "content_mismatches": [],
+  "exact_match": true
+}

@@ -1,0 +1,160 @@
+{
+  "all_counts_match": true,
+  "fixture": "/Users/axatol/Workspace/hans-m-song/prettiest/internal/python/testdata/ruff/handlers.py",
+  "fixture_sha256": "35fde528dcc2900db4dea21fd29a28482b7c45191607f97d4dab7e312d229e2b",
+  "input_count": 16,
+  "ordered_hashes_equal": true,
+  "results": [
+    {
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": {
+        "all_samples_match_serial": true,
+        "input_files": 16,
+        "samples": [
+          {
+            "finding_count": 16,
+            "ordered_findings_sha256": "52705bc8f226d21087f1ffe5bcf60d82035218d197b71b8cfe51be464db3e967",
+            "wall_ms": 1.458708
+          },
+          {
+            "finding_count": 16,
+            "ordered_findings_sha256": "52705bc8f226d21087f1ffe5bcf60d82035218d197b71b8cfe51be464db3e967",
+            "wall_ms": 1.409042
+          },
+          {
+            "finding_count": 16,
+            "ordered_findings_sha256": "52705bc8f226d21087f1ffe5bcf60d82035218d197b71b8cfe51be464db3e967",
+            "wall_ms": 1.40875
+          }
+        ],
+        "serial_reference_sha256": "52705bc8f226d21087f1ffe5bcf60d82035218d197b71b8cfe51be464db3e967",
+        "serial_reference_wall_ms": 25.034375,
+        "warmups": 2,
+        "workers": 1
+      },
+      "workers": 1
+    },
+    {
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": {
+        "all_samples_match_serial": true,
+        "input_files": 16,
+        "samples": [
+          {
+            "finding_count": 16,
+            "ordered_findings_sha256": "52705bc8f226d21087f1ffe5bcf60d82035218d197b71b8cfe51be464db3e967",
+            "wall_ms": 0.80025
+          },
+          {
+            "finding_count": 16,
+            "ordered_findings_sha256": "52705bc8f226d21087f1ffe5bcf60d82035218d197b71b8cfe51be464db3e967",
+            "wall_ms": 0.810875
+          },
+          {
+            "finding_count": 16,
+            "ordered_findings_sha256": "52705bc8f226d21087f1ffe5bcf60d82035218d197b71b8cfe51be464db3e967",
+            "wall_ms": 0.800833
+          }
+        ],
+        "serial_reference_sha256": "52705bc8f226d21087f1ffe5bcf60d82035218d197b71b8cfe51be464db3e967",
+        "serial_reference_wall_ms": 9.675292,
+        "warmups": 2,
+        "workers": 2
+      },
+      "workers": 2
+    },
+    {
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": {
+        "all_samples_match_serial": true,
+        "input_files": 16,
+        "samples": [
+          {
+            "finding_count": 16,
+            "ordered_findings_sha256": "52705bc8f226d21087f1ffe5bcf60d82035218d197b71b8cfe51be464db3e967",
+            "wall_ms": 0.468
+          },
+          {
+            "finding_count": 16,
+            "ordered_findings_sha256": "52705bc8f226d21087f1ffe5bcf60d82035218d197b71b8cfe51be464db3e967",
+            "wall_ms": 0.461
+          },
+          {
+            "finding_count": 16,
+            "ordered_findings_sha256": "52705bc8f226d21087f1ffe5bcf60d82035218d197b71b8cfe51be464db3e967",
+            "wall_ms": 0.46175
+          }
+        ],
+        "serial_reference_sha256": "52705bc8f226d21087f1ffe5bcf60d82035218d197b71b8cfe51be464db3e967",
+        "serial_reference_wall_ms": 7.81275,
+        "warmups": 2,
+        "workers": 4
+      },
+      "workers": 4
+    },
+    {
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": {
+        "all_samples_match_serial": true,
+        "input_files": 16,
+        "samples": [
+          {
+            "finding_count": 16,
+            "ordered_findings_sha256": "52705bc8f226d21087f1ffe5bcf60d82035218d197b71b8cfe51be464db3e967",
+            "wall_ms": 0.599458
+          },
+          {
+            "finding_count": 16,
+            "ordered_findings_sha256": "52705bc8f226d21087f1ffe5bcf60d82035218d197b71b8cfe51be464db3e967",
+            "wall_ms": 2.609166
+          },
+          {
+            "finding_count": 16,
+            "ordered_findings_sha256": "52705bc8f226d21087f1ffe5bcf60d82035218d197b71b8cfe51be464db3e967",
+            "wall_ms": 5.3185
+          }
+        ],
+        "serial_reference_sha256": "52705bc8f226d21087f1ffe5bcf60d82035218d197b71b8cfe51be464db3e967",
+        "serial_reference_wall_ms": 9.215834,
+        "warmups": 2,
+        "workers": 8
+      },
+      "workers": 8
+    },
+    {
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": {
+        "all_samples_match_serial": true,
+        "input_files": 16,
+        "samples": [
+          {
+            "finding_count": 16,
+            "ordered_findings_sha256": "52705bc8f226d21087f1ffe5bcf60d82035218d197b71b8cfe51be464db3e967",
+            "wall_ms": 0.539583
+          },
+          {
+            "finding_count": 16,
+            "ordered_findings_sha256": "52705bc8f226d21087f1ffe5bcf60d82035218d197b71b8cfe51be464db3e967",
+            "wall_ms": 2.346417
+          },
+          {
+            "finding_count": 16,
+            "ordered_findings_sha256": "52705bc8f226d21087f1ffe5bcf60d82035218d197b71b8cfe51be464db3e967",
+            "wall_ms": 1.236292
+          }
+        ],
+        "serial_reference_sha256": "52705bc8f226d21087f1ffe5bcf60d82035218d197b71b8cfe51be464db3e967",
+        "serial_reference_wall_ms": 7.927417,
+        "warmups": 2,
+        "workers": 16
+      },
+      "workers": 16
+    }
+  ],
+  "scope": "16 copies of the positive E722 fixture; findings are checked for deterministic ordered equality across worker limits"
+}
