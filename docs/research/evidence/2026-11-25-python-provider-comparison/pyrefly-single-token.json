@@ -1,0 +1,65 @@
+{
+  "text_document_sync": {
+    "change": 2,
+    "openClose": true,
+    "save": {
+      "includeText": false
+    }
+  },
+  "initial_consumer_diagnostics": [
+    {
+      "code": "bad-assignment",
+      "message": "`Client` is not assignable to `int`",
+      "range": {
+        "end": {
+          "character": 26,
+          "line": 2
+        },
+        "start": {
+          "character": 13,
+          "line": 2
+        }
+      },
+      "severity": 1
+    }
+  ],
+  "initial_consumer_hover": "```python\n(function) build_value: def build_value() -> Client: ...\n```\n\nGo to [Client](file:///Volumes/Data/tmp/prettiest-python-provider-comparison-20261125/httpx-0.28.1/httpx/_client.py#L594,7)",
+  "provider_hover_after_edit": "```python\n(function) build_value: def build_value() -> int: ...\n```\n\nGo to [int](file:///Volumes/Data/tmp/prettiest-python-provider-comparison-20261125/tmp/pyrefly_bundled_typeshed_c2a99f8806c3/builtins.pyi#L411,7)",
+  "provider_diagnostics_after_edit": [
+    {
+      "code": "bad-return",
+      "message": "Returned type `Client` is not assignable to declared return type `int`",
+      "range": {
+        "end": {
+          "character": 19,
+          "line": 4
+        },
+        "start": {
+          "character": 11,
+          "line": 4
+        }
+      },
+      "severity": 1
+    }
+  ],
+  "consumer_diagnostics_after_edit": [
+    {
+      "code": "bad-assignment",
+      "message": "`Client` is not assignable to `int`",
+      "range": {
+        "end": {
+          "character": 26,
+          "line": 2
+        },
+        "start": {
+          "character": 13,
+          "line": 2
+        }
+      },
+      "severity": 1
+    }
+  ],
+  "consumer_hover_after_provider_edit": "```python\n(function) build_value: def build_value() -> Client: ...\n```\n\nGo to [Client](file:///Volumes/Data/tmp/prettiest-python-provider-comparison-20261125/httpx-0.28.1/httpx/_client.py#L594,7)",
+  "consumer_hover_after_consumer_change": "```python\n(function) build_value: def build_value() -> Client: ...\n```\n\nGo to [Client](file:///Volumes/Data/tmp/prettiest-python-provider-comparison-20261125/httpx-0.28.1/httpx/_client.py#L594,7)",
+  "disk_provider_unchanged": true
+}

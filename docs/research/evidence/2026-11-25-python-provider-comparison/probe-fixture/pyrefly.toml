@@ -1,0 +1,4 @@
+project-includes = ["provider_probe"]
+search-path = ["."]
+python-version = "3.14"
+python-interpreter-path = ".venv/bin/python"
