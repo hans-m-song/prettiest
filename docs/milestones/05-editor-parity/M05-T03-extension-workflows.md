@@ -31,6 +31,10 @@ User verifies command palette actions, default formatter selection, format-on-sa
 
 The 0.0.8 count regression uses a managed resource, two data sources and a module call sharing the name `main`. The focused Go test checks that only referenced declarations get counts and that F12 resolves the intended declarations.
 
+## Provider type and member completion in 0.0.19–0.0.20
+
+The user reported that 0.0.19 member completion works. Version 0.0.20 adds a separate completion site for the first quoted type label. To verify it, place the cursor after `aws_iam_` in `resource "aws_iam_" "name" {}` in a workspace with an AWS schema. Select a resource type and check that the quotes and second label survive the edit. Repeat in a `data` declaration to check the data-source namespace. Editor acceptance of 0.0.20 is pending.
+
 ## Terraform language completion and module input hover in 0.0.18
 
 Darwin ARM64 VSIX SHA-256 is `1197181b1b9531f0676496f91bddbe6f2f3e348bd9ae8c7a0bc93dd05a3d34a4`. Release build, Go vet and isolated VS Code installation passed. The installed server checksum matches the packaged server.

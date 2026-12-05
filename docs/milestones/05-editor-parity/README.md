@@ -4,12 +4,12 @@
 
 ## Original scope and evidence
 
-Deferred until after CLI/LSP delivery: add the VS Code extension and close gaps against a pinned prettier-vscode baseline for supported languages.
+The local VS Code extension is functional; continue closing gaps against the pinned prettier-vscode baseline for supported languages.
 
 - Priority: P2.
-- Proposed order: 7 (deferred).
-- Milestone dependencies: M06.
-- Plan status: deferred by user; resume only when VS Code delivery is prioritized.
+- Proposed order: 7 for the full parity review. Extension delivery is active.
+- The final parity review follows M06. Local editor integration is already usable.
+- Plan status: active. The user reported Terraform member completion working in 0.0.19. Version 0.0.20 is a preview candidate for provider type-label completion; editor verification is pending. Broader language and workflow parity remains open.
 - Completion: all included tasks user accepted, focused protection tests completed, and any deferrals explicitly reconciled.
 
 ## Tasks
@@ -18,6 +18,10 @@ Deferred until after CLI/LSP delivery: add the VS Code extension and close gaps 
 - [M05-T01: Format selected syntax safely](M05-T01-selection-formatting.md)
 - [M05-T02: Review deferred settings and exclusion workflows](M05-T02-configuration-and-ignore-parity.md)
 - [M05-T03: Complete VS Code commands and parity review](M05-T03-extension-workflows.md)
+
+## Current focus
+
+The user confirmed Terraform Outline and Go to Symbol in Editor working in 0.0.22. Remote SSH verification of this feature remains open. Provider type-label completion also awaits editor verification. CSS selection formatting is lower priority. See [M05-T03](M05-T03-extension-workflows.md) for acceptance steps.
 
 Apply the [batch gates](../../roadmap.md#ordering-and-gates). Task files own detailed status and evidence.
 

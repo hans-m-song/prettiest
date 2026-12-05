@@ -4,8 +4,8 @@ Only explicitly entered send/request calls drive the server. This is a small
 stdio client for human verification, not an automated test suite.
 """
 
-import json
 import code
+import json
 import queue
 import subprocess
 import sys
@@ -33,7 +33,7 @@ def read_messages():
                 header[name.lower()] = value.strip()
             body = server.stdout.read(int(header["content-length"]))
             messages.put(json.loads(body))
-    except Exception as error:
+    except (OSError, ValueError, KeyError, RecursionError) as error:
         messages.put(error)
 
 
@@ -80,4 +80,8 @@ try:
 finally:
     if server.poll() is None:
         server.terminate()
-        server.wait(timeout=5)
+        try:
+            server.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            server.kill()
+            server.wait()
