@@ -11,14 +11,13 @@ import base64
 import hashlib
 import io
 import json
-from pathlib import Path
 import re
 import statistics
 import subprocess
 import tarfile
 import time
 import urllib.request
-
+from pathlib import Path
 
 VERSION = "3.10.1"
 INTEGRITY = "70vp3ZUYoPlFbF9uiTdXHUUCGEIp7d4+6p+8DYbkm2jP7x/3i/paXVF6dopSI3zd/CEitrZN1rc4i85xWmmXlg=="
@@ -26,10 +25,13 @@ ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 
 
-def execute(args, *, data=None, directory=None):
-    return subprocess.run(
-        args, input=data, cwd=directory, capture_output=True, check=True, timeout=60
+def execute(args, *, data=None, directory=None, accepted=(0,)):
+    result = subprocess.run(
+        args, input=data, cwd=directory, capture_output=True, check=False, timeout=60
     )
+    if result.returncode not in accepted:
+        result.check_returncode()
+    return result
 
 
 def row(index):
@@ -80,16 +82,19 @@ def main():
         (directory / f"{name}.json").write_bytes(data)
         outputs = {}
         for tool, command in commands.items():
-            result = execute(command, data=data, directory=directory)
+            # Current report-only formatting exits 1 when output changes.
+            # Retained pre-migration binaries exit 0 for the same operation.
+            accepted = (0, 1) if tool == "prettiest" else (0,)
+            result = execute(command, data=data, directory=directory, accepted=accepted)
             outputs[tool] = result.stdout
             (directory / f"{name}.{tool}.out").write_bytes(result.stdout)
             # Five launches: warmed filesystem cache, fresh process each time.
             wall = []
             for _ in range(5):
                 start = time.perf_counter()
-                execute(command, data=data, directory=directory)
+                execute(command, data=data, directory=directory, accepted=accepted)
                 wall.append((time.perf_counter() - start) * 1000)
-            memory = execute(["/usr/bin/time", "-l", *command], data=data, directory=directory)
+            memory = execute(["/usr/bin/time", "-l", *command], data=data, directory=directory, accepted=accepted)
             rss = re.search(rb"(\d+)\s+maximum resident set size", memory.stderr)
             if rss is None:
                 raise SystemExit("expected macOS time -l maximum RSS output")
