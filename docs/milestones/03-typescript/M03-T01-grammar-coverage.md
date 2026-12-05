@@ -1,6 +1,10 @@
 # M03-T01: Compile the TypeScript grammar
 
 - Status: partial implementation candidate — frontend, integer/named ordered precedence and production-edge aliases; full TypeScript compilation blocked.
+
+[D21](../../decisions.md#agreed-direction) selects GoTreeSitter for TypeScript
+inspection. This file retains the in-house compiler work and its evidence.
+Development of that compiler’s TypeScript coverage is outside the inspection batch.
 - Priority: P1.
 - Dependencies: M00-T02, M01-T01; also subject to the milestone gates.
 - Implementation approval: user authorized unsupervised M03 work on2026-11-17, bounded to04:00Brisbane.

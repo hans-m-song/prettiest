@@ -9,13 +9,13 @@ Prove the engine beyond JSON using a pinned TypeScript syntax target. TSX is def
 - Priority: P1.
 - Proposed order: 4.
 - Milestone dependencies: M02.
-- Status: frontend/preflight, precedence, aliases, counted lexical repetition and cycle checks are implemented candidates. Full TypeScript compilation, scanning and formatting remain incomplete. User acceptance is pending.
+- Status: GoTreeSitter supplies accepted TypeScript CLI inspection under [D21](../../decisions.md#agreed-direction). Focused inspection tests and a benchmark are in place. Typed-scalar declaration formatting is a CLI and stdio LSP candidate, including selection edits. Broader TypeScript printing remains open.
 - Completion: all included tasks user accepted, focused protection tests completed, and any deferrals explicitly reconciled.
 
 ## Tasks
 
-- [M03-T01: Compile the TypeScript grammar](M03-T01-grammar-coverage.md)
-- [M03-T02: Parse TypeScript with Go scanners and recovery](M03-T02-scanner-and-recovery.md)
+- [M03-T01: Historical compiler work](M03-T01-grammar-coverage.md)
+- [M03-T02: Inspect TypeScript using GoTreeSitter](M03-T02-scanner-and-recovery.md)
 - [M03-T03: Format TypeScript through every entry point](M03-T03-formatter.md)
 
 Apply the [batch gates](../../roadmap.md#ordering-and-gates). Task files own detailed status and evidence.

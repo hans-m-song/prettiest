@@ -13,7 +13,15 @@ Status: reference set accepted as part of M00 on 2026-11-16. Retrieved on 2026-1
 | Formatting defaults and printing reference | prettier/prettier 3.10.1 | `deda65fd47c285b974e2a4397f26a33cfc1746b8` | Stable release published 2026-11-12 |
 | Deferred editor workflow reference | prettier/prettier-vscode 12.4.0 | `b3d5ea136fadf5a4cac835df074dc12fcb398b0c` | Observed repository head; only the later integration reference |
 
-Pins identify inspected sources, not demonstrated cross-version compatibility. The older grammar packages contain generated C parsers from older generator versions. We consume their grammar JSON and generate our own Go tables; neither those C tables nor their ABI version is our compatibility target. M01/M03 must prove the selected grammar input works with our compiler.
+The M00 pins identify the inspected reference set. The in-house compiler
+consumes grammar JSON and generates Go tables. Later CLI backends have
+their own pins and test evidence in the task records below.
+
+| Later scoped backend | Source pin | Task |
+| --- | --- | --- |
+| TypeScript CLI inspection | GoTreeSitter v0.57.0, commit `d8f15566820622a62ab33c035814c76497b695ea` | [M03-T02](../03-typescript/M03-T02-scanner-and-recovery.md) |
+| Plain YAML CLI formatting | GoTreeSitter v0.57.0 with tree-sitter-yaml input `a1c4812a73ec5e089de8e441fdea3a921e8d5079`; Prettier 3.10.1 style reference | [M07-T07](../07-language-support/M07-T07-yaml.md) |
+| Terraform CLI formatting | HCL Go module v2.25.0, commit `00057cf06d7b38a3f89e6e54d622eee98322b314`; Terraform 1.15.8 comparison | [M07-T12](../07-language-support/M07-T12-terraform.md) |
 
 Release metadata and tag dereferencing:
 
