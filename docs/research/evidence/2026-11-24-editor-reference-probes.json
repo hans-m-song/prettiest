@@ -1,0 +1,165 @@
+{
+  "terraform": {
+    "server": "terraform-ls 0.39.0",
+    "fixture": "# **Region** for the [deployment guide](https://example.org/guide).\n# Keep both lines together.\nvariable \"region\" {\n  type = string\n}\noutput \"selected\" {\n  value = var.region\n}\n",
+    "observations": [
+      {
+        "method": "initialize",
+        "us": 86933.8,
+        "server": {
+          "name": "terraform-ls",
+          "version": "0.39.0"
+        }
+      },
+      {
+        "method": "textDocument/hover",
+        "us": 4959.9,
+        "position": {
+          "line": 0,
+          "character": 7
+        },
+        "hover": null,
+        "error": {
+          "code": -32098,
+          "message": "main.tf (1,8): position outside of any attribute name, value or block"
+        }
+      },
+      {
+        "method": "textDocument/hover",
+        "us": 1530.7,
+        "position": {
+          "line": 1,
+          "character": 7
+        },
+        "hover": null,
+        "error": {
+          "code": -32098,
+          "message": "main.tf (2,8): position outside of any attribute name, value or block"
+        }
+      },
+      {
+        "method": "textDocument/hover",
+        "us": 2006.9,
+        "position": {
+          "line": 6,
+          "character": 16
+        },
+        "hover": {
+          "contents": {
+            "kind": "markdown",
+            "value": "`var.region`\n_string_"
+          },
+          "range": {
+            "start": {
+              "line": 6,
+              "character": 10
+            },
+            "end": {
+              "line": 6,
+              "character": 20
+            }
+          }
+        },
+        "error": null
+      },
+      {
+        "method": "shutdown",
+        "us": 322.6,
+        "result": null
+      }
+    ]
+  },
+  "jsonSchema": {
+    "server": "VS Code json-language-features 10.0.0",
+    "instance": "{\"mode\":\"bad\"}",
+    "association": "**/service.json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "dev",
+            "prod"
+          ],
+          "description": "Deployment mode."
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "additionalProperties": false
+    },
+    "observations": {
+      "hover": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {
+          "contents": [
+            "Deployment mode\\."
+          ],
+          "range": {
+            "start": {
+              "line": 0,
+              "character": 1
+            },
+            "end": {
+              "line": 0,
+              "character": 7
+            }
+          }
+        }
+      },
+      "completion": [
+        "\"dev\"",
+        "\"prod\""
+      ],
+      "diagnostic": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "result": {
+          "kind": "full",
+          "items": [
+            {
+              "range": {
+                "start": {
+                  "line": 0,
+                  "character": 8
+                },
+                "end": {
+                  "line": 0,
+                  "character": 13
+                }
+              },
+              "message": "Value is not accepted. Valid values: \"dev\", \"prod\".",
+              "severity": 2,
+              "code": 1
+            }
+          ]
+        }
+      }
+    },
+    "unsavedEdits": [
+      {
+        "version": 2,
+        "text": "{\"mode\":\"\"}",
+        "response": [
+          "\"dev\"",
+          "\"prod\""
+        ]
+      },
+      {
+        "version": 3,
+        "text": "{\"mode\":\"dev\"}",
+        "response": {
+          "jsonrpc": "2.0",
+          "id": 6,
+          "result": {
+            "kind": "full",
+            "items": []
+          }
+        }
+      }
+    ]
+  }
+}
