@@ -13,6 +13,10 @@ Package and validate the standalone CLI/LSP binary. VS Code extension delivery i
 - [M06-T01: Measure and tune representative workloads](M06-T01-performance.md)
 - [M06-T02: Package and review the release candidate](M06-T02-packaging-and-review.md)
 - [M06-T03: Deliver the agreed CLI operation contract](M06-T03-cli-contract.md)
+- [M06-T04 · Format large inputs and selected ranges](M06-T04-large-input.md) (range accepted, large JSON candidate ready)
+
+The proposed large-input work has its own per-slice dependencies. Its
+research and independent CLI slices can proceed before M04 is complete.
 
 Apply the [batch gates](../../roadmap.md#ordering-and-gates). Task files own detailed status and evidence.
 
